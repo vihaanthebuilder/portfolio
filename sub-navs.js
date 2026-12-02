@@ -126,7 +126,7 @@
           whatsNew.setAttribute('aria-current', 'page');
           whatsNew.classList.add('is-current');
         }
-        const latestVerifiedPublish = Date.parse('2026-12-02T05:17:51Z');
+        const latestVerifiedPublish = Date.parse('2026-12-02T06:38:40Z');
         if (Date.now() >= latestVerifiedPublish && Date.now() - latestVerifiedPublish < 7 * 24 * 60 * 60 * 1000) {
           whatsNew.append(make('span', 'subnav-new', 'NEW'));
         }
