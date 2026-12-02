@@ -1,3 +1,111 @@
+## Robo-Pawn redesign — source recon and current state (Dec 1, 2026)
+
+- Read `FEATURE-BRIEF-robo-pawn-redesign.md` and the referenced
+  `FEATURE-BRIEF-3d-battle-chess.md`. The requested battle feature is present
+  in the now-synced `origin/main` source; this worktree initially pointed at
+  `9b867ee`, before the Nov 26/27 chess commits. Fast-forwarded the feature
+  branch to `d858268` so the redesign starts from the shipped battle code.
+- The playable match, 3D canvas and 2D fallback, HUD, rules, bot, and event
+  wiring all live in `index.html`. `chess.html` is the separate profile page;
+  `assets/chess-tactics.js` and `assets/chess-tactics/chess.js` power the
+  standalone tactics page.
+- As-found 3D capture flow on the synced baseline: `chessGame.makeMove()` records a `pendingBattle`
+  when a move captures; `renderChess3D()` consumes it and calls
+  `startChessBattle()`. The battle retrieves the attacker at the destination,
+  creates a second defender mesh offset on that same square, and adds 24
+  colored `THREE.Points` around them as star effects. Over 950 ms the attacker
+  moved from source to destination with a piece-type-specific vertical bump;
+  knights yawed, bishops tilted, queens spun, and kings nodded. The defender
+  rotated and sank slightly. No camera movement or off-square topple occurred.
+- The 3D view is a WebGL canvas with custom Three.js piece groups and a
+  board. The Nov 27 camera is orthographic, positioned straight above at
+  `(0, 12, 0)` with `up=(0,0,-1)`; there is no camera swoop or tilt during
+  battle. The battle code does not topple the defender off the board or shatter
+  it into debris: it rotated/sank the duplicate and faded star points. This
+  accounts for the brief's “reads as flat discs” report. The current 2D view
+  remains a DOM grid of 64 `div.chm-sq` squares with Unicode glyphs, legal
+  markers, captures, move history, and standard simple capture behavior.
+- Current redesign behavior: the 3D battle lasts 1.7 seconds and adds an
+  attacker side-lunge, piece-directed defender knockback/spin, a bright impact
+  ring, dust puff, and 32 star points; Skip stays available throughout. Input
+  remains available during a battle, and a 2D capture does not start a 3D
+  battle. Reduced-motion mode reduces the battle to 1 ms. The 2D capture now
+  gets a short glyph slide/fade; regular 2D moves slide in 260 ms.
+- Layout work in `index.html` now uses a sticky site-branded section bar and
+  level selector, left game info/speech card, centered coordinate-wrapped board, and right
+  captured-piece, move, turn, and action panel. The 1280px+ layout uses three
+  columns; tablet and phone rules stack the board first and panels below.
+  Navigation links point only to existing Vihaan's World sections. Added
+  board orientation by player color, a flip control, move-history position
+  preview, and resign/draw actions. Mobile navigation stays sticky and fits
+  without horizontal overflow. Sally's UX review findings were applied: the
+  board stays the visual focus, controls remain reachable at 44px or larger,
+  and the battle reads clearly from overhead while staying brief and playful.
+  The expanded Playwright check passes on desktop 1280×800 and mobile 390×844:
+  responsive panel order, 44px mobile
+  controls, White/Black orientation, flip, navigation links, live-history
+  stepping, simple 2D capture, three battle types with Skip, move input during
+  battle, legal bot response, resign/draw, zero page errors, and Fresh Drops
+  screenshot/card behavior. Both runs report `pageErrors: []`; mobile touch
+  input passes. Captures are in `/tmp/vihaan-robo-pawn-layout/` and the browser
+  check is `tests/chess-robot-input.cjs`. `git diff --check` and
+  `node --check tests/chess-robot-input.cjs` pass.
+- Synced feature base: `d858268` (`origin/main`), which includes existing
+  site changes made after the originally checked-out `9b867ee`. The initial
+  missing-brief note above has been superseded by this source-based recon.
+
+### Sally UX elevation review — local build
+
+- Read the built layout at desktop and mobile sizes and reviewed the requested
+  areas from `FEATURE-BRIEF-robo-pawn-redesign.md`:
+  - **Readability:** the board is the main visual anchor; coordinates frame it,
+    and status, ratings, move list, and captured pieces have clear panel homes.
+    Applied the centered large board and the left game-info / right game-tools
+    hierarchy.
+  - **Navigation:** section links use existing Vihaan's World destinations and
+    identify Chess as the current page. Mobile review found the header links
+    could scroll away in the long stacked layout; made the site bar sticky and
+    tightened the five-link row so it fits without horizontal overflow.
+  - **Sensory load:** battle motion is brief, localized to the board, and has
+    no camera shake or loud auto-play sound. Kept the 3D impact ring, dust, and
+    star burst clear but small; reduced-motion mode shortens the battle, and
+    the 2D view uses a simple glyph slide/fade.
+  - **Kid-friendly clarity:** player/opponent labels, turn wording, board
+    orientation, and game actions are explicit. Resign and draw are named
+    plainly; there is no flag control. Kept Robo-Pawn's speech and existing
+    game actions in the surrounding cards.
+  - **Mobile fit:** the board appears before the stacked panels, the header
+    remains reachable, and interactive controls meet the 44px minimum. Browser
+    checks at 390×844 find no horizontal overflow and reach the controls.
+  - **Battle readability, length, skip, and tone:** overhead lunge plus
+    defender slide/spin, bright ring, dust, and stars make the clash readable
+    without tilting the normal-play camera. Duration is 1.7s, with Skip visible
+    for the whole animation and input remaining enabled. The defender fades
+    only near the end; no gore, debris shards, screen shake, or frightening
+    defeat language was added. Sally pass complete; the above findings are
+    applied in the local build.
+
+### Wizard Chess 3D desktop reference check
+
+- Opened `https://chess-omega-jade.sharmahimanshu.com.np/` in desktop Chrome
+  at 1440×900 on Dec 1; it returned HTTP 200 with title “Wizard Chess 3D —
+  Play Free Online | Living Stone Statues”. The scene shows oversized ivory
+  and dark stone/gold 3D chess figures on a decorated board in a cathedral,
+  with Player Cam, Overhead, Side, Cathedral, and camera-control UI.
+- The initial scene is already labeled CHECKMATE and “WHITE TRIUMPHS”; the
+  visible Replay King Fall/New Game controls sit under the canvas, which
+  intercepted pointer clicks. Called the page's exposed `triggerDemoCapture()`
+  in the desktop browser; it returned true and its telemetry recorded a pawn
+  attack with approach 0.712s, contact 1.234s, impact 1.390s, strike complete
+  1.870s, and 3.414s total including return. There were no page errors.
+- Visual limitation: the desktop screenshots taken through those timings
+  remained on the same checkmate tableau, so I could not visually confirm the
+  pawn's impact or the advertised stone-shatter/debris. Do not cite this visit
+  as visual confirmation of shatter. The observable reference supports the
+  sculpted 3D style and multi-second cinematic timing; this brief's shorter
+  top-down-readable bonk, star/dust, and always-visible Skip remain the
+  applicable design direction. Browser frames: `/tmp/robo-pawn-wizard-fall-*.png`.
+
 ## Brief queue — Nov 25, 2026 (Nishant's Vihaan fixes, in order)
 
 - Queue item 9 — 3D battle chess (PRIORITY, do first): `FEATURE-BRIEF-3d-battle-chess.md`. Real 3D chess with fighting pieces (Battle Chess / Harry Potter Wizard's Chess model). Owner: this worker, worktree `.worktrees/feature-3d-battle-chess` on `feature/3d-battle-chess`. Spend a good chunk of time on it; consult Sally before calling it done. PUBLISHED Nov 26, 2026 (PR #20 / #21, Pages succeeded, live-verified).
