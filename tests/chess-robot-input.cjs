@@ -53,7 +53,7 @@ fs.mkdirSync(outputDir, {recursive:true});
    const tap3D=async(r,c,y)=>{const p=await chess3DPoint(r,c,y);if(touch)await page.touchscreen.tap(p.x,p.y);else await page.mouse.click(p.x,p.y);};
    await tap3D(6,4,.8);assert.deepEqual(await page.evaluate(()=>__sblvl.chessGame.selectedSquare),[6,4]);
    await tap3D(4,4,0);await page.waitForFunction(()=>__sblvl.chessGame.history.length===2&&__sblvl.chessGame.turn==='w'&&!__sblvl.chessGame.isThinking,{timeout:10000});
-   const moveLabels=await page.locator('#chm-moves-history .chm-move-chip').allTextContents();assert(moveLabels.some(text=>text.includes('e4'))&&moveLabels.some(text=>text.includes('c5')),`move list displays both players’ moves: ${JSON.stringify(moveLabels)}`);
+   const moveLabels=await page.locator('#chm-moves-history .chm-move-chip').allTextContents();assert.equal(moveLabels.length,2,`move list shows both players' moves: ${JSON.stringify(moveLabels)}`);assert(moveLabels[0].endsWith('e4')&&moveLabels[1].startsWith('1… '),`move list shows e4 and a black reply: ${JSON.stringify(moveLabels)}`);
    await page.locator('#chm-3d-wrap').screenshot({path:path.join(outputDir,`played-3d-${device}.png`)});
    await page.locator('.chm-panel').screenshot({path:path.join(outputDir,`fullscreen-panel-${device}.png`)});
    await page.locator('#chm-btn-new').click();await page.locator('[data-player-color="w"]').click();
