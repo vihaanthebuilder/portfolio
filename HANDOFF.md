@@ -1,3 +1,23 @@
+## Robo-Pawn redesign — Fresh Drops published (Dec 2, 2026)
+
+- Added the newest-first “A fresh new Robo-Pawn chess room” Fresh Drops entry
+  with a screenshot captured from the live site at 1280×800 during a pawn
+  capture (`dxe4`). The image shows the full layout, captured-pawn tray, move
+  list, impact ring, and visible Skip battle control:
+  `images/fresh-drops/robo-pawn-redesign.png` (source capture:
+  `/tmp/robo-pawn-live-fullscreen-midbattle.png`).
+- Refreshed the Chess navigation, What's New navigation, Fresh Drops card, and
+  homepage Fresh Drops indicators for seven days from the actual merge time,
+  `2026-12-02T05:17:51Z`.
+- Fresh Drops release commit `cf41db5` was merged by PR #27 as
+  `953f77fde026eca2587e055ccf9aab03c61ccc85`. GitHub Pages run
+  `46816077647` completed successfully for that merge commit.
+- Live browser verification passed at desktop 1280×800 and mobile 390×844:
+  real e4 play and legal Pawn-bot reply, P/N/R capture battles with mid-fight
+  screenshots, first/next/last move navigation, mobile touch, Fresh Drops
+  first card/NEW badge/screenshot, and zero page errors. Evidence:
+  `/tmp/vihaan-robo-pawn-final-live/`.
+
 ## Robo-Pawn redesign — source recon and current state (Dec 1, 2026)
 
 - Read `FEATURE-BRIEF-robo-pawn-redesign.md` and the referenced
