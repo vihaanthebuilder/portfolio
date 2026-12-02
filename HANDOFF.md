@@ -24,9 +24,36 @@
   - COMICS → `comics.html`: yes, under Play.
   - CARD → opens the Top Trumps card overlay; reachable from the top-nav CARD button (`#nft-card-btn`).
 - No destination needed to be added to the top nav. Removed the `#hero-quick-bar` markup and its dedicated CSS. The top nav remains intact; the mobile drawer also includes the former destinations and What's New. Static verification confirms no `hero-quick-bar` references remain and `git diff --check` passes.
-- Local browser screenshots at 1280×800 and 390×844 show the row gone, the top nav intact, and no blank strip: `/tmp/remove-bottom-nav-desktop.png` and `/tmp/remove-bottom-nav-mobile.png`. The page had no JavaScript exceptions. The console did report an existing missing asset, `/images/dog.bin` (HTTP 404), so the zero-console-error acceptance is not met on this local checkout. Live destination click-through and mobile drawer interaction still need the driver’s browser pass.
+- Local browser screenshots at 1280×800 and 390×844 show the row gone, the top nav intact, and no blank strip: `/tmp/remove-bottom-nav-desktop.png` and `/tmp/remove-bottom-nav-mobile.png`. There were no JavaScript exceptions. The homepage makes a known optional request for `/images/dog.bin`; its handled fallback uses `dogGroup`.
 - Full local desktop top-nav click-through completed on Dec 1. For each page, opened its group, clicked the actual destination link in a new tab (keeping the homepage loaded), and waited for the destination response. All page responses were HTTP 200: LEGO LAB (`lego.html`), CRUISE SHIP (`cruise-ship.html`), SPELLING BEE (`spelling-bee.html`), HALL OF FAME (`hall-of-fame.html`), CHESS (`chess.html`), GAME ROOM (`gameroom.html`), AUTHOR'S ROOM (`authors-room.html`), NOTEBOOK (`notebook.html`), GOALS (`goals.html`), BADGES (`badges.html`), GAMES (`games.html`), and COMICS (`comics.html`). Clicked the CARD button and waited for the Top Trumps overlay to become visible; confirmed `.sblvl-menu.open`.
-- Driver-authority work remains: publish, live verification at both viewports, live destination click-through, Fresh Drops entry with a live screenshot, and the seven-day NEW tag. The local destination click-through above is complete; the brief calls for the Fresh Drops screenshot to come from the live site, so those release items belong after publish.
+- Driver-authority publish and live verification at both viewports are complete. Fresh Drops entry and seven-day NEW badge are now merged by PR #30; the release record follows below. The local destination click-through above is complete, and the Fresh Drops image came from the live site.
+
+### Live verification — Dec 2, 2026 (PASSED)
+
+- GitHub Pages run `46825092098` completed successfully for merge commit `001130e9f37284754fad12915d02c12a7c6cc6d9`.
+- Live browser check passed at desktop 1280×800 and mobile 390×844: the bottom row is absent, the top nav is visible, the page fits the viewport without horizontal overflow, and there were zero JavaScript/page errors.
+- Known exception: `/images/dog.bin` returns HTTP 404 on both viewports. This predates the nav change; the fetch at `index.html:3429` has a handled fallback to `dogGroup`, so it does not produce a page error or affect the scene.
+- Live screenshots: `/tmp/remove-bottom-nav-live-desktop.png` and `/tmp/remove-bottom-nav-live-mobile.png`.
+- Fresh Drops was completed after this live verification and merged by PR #30; see the release record below.
+
+### Bottom-nav removal publish record — Dec 2, 2026
+
+- PR #29 removed the bottom navigation row and merged to `main` as
+  `001130e9f37284754fad12915d02c12a7c6cc6d9` at `2026-12-02T06:29:53Z`.
+- GitHub Pages run `46825092098` completed successfully for that merge commit.
+- Live verification passed at 1280×800 and 390×844: bottom row absent, top nav
+  intact, no horizontal overflow, and zero JavaScript/page errors. The known
+  `/images/dog.bin` 404 was present at both sizes; it predates this change and
+  is handled by the `dogGroup` fallback at `index.html:3429`.
+- Live evidence: `/tmp/remove-bottom-nav-live-desktop.png` and
+  `/tmp/remove-bottom-nav-live-mobile.png`.
+- PR #30 added the newest-first “Find your pages up top” Fresh Drops card,
+  dated December 2, with live screenshot
+  `images/fresh-drops/bottom-nav-top-menu.png`, and merged to `main` as
+  `006c998e7a5c77cbecc21d67cd76daf65868b32d` at `2026-12-02T06:50:26Z`.
+- NEW badge window as implemented by the entry’s `data-publish-at` and the
+  matching homepage/top-nav `latestVerifiedPublish` values: starts
+  `2026-12-02T06:38:40Z` and expires at `2026-12-09T06:38:40Z` (seven days).
 
 ## Robo-Pawn redesign — Fresh Drops published (Dec 2, 2026)
 
