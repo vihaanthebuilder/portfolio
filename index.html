@@ -1528,6 +1528,104 @@ body.machine #topnav,body.machine #layout{display:none}
   .grass-fields-home-link{position:relative;gap:10px}
   #fresh-drops-home-new,#fresh-drops-mobile-new,#grass-fields-home-new{background:#e44432;color:#fff;border-radius:999px;padding:2px 7px;font:700 .64rem/1.4 'DM Mono',monospace;letter-spacing:.06em}
   #fresh-drops-mobile-new:not([hidden]){display:inline-block}
+/* ---------- Robo-Pawn match layout ---------- */
+.chm-panel{display:block;overflow:auto;background:#101820;padding:0 clamp(12px,2.2vw,34px) 24px;scrollbar-color:#3a5360 #101820}
+.chm-header{position:sticky;top:0;z-index:20;min-height:56px;display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:clamp(12px,1.6vw,24px);padding:0 56px 0 0;margin:0 auto 16px;max-width:1480px;background:#101820;box-shadow:0 8px 14px #101820}
+.chm-brand{flex:none;color:#f4d58b;text-decoration:none;font:900 14px/1 'Baloo 2',var(--sans);letter-spacing:.08em;white-space:nowrap}
+.chm-site-nav{display:flex;align-items:center;gap:clamp(8px,1.7vw,26px);min-width:0;overflow-x:auto;scrollbar-width:none}
+.chm-site-nav::-webkit-scrollbar{display:none}
+.chm-site-nav a{display:grid;align-items:center;min-height:44px;color:#aebcc8;text-decoration:none;font:800 11px/1 var(--mono);letter-spacing:.08em;white-space:nowrap;transition:color .16s ease}
+.chm-site-nav a:hover,.chm-site-nav a[aria-current="page"]{color:#fff}
+.chm-site-nav a[aria-current="page"]{box-shadow:inset 0 -2px #50c7a2}
+.chm-game-layout[hidden]{display:none!important}
+.chm-game-layout{max-width:1480px;min-height:calc(100dvh - 104px);margin:0 auto;display:grid;grid-template-columns:minmax(174px,220px) minmax(0,min(70vh,44vw)) minmax(235px,285px);gap:clamp(12px,1.8vw,26px);align-items:center;justify-content:center}
+.chm-left-panel,.chm-info-panel{min-width:0;display:flex;flex-direction:column;gap:12px;align-self:stretch;justify-content:center}
+.chm-game-card,.chm-level-card{padding:14px;border:1px solid #283943;border-radius:12px;background:#17232b;box-shadow:0 8px 24px #0002}
+.chm-eyebrow{display:block;color:#94a8b1;font:800 9px/1.35 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.chm-game-card h1{margin:10px 0 5px;color:#f2f4ee;font:800 clamp(19px,1.65vw,25px)/1.1 'Baloo 2',var(--sans)}
+.chm-game-card h1 span{color:#71858c;font-weight:600}
+.chm-game-card p{margin:0;color:#9cabb0;font:500 12px/1.45 var(--sans)}
+.chm-rating-pair{display:grid;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid #2a3941;color:#d8e2df;font:600 11px/1.4 var(--sans)}
+.chm-rating-pair span{display:flex;justify-content:space-between;gap:6px}.chm-rating-pair b{color:#f3d687;font-family:var(--mono);font-size:10px}
+.chm-level-card{flex:none;padding:4px 0;background:transparent;border:0;box-shadow:none}
+.chm-levels{display:grid;grid-template-columns:repeat(3,minmax(82px,1fr));gap:5px;margin-top:5px}
+.chm-lvl{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:42px;padding:7px 9px;background:#202e36;border:1px solid #33464d;border-radius:8px;color:#c4d0d0;text-align:left;font:700 12px/1.15 'Baloo 2',var(--sans);cursor:pointer;transition:background .16s,border-color .16s,transform .12s}
+.chm-lvl small{color:#91a3a6;font:700 9px/1 var(--mono)}.chm-lvl:hover{background:#2a3b43}.chm-lvl.active{background:#233f3a;border-color:#50c7a2;color:#effff7}.chm-lvl:active,.chm-act-btn:active,.chm-move-controls button:active,.chm-board-tools button:active{transform:scale(.97)}
+.chm-robot-bubble{align-items:flex-start;padding:11px;border:1px solid #37685d;background:#18332d;border-radius:10px;margin:0}
+.chm-rb-avatar{font-size:23px}.chm-rb-text{font-size:12px}
+.chm-board-wrap{width:100%;min-width:0;gap:7px}
+.chm-board-topline{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px}
+.chm-board-player{color:#e4ebe6;font:700 12px/1.2 'Baloo 2',var(--sans)}
+.chm-board-tools{width:auto;justify-content:flex-end}
+.chm-board-tools button{min-height:40px;padding:6px 11px;border-radius:8px;background:#202d33;border-color:#40524f;color:#dce9e3;font-size:12px}
+.chm-board-stage{width:100%;display:grid;grid-template-columns:20px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 20px;gap:2px;color:#bdc5bb;font:700 10px/1 var(--mono);user-select:none}
+.chm-rank-coords{grid-column:1;grid-row:1;display:grid;grid-template-rows:repeat(8,1fr);align-items:center;justify-items:center}
+.chm-board-surface{grid-column:2;grid-row:1;position:relative;width:100%;aspect-ratio:1;border:3px solid #4b3828;border-radius:3px;box-shadow:0 12px 34px #0008;overflow:hidden;background:#8a5933}
+.chm-board-surface .chm-3d-wrap,.chm-board-surface .chm-board{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
+.chm-board-surface .chm-board{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))}
+.chm-file-coords{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(8,1fr);align-items:center;justify-items:center}
+.chm-board-stage.is-flipped .chm-rank-coords,.chm-board-stage.is-flipped .chm-file-coords{direction:rtl}
+.chm-board-footer{display:flex;justify-content:space-between;gap:8px;width:100%;color:#81939a;font:500 10px/1.3 var(--sans)}
+.chm-color-note{margin:0;color:#aebfc1;font-size:12px}
+.chm-capture-tray{min-height:46px;padding:8px 10px;border:1px solid #2b3b40;border-radius:8px;background:#17232b}
+.chm-captures{min-height:23px;padding-top:2px;font-size:21px;line-height:1.1;letter-spacing:1px;color:#eee2c7}
+.chm-player-row{min-height:42px;display:flex;align-items:center;gap:9px;padding:0 10px;border:1px solid #2d3b3f;border-radius:8px;background:#1b282e;color:#e5ece8;font:700 12px/1.2 'Baloo 2',var(--sans)}
+.chm-player-row b{margin-left:auto;color:#a4b4b6;font:700 10px/1 var(--mono)}
+.chm-online-dot{width:8px;height:8px;flex:none;border-radius:50%;background:#7ccc78;box-shadow:0 0 9px #7ccc7880}
+.chm-human-row{border-color:#496d58;background:#20372e}
+.chm-move-controls{display:grid;grid-template-columns:repeat(5,minmax(38px,1fr));gap:5px}
+.chm-move-controls button{min-width:0;min-height:42px;border:1px solid #34474a;border-radius:7px;background:#202d33;color:#e3ece7;font:800 15px/1 var(--sans);cursor:pointer;transition:transform .12s,background .16s,border-color .16s}
+.chm-move-controls button:hover{background:#2b3d43;border-color:#5b8177}
+.chm-moves-box{height:clamp(90px,17vh,160px);padding:8px;gap:4px}
+.chm-move-chip{padding:5px 6px;transition:transform .18s,background .18s,color .18s}.chm-move-chip.current{background:#3a554a;color:#fff;box-shadow:inset 0 0 0 1px #68b990}.chm-move-chip:hover{transform:translateY(-1px)}
+.chm-move-chip{animation:chm-move-in .18s ease-out both}@keyframes chm-move-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.chm-piece-glyph{display:grid;width:100%;height:100%;place-items:center;line-height:1;transform-origin:center;transition:transform .2s,opacity .2s}
+.chm-piece-glyph.is-moving{animation:chm-piece-slide .26s cubic-bezier(.2,.8,.2,1) both}
+@keyframes chm-piece-slide{from{opacity:.72;transform:translate(var(--move-x),var(--move-y)) scale(.94)}to{opacity:1;transform:translate(0,0) scale(1)}}
+.chm-sq.capture-landed .chm-piece-glyph{animation:chm-capture-land .26s cubic-bezier(.2,.8,.2,1) both}
+@keyframes chm-capture-land{from{opacity:.35;transform:translateY(-13%) scale(.68)}to{opacity:1;transform:translateY(0) scale(1)}}
+.chm-sq.capture-landed .chm-piece-glyph.is-moving{animation:chm-capture-slide .26s cubic-bezier(.2,.8,.2,1) both}
+@keyframes chm-capture-slide{from{opacity:.3;transform:translate(var(--move-x),var(--move-y)) scale(.68)}to{opacity:1;transform:translate(0,0) scale(1)}}
+.chm-status-card{display:block;padding:10px 12px;border-color:#3d6252;background:#20372e;transition:background .2s,border-color .2s}
+.chm-turn{color:#dff5e7!important;font-size:14px}.chm-eval{display:block;margin-top:3px;color:#a5c4b0;font:600 11px/1.3 var(--sans)}
+.chm-result-actions,.chm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.chm-act-btn{justify-content:center;min-height:44px;padding:8px 7px;font-size:12px;border-radius:8px}
+.chm-actions #chm-btn-stand{grid-column:1/-1}
+.chm-act-btn:hover{background:#293b3f;border-color:#678679;color:#f5df9a}
+.chm-act-btn.primary{background:#254b41;border-color:#43826e}.chm-act-btn.primary:hover{background:#2d6050;color:#fff}
+.chm-sq.last-move{animation:chm-last-move .3s ease-out both}
+@keyframes chm-last-move{from{filter:brightness(1.32)}to{filter:brightness(1)}}
+.chm-sq.selected{animation:chm-selected .35s ease-out both}
+@keyframes chm-selected{from{box-shadow:inset 0 0 0 6px #ff8800}to{box-shadow:inset 0 0 0 3px #ff8800}}
+.chm-turn{animation:chm-turn-in .2s ease-out both}@keyframes chm-turn-in{from{transform:translateY(3px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.chm-turn.is-check{color:#ffe5a1!important;text-shadow:0 0 12px #ffd15e;animation:chm-check-pulse .75s ease-in-out infinite alternate}
+@keyframes chm-check-pulse{from{filter:brightness(.9)}to{filter:brightness(1.3)}}
+.chm-battle-skip{z-index:5}
+@media (max-width:1099px) and (min-width:761px){
+ .chm-game-layout{grid-template-columns:minmax(180px,220px) minmax(0,1fr);grid-template-areas:'board board' 'left right';align-items:start;max-width:920px}
+ .chm-left-panel{grid-area:left}.chm-board-wrap{grid-area:board;width:min(66vh,60vw);justify-self:center}.chm-info-panel{grid-area:right}
+}
+@media(max-width:760px){
+ .chm-panel{padding:0 12px max(16px,env(safe-area-inset-bottom))}
+ .chm-header{min-height:50px;flex-wrap:wrap;margin-bottom:8px;gap:4px 12px;padding:4px 44px 8px 0}
+ .chm-brand{font-size:12px}.chm-site-nav{order:2;flex:0 0 100%;width:100%;justify-content:space-between;gap:0;overflow:visible}.chm-site-nav a{flex:0 0 auto;min-width:0;margin:0;padding:0!important;font:800 9px/1 var(--sans);letter-spacing:0}
+ .chm-level-card{order:3;width:100%;padding:4px 0}.chm-level-card .chm-eyebrow{display:none}.chm-levels{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+ .chm-lvl{min-height:44px;padding:5px 6px;font-size:10px}.chm-lvl small{font-size:8px}
+ .chm-game-layout{min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:0 auto}
+ .chm-board-wrap{order:-1;width:min(100%,calc(100vw - 36px));align-self:center;gap:5px}
+ .chm-board-stage{grid-template-columns:18px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 18px;font-size:9px}
+ .chm-left-panel,.chm-info-panel{width:100%;gap:9px}
+ .chm-left-panel{order:0;display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+ .chm-game-card{grid-column:1/-1}.chm-level-card{grid-column:1}.chm-robot-bubble{grid-column:2;align-self:stretch}
+ .chm-game-card{padding:10px}.chm-game-card h1{font-size:20px}.chm-game-card p{font-size:11px}
+ .chm-rating-pair{grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding-top:8px}.chm-rating-pair span{display:block}
+ .chm-info-panel{order:1;display:grid;grid-template-columns:1fr 1fr;align-items:start}
+ .chm-capture-tray,.chm-player-row,.chm-move-controls,.chm-moves-box,.chm-status-card,.chm-result-actions,.chm-actions{grid-column:1/-1}
+ .chm-moves-box{height:120px}.chm-actions{grid-template-columns:1fr 1fr}.chm-board-tools button{min-height:40px}
+ .chm-board-footer{font-size:9px}
+}
+@media(max-width:420px){.chm-panel{padding-inline:8px}.chm-game-layout{gap:10px}.chm-left-panel{grid-template-columns:1fr}.chm-level-card,.chm-robot-bubble{grid-column:1}.chm-rb-text{font-size:12px}.chm-game-card h1{font-size:19px}.chm-captures{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.chm-sq.last-move,.chm-sq.selected,.chm-turn,.chm-move-chip{animation:none!important;transition:none!important}}
 </style>
   <link rel="stylesheet" href="sub-navs.css">
 </head>
@@ -1573,47 +1671,75 @@ body.machine #topnav,body.machine #layout{display:none}
   <div id="chess-hud-modal" hidden aria-label="Chess Match vs Robo-Pawn">
     <div class="chm-panel">
       <div class="chm-header">
-        <div class="chm-players">
-          <div class="chm-pbadge p-vihaan">👦 <b>Vihaan</b> <span style="font-family:var(--mono);font-size:11px;opacity:0.85">USCF 811</span></div>
-          <span class="chm-vs">VS</span>
-          <div class="chm-pbadge p-bot">🤖 <b>Robo-Pawn</b></div>
-        </div>
-        <div class="chm-levels">
-          <span style="font-family:var(--mono);font-size:10px;color:#a0b2cc;margin-right:2px">BOT LEVEL:</span>
-          <button type="button" class="chm-lvl" data-lvl="500">🟢 PAWN (500)</button>
-          <button type="button" class="chm-lvl active" data-lvl="750">🟡 KNIGHT (750 · VIHAAN)</button>
-          <button type="button" class="chm-lvl" data-lvl="1000">🔴 MASTER (1000)</button>
+        <a class="chm-brand" href="index.html">♟ VIHAAN'S WORLD</a>
+        <nav class="chm-site-nav" aria-label="Vihaan's World sections">
+          <a href="chess.html" aria-current="page">CHESS</a>
+          <a href="lego.html">LEGO LAB</a>
+          <a href="games.html">PLAY</a>
+          <a href="authors-room.html">WORDS</a>
+          <a href="fresh-drops.html">WHAT'S NEW</a>
+        </nav>
+        <div class="chm-level-card" aria-label="Choose Robo-Pawn difficulty">
+          <span class="chm-eyebrow">ROBO-PAWN LEVEL</span>
+          <div class="chm-levels">
+            <button type="button" class="chm-lvl" data-lvl="500">🟢 Pawn <small>500</small></button>
+            <button type="button" class="chm-lvl active" data-lvl="750">🟡 Knight <small>750 · Vihaan</small></button>
+            <button type="button" class="chm-lvl" data-lvl="1000">🔴 Master <small>1000</small></button>
+          </div>
         </div>
         <button type="button" class="chm-close" id="chm-close-btn" aria-label="Close Chess Match">✕</button>
       </div>
-      <div class="chm-robot-bubble">
-        <div class="chm-rb-avatar">🤖</div>
-        <div class="chm-rb-text" id="chm-bubble-msg">Beep boop! Ready for a friendly match, Vihaan? Show me your Crowder College Open tactics!</div>
-      </div>
       <div id="chm-color-picker" hidden><p class="chm-color-note">Choose your color to start a friendly game!</p><div class="chm-color-choice" role="group" aria-label="Choose your chess color"><button type="button" data-player-color="w">⚪ White</button><button type="button" data-player-color="b">⚫ Black</button><button type="button" data-player-color="random">🎲 Random</button></div></div>
-      <div class="chm-body" id="chm-game-body" hidden>
+      <div class="chm-game-layout" id="chm-game-body" hidden>
+        <aside class="chm-left-panel" aria-label="Game information">
+          <div class="chm-game-card">
+            <span class="chm-eyebrow">CASUAL · STANDARD CHESS</span>
+            <h1>Robo-Pawn <span>vs</span> Vihaan</h1>
+            <p>Friendly game against the chess bot</p>
+            <div class="chm-rating-pair"><span>🤖 Robo-Pawn <b id="chm-left-bot-rating">750</b></span><span>👦 Vihaan <b>USCF 811</b></span></div>
+          </div>
+          <div class="chm-robot-bubble">
+            <div class="chm-rb-avatar">🤖</div>
+            <div class="chm-rb-text" id="chm-bubble-msg">Beep boop! Ready for a friendly match, Vihaan? Show me your Crowder College Open tactics!</div>
+          </div>
+        </aside>
         <div class="chm-board-wrap">
           <div class="chm-color-note" id="chm-color-label" aria-live="polite"></div>
-          <div class="chm-captures" id="chm-black-captures" title="Captured Black Pieces"></div>
-          <div class="chm-board-tools"><button type="button" id="chm-view-toggle" aria-pressed="true">▦ Switch to 2D board</button></div>
-          <div class="chm-3d-wrap" id="chm-3d-wrap" role="application" aria-label="Interactive 3D chessboard"><canvas id="chm-3d-canvas" tabindex="0" aria-label="3D chessboard. Click your piece, then a highlighted square."></canvas><span class="chm-3d-hint">Tap a piece, then a square</span><button type="button" class="chm-battle-skip" id="chm-battle-skip" hidden>Skip battle</button></div>
-          <div class="chm-board" id="chm-board" role="grid" aria-label="Chess Board"></div>
-          <div class="chm-captures" id="chm-white-captures" title="Captured White Pieces"></div>
+          <div class="chm-board-topline"><span class="chm-board-player" id="chm-board-opponent">🤖 Robo-Pawn</span><div class="chm-board-tools"><button type="button" id="chm-view-toggle" aria-pressed="true">▦ 2D board</button></div></div>
+          <div class="chm-board-stage" id="chm-board-stage">
+            <div class="chm-rank-coords" id="chm-rank-coords" aria-hidden="true"></div>
+            <div class="chm-board-surface">
+              <div class="chm-3d-wrap" id="chm-3d-wrap" role="application" aria-label="Interactive 3D chessboard"><canvas id="chm-3d-canvas" tabindex="0" aria-label="3D chessboard. Click your piece, then a highlighted square."></canvas><span class="chm-3d-hint">Tap a piece, then a highlighted square</span><button type="button" class="chm-battle-skip" id="chm-battle-skip" hidden>Skip battle</button></div>
+              <div class="chm-board" id="chm-board" role="grid" aria-label="Chess Board"></div>
+            </div>
+            <div class="chm-file-coords" id="chm-file-coords" aria-hidden="true"></div>
+          </div>
+          <div class="chm-board-footer"><span>Choose a piece, then its highlighted square</span><span id="chm-position-label">Start position</span></div>
         </div>
-        <div class="chm-info-panel">
+        <aside class="chm-info-panel" aria-label="Game controls and moves">
+          <div class="chm-capture-tray"><span class="chm-eyebrow">VIHAAN CAPTURED</span><div class="chm-captures" id="chm-captured-by-human" aria-label="Pieces Vihaan captured"></div></div>
+          <div class="chm-player-row"><span class="chm-online-dot"></span><span>Robo-Pawn</span><b id="chm-right-bot-rating">750</b></div>
+          <div class="chm-move-controls" aria-label="Move history navigation">
+            <button type="button" data-move-nav="first" aria-label="Go to first move">|◀</button>
+            <button type="button" data-move-nav="prev" aria-label="Go to previous move">◀</button>
+            <button type="button" data-move-nav="next" aria-label="Go to next move">▶</button>
+            <button type="button" data-move-nav="last" aria-label="Return to latest move">▶|</button>
+            <button type="button" id="chm-flip-board" aria-label="Flip board">⇅</button>
+          </div>
+          <div class="chm-moves-box" id="chm-moves-history" aria-label="Move History"><span style="color:#71829e">Moves will appear here...</span></div>
           <div class="chm-status-card">
-            <span class="chm-turn w" id="chm-turn-indicator">⚪ Vihaan's Turn</span>
-            <span class="chm-eval" id="chm-eval-text">Equal position · Game start</span>
+            <span class="chm-turn w" id="chm-turn-indicator" aria-live="polite" aria-atomic="true">⚪ Your turn</span>
+            <span class="chm-eval" id="chm-eval-text">Game start</span>
           </div>
-          <div class="chm-moves-box" id="chm-moves-history" aria-label="Move History">
-            <span style="color:#71829e">Moves will appear here...</span>
-          </div>
+          <div class="chm-player-row chm-human-row"><span class="chm-online-dot"></span><span>Vihaan</span><b>USCF 811</b></div>
+          <div class="chm-capture-tray"><span class="chm-eyebrow">ROBO-PAWN CAPTURED</span><div class="chm-captures" id="chm-captured-by-bot" aria-label="Pieces Robo-Pawn captured"></div></div>
+          <div class="chm-result-actions"><button type="button" class="chm-act-btn" id="chm-btn-resign" title="End this game">× Resign</button><button type="button" class="chm-act-btn" id="chm-btn-draw" title="Offer a draw to Robo-Pawn">½ Offer draw</button></div>
           <div class="chm-actions">
             <button type="button" class="chm-act-btn" id="chm-btn-new">🔄 New Game</button>
             <button type="button" class="chm-act-btn" id="chm-btn-hint">💡 Tactical Hint</button>
             <button type="button" class="chm-act-btn primary" id="chm-btn-stand">🏃 Stand Up & Explore</button>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   </div>
@@ -3801,7 +3927,7 @@ const PIECE_GLYPHS = {
 const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
 
 /* ---------- 3D chess presentation; chessGame remains the rules source ---------- */
-const chess3D = { renderer:null, scene:null, camera:null, boardGroup:null, pieces:new Map(), raycaster:new THREE.Raycaster(), pointer:new THREE.Vector2(), active:false, battle:null, lastPly:0 };
+const chess3D = { renderer:null, scene:null, camera:null, boardGroup:null, pieces:new Map(), raycaster:new THREE.Raycaster(), pointer:new THREE.Vector2(), active:false, battle:null, lastPly:0, flipped:false };
 function createChess3DPiece(code, row, col) {
   const group = new THREE.Group();
   const white = code[0] === 'w';
@@ -3861,15 +3987,29 @@ function resizeChess3D(){
   const view=4.55,aspect=w/h;chess3D.camera.left=-view*aspect;chess3D.camera.right=view*aspect;chess3D.camera.top=view;chess3D.camera.bottom=-view;chess3D.camera.updateProjectionMatrix();
   chess3D.renderer.render(chess3D.scene,chess3D.camera);
 }
+function updateChessBoardOrientation(){
+  const flipped=Boolean(chess3D.flipped),stage=document.getElementById('chm-board-stage');
+  stage?.classList.toggle('is-flipped',flipped);
+  const files=flipped?'hgfedcba':'abcdefgh',ranks=flipped?'12345678':'87654321';
+  const fileEl=document.getElementById('chm-file-coords'),rankEl=document.getElementById('chm-rank-coords');
+  if(fileEl)fileEl.innerHTML=[...files].map(file=>`<span>${file}</span>`).join('');
+  if(rankEl)rankEl.innerHTML=[...ranks].map(rank=>`<span>${rank}</span>`).join('');
+  if(chess3D.camera){chess3D.camera.up.set(0,0,flipped?1:-1);chess3D.camera.lookAt(0,0,0);}
+}
 function renderChess3D(game){
   if(!chess3D.renderer||!chess3D.active)return;
-  const newMove=game.history.length>chess3D.lastPly?game.history[game.history.length-1]:null;
-  chess3D.lastPly=game.history.length;
-  for(const [key,obj] of chess3D.pieces){chess3D.scene.remove(obj);obj.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose();});}
-  chess3D.pieces.clear();
-  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-    const piece=game.board[r]?.[c];if(!piece)continue;
-    const group=createChess3DPiece(piece,r,c);group.userData.square=[r,c];group.userData.piece=piece;chess3D.scene.add(group);chess3D.pieces.set(`${r},${c}`,group);
+  const viewingHistory=game.viewPly!==null,board=game.boardForView();
+  const newMove=!viewingHistory&&game.history.length>chess3D.lastPly?game.history[game.history.length-1]:null;
+  if(!viewingHistory)chess3D.lastPly=game.history.length;
+  if(chess3D.battle&&(game.pendingBattle||newMove||viewingHistory))clearChessBattle(false);
+  const preserveBattle=Boolean(chess3D.battle);
+  if(!preserveBattle){
+    for(const [key,obj] of chess3D.pieces){chess3D.scene.remove(obj);obj.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose();});}
+    chess3D.pieces.clear();
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      const piece=board[r]?.[c];if(!piece)continue;
+      const group=createChess3DPiece(piece,r,c);group.userData.square=[r,c];group.userData.piece=piece;chess3D.scene.add(group);chess3D.pieces.set(`${r},${c}`,group);
+    }
   }
   for(const tile of chess3D.boardGroup.userData.squares){
     const [r,c]=tile.userData.square,legal=game.legalMoves.some(m=>m.to[0]===r&&m.to[1]===c);
@@ -3877,7 +4017,7 @@ function renderChess3D(game){
     const hinted=game.hintSquares&&([game.hintSquares.from,game.hintSquares.to].some(s=>s[0]===r&&s[1]===c));
     tile.material.color.set(selected?0xffd500:hinted?0xffb52e:legal?0x57c9a6:((r+c)%2?0x80502f:0xe4cda3));
   }
-  if(game.pendingBattle){const battle=game.pendingBattle;game.pendingBattle=null;startChessBattle(battle);}
+  if(game.pendingBattle&&!viewingHistory){const battle=game.pendingBattle;game.pendingBattle=null;startChessBattle(battle);}
   else if(newMove){
     const mover=chess3D.pieces.get(`${newMove.to[0]},${newMove.to[1]}`);
     if(mover){const from=newMove.from,to=newMove.to,start=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:260;const step=now=>{const p=Math.min(1,(now-start)/duration),ease=p*p*(3-2*p);mover.position.set((from[1]-3.5)*(1-ease)+(to[1]-3.5)*ease,Math.sin(p*Math.PI)*.11,(from[0]-3.5)*(1-ease)+(to[0]-3.5)*ease);chess3D.renderer.render(chess3D.scene,chess3D.camera);if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
@@ -3886,33 +4026,54 @@ function renderChess3D(game){
 }
 function finishChessBattle(){
   if(!chess3D.battle)return;
-  const {attacker,defender,stars}=chess3D.battle;
-  chess3D.scene.remove(attacker);chess3D.scene.remove(defender);chess3D.scene.remove(stars);
-  chess3D.battle=null;document.getElementById('chm-battle-skip').hidden=true;renderChess3D(chessGame);
+  clearChessBattle(false);renderChess3D(chessGame);
+}
+function clearChessBattle(renderAfter=false){
+  if(!chess3D.battle)return;
+  const {attacker,defender,stars,ring,dust}=chess3D.battle;
+  for(const object of [attacker,defender,stars,ring,dust])if(object){
+    chess3D.scene.remove(object);
+    object.geometry?.dispose();
+    if(Array.isArray(object.material))object.material.forEach(material=>material.dispose());else object.material?.dispose();
+  }
+  chess3D.battle=null;document.getElementById('chm-battle-skip').hidden=true;
+  if(renderAfter)renderChess3D(chessGame);
 }
 function startChessBattle({piece,captured,from,to}){
   if(!chess3D.renderer)return;
-  if(chess3D.battle)finishChessBattle();
+  if(chess3D.battle)clearChessBattle(false);
   const attacker=chess3D.pieces.get(`${to[0]},${to[1]}`),defender=createChess3DPiece(captured,to[0],to[1]);
   if(!attacker)return;
-  defender.position.x+=.2;defender.position.z-=.2;chess3D.scene.add(defender);
+  defender.position.x+=.16;defender.position.z-=.16;chess3D.scene.add(defender);
   const starGeo=new THREE.BufferGeometry(),coords=[];
-  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;coords.push(to[1]-3.5+Math.cos(a)*(.28+Math.random()*.22),.65+Math.random()*.65,to[0]-3.5+Math.sin(a)*(.28+Math.random()*.22));}
+  for(let i=0;i<32;i++){const a=i/32*Math.PI*2;coords.push(to[1]-3.5+Math.cos(a)*(.28+Math.random()*.3),.65+Math.random()*.65,to[0]-3.5+Math.sin(a)*(.28+Math.random()*.3));}
   starGeo.setAttribute('position',new THREE.Float32BufferAttribute(coords,3));
   const type=piece[1],color=type==='Q'?0x9c7bff:type==='B'?0x72e9da:type==='R'?0xff934f:type==='N'?0x68b8ff:0xffdf58;
-  const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color,size:.14,transparent:true,opacity:1}));chess3D.scene.add(stars);
-  chess3D.battle={attacker,defender,stars,start:performance.now(),from,to,type};
+  const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color,size:.2,transparent:true,opacity:1}));chess3D.scene.add(stars);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.045,8,36),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));ring.rotation.x=Math.PI/2;ring.position.set(to[1]-3.5,.025,to[0]-3.5);chess3D.scene.add(ring);
+  const dust=new THREE.Mesh(new THREE.SphereGeometry(.32,12,8),new THREE.MeshBasicMaterial({color:0xd5d8ce,transparent:true,opacity:.4,depthWrite:false}));dust.scale.set(1,.12,1);dust.position.set(to[1]-3.5,.08,to[0]-3.5);chess3D.scene.add(dust);
+  const dx=to[1]-from[1],dz=to[0]-from[0],length=Math.hypot(dx,dz)||1;
+  chess3D.battle={attacker,defender,stars,ring,dust,start:performance.now(),from,to,type,dx:dx/length,dz:dz/length};
   document.getElementById('chm-battle-skip').hidden=false;
   const tick=now=>{
     if(!chess3D.battle)return;
-    const b=chess3D.battle,duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:950,p=Math.min(1,(now-b.start)/duration),ease=p*p*(3-2*p);
-    const bump=b.type==='P'?Math.sin(p*Math.PI)*.43:b.type==='N'?Math.sin(p*Math.PI)*.31:b.type==='R'?Math.sin(p*Math.PI)*.08:b.type==='B'?Math.sin(p*Math.PI*2)*.14:b.type==='Q'?Math.sin(p*Math.PI)*.2:Math.sin(p*Math.PI)*.36;
-    b.attacker.position.set((b.from[1]-3.5)*(1-ease)+(b.to[1]-3.5)*ease,bump,(b.from[0]-3.5)*(1-ease)+(b.to[0]-3.5)*ease);
-    if(b.type==='N')b.attacker.rotation.y=Math.sin(p*Math.PI)*.65;
-    if(b.type==='B')b.attacker.rotation.z=Math.sin(p*Math.PI*2)*.22;
-    if(b.type==='Q')b.attacker.rotation.y=p*Math.PI*3;
-    if(b.type==='K')b.attacker.rotation.x=Math.sin(p*Math.PI)*.16;
-    b.defender.rotation.z=ease*(b.type==='R'?1.75:1.35);b.defender.position.y=-ease*.25;
+    const b=chess3D.battle,duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1700,p=Math.min(1,(now-b.start)/duration),ease=p*p*(3-2*p);
+    const travel=Math.min(1,p/.42),travelEase=travel*travel*(3-2*travel);
+    const push=b.type==='R'?1.55:b.type==='P'?1.15:1.32;
+    const sideAmp=b.type==='N'?0.54:b.type==='Q'?0.58:b.type==='B'?0.44:b.type==='K'?0.38:b.type==='P'?0.3:0.26;
+    const sideArc=Math.sin(Math.min(1,Math.max(0,(p-.34)/.62))*Math.PI)*sideAmp;
+    const bump=Math.sin(p*Math.PI)*(b.type==='P'?0.34:0.22);
+    b.attacker.position.set((b.from[1]-3.5)*(1-travelEase)+(b.to[1]-3.5)*travelEase-b.dz*sideArc,bump,(b.from[0]-3.5)*(1-travelEase)+(b.to[0]-3.5)*travelEase+b.dx*sideArc);
+    const spin=b.type==='Q'?Math.PI*4:b.type==='N'?Math.PI*1.1:b.type==='B'?Math.PI*.7:Math.PI*1.5;
+    b.attacker.rotation.y=Math.sin(p*Math.PI)*spin;
+    b.attacker.scale.setScalar(1+.13*Math.sin(p*Math.PI));
+    const knock=Math.max(0,Math.min(1,(p-.22)/.78));
+    b.defender.position.set((b.to[1]-3.5)+b.dx*push*knock,.02+Math.sin(knock*Math.PI)*.08,(b.to[0]-3.5)+b.dz*push*knock);
+    b.defender.rotation.y=knock*Math.PI*2.2;b.defender.rotation.z=knock*.12;
+    const vanish=Math.max(0,Math.min(1,(p-.72)/.28));
+    b.defender.scale.setScalar(Math.max(.06,1-vanish*.94));
+    b.ring.scale.setScalar(.45+1.8*p);b.ring.material.opacity=.9*(1-p);
+    b.dust.scale.set(.6+1.2*p,.12,.6+1.2*p);b.dust.material.opacity=.4*(1-p);
     b.stars.material.opacity=1-p;
     chess3D.renderer.render(chess3D.scene,chess3D.camera);
     if(p<1)requestAnimationFrame(tick);else finishChessBattle();
@@ -3945,6 +4106,8 @@ const chessGame = {
   status: "Vihaan's turn! Make your move.",
   hintSquares: null,
   pendingBattle: null,
+  viewPly: null,
+  renderedPly: 0,
 
   showColorChoice() {
     document.getElementById('chm-color-picker').hidden = false;
@@ -3956,6 +4119,7 @@ const chessGame = {
     chess3D.lastPly=0;
     this.humanColor = humanColor;
     this.botColor = humanColor === 'w' ? 'b' : 'w';
+    chess3D.flipped = humanColor === 'b';
     this.board = [
       ['bR','bN','bB','bQ','bK','bB','bN','bR'],
       ['bP','bP','bP','bP','bP','bP','bP','bP'],
@@ -3973,15 +4137,18 @@ const chessGame = {
     this.gameOver = false;
     this.hintSquares = null;
     this.pendingBattle = null;
+    this.viewPly = null;
+    this.renderedPly = 0;
     this.status = humanColor === 'w' ? "Your turn! Make your move." : "Robo-Pawn is calculating...";
     document.getElementById('chm-color-picker').hidden = true;
     document.getElementById('chm-game-body').hidden = false;
-    ensureChess3D();
-    document.getElementById('chm-3d-wrap').hidden = false;
-    document.getElementById('chm-board').hidden = true;
-    document.getElementById('chm-view-toggle').hidden = false;
+    const has3D=ensureChess3D();
+    document.getElementById('chm-3d-wrap').hidden = !has3D;
+    document.getElementById('chm-board').hidden = has3D;
+    document.getElementById('chm-view-toggle').hidden = !has3D;
     document.getElementById('chm-view-toggle').textContent = '▦ Switch to 2D board';
-    document.getElementById('chm-view-toggle').setAttribute('aria-pressed','true');
+    document.getElementById('chm-view-toggle').setAttribute('aria-pressed',String(has3D));
+    updateChessBoardOrientation();
     document.getElementById('chm-color-label').textContent = `You play ${humanColor === 'w' ? 'White' : 'Black'}, robot plays ${humanColor === 'w' ? 'Black' : 'White'}.`;
     drawRoboFace('happy');
     this.updateSpeech("Beep boop! Ready for a friendly match, Vihaan? Show me your Crowder College Open tactics!");
@@ -3999,6 +4166,37 @@ const chessGame = {
   },
 
   inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; },
+
+  boardForView() {
+    if (this.viewPly === null) return this.board;
+    const board = [
+      ['bR','bN','bB','bQ','bK','bB','bN','bR'], ['bP','bP','bP','bP','bP','bP','bP','bP'],
+      Array(8).fill(null), Array(8).fill(null), Array(8).fill(null), Array(8).fill(null),
+      ['wP','wP','wP','wP','wP','wP','wP','wP'], ['wR','wN','wB','wQ','wK','wB','wN','wR']
+    ];
+    for (const move of this.history.slice(0, this.viewPly)) {
+      const [fr,fc]=move.from,[tr,tc]=move.to;
+      let piece=board[fr][fc];
+      if(!piece)continue;
+      if(move.piece)piece=move.piece;
+      board[tr][tc]=piece;board[fr][fc]=null;
+    }
+    return board;
+  },
+
+  navigateMoves(action) {
+    const current=this.viewPly===null?this.history.length:this.viewPly;
+    const next=Number.isInteger(action)?Math.max(0,Math.min(this.history.length,action)):action==='first'?0:action==='prev'?Math.max(0,current-1):action==='next'?Math.min(this.history.length,current+1):null;
+    this.viewPly=next===this.history.length?null:next;
+    this.selectedSquare=null;this.legalMoves=[];this.render();
+    if(!document.getElementById('chm-3d-wrap').hidden)renderChess3D(this);
+  },
+
+  flipBoard() {
+    chess3D.flipped=!chess3D.flipped;updateChessBoardOrientation();
+    if(!document.getElementById('chm-3d-wrap').hidden)renderChess3D(this);
+    else this.render();
+  },
 
   generatePseudoMoves(b, color) {
     const moves = [];
@@ -4138,7 +4336,7 @@ const chessGame = {
     if (!piece) return;
     const destPiece = this.board[toR][toC];
     const isW = piece[0] === 'w';
-    if(destPiece)this.pendingBattle={piece,captured:destPiece,from:[fromR,fromC],to:[toR,toC]};
+    if(destPiece&&!document.getElementById('chm-3d-wrap').hidden)this.pendingBattle={piece,captured:destPiece,from:[fromR,fromC],to:[toR,toC]};
 
     // Promotion
     let finalPiece = piece;
@@ -4160,7 +4358,8 @@ const chessGame = {
     // Notation
     const files = 'abcdefgh', ranks = '87654321';
     const moveNotation = (destPiece ? (piece[1] === 'P' ? files[fromC] : piece[1]) + 'x' : (piece[1] === 'P' ? '' : piece[1])) + files[toC] + ranks[toR];
-    this.history.push({ color: piece[0], move: moveNotation, from: [fromR, fromC], to: [toR, toC] });
+    this.history.push({ color: piece[0], piece: finalPiece, captured: destPiece, move: moveNotation, from: [fromR, fromC], to: [toR, toC] });
+    this.viewPly = null;
 
     // 3D Piece animation
     move3DPiece(fromR, fromC, toR, toC, destPiece);
@@ -4211,7 +4410,8 @@ const chessGame = {
     if (this.turn === this.botColor && !this.gameOver) {
       this.isThinking = true;
       drawRoboFace('thinking');
-      setTimeout(() => this.makeBotMove(), 650);
+      const playWhenReady=()=>{if(chess3D.battle){setTimeout(playWhenReady,80);return;}this.makeBotMove();};
+      setTimeout(playWhenReady,650);
     }
   },
 
@@ -4320,15 +4520,26 @@ const chessGame = {
     const boardEl = document.getElementById('chm-board');
     if (!boardEl) return;
     boardEl.innerHTML = '';
-
-    const lastMove = this.history[this.history.length - 1];
-
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
+    updateChessBoardOrientation();
+    const board=this.boardForView(),viewing=this.viewPly!==null;
+    const animateLatest=!viewing&&this.history.length>(this.renderedPly||0);
+    const shownPly=viewing?this.viewPly:this.history.length;
+    const lastMove=shownPly>0?this.history[shownPly-1]:null;
+    for (let vr = 0; vr < 8; vr++) {
+      for (let vc = 0; vc < 8; vc++) {
+        const r=chess3D.flipped?7-vr:vr,c=chess3D.flipped?7-vc:vc;
         const sq = document.createElement('div');
         sq.className = 'chm-sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
-        const p = this.board[r][c];
-        if (p) sq.textContent = PIECE_GLYPHS[p] || '';
+        const p = board[r][c];
+        if (p) {
+          const glyph=document.createElement('span');glyph.className='chm-piece-glyph';glyph.textContent=PIECE_GLYPHS[p]||'';
+          if(animateLatest&&lastMove?.to[0]===r&&lastMove.to[1]===c){
+            const flip=chess3D.flipped?-1:1,dx=(lastMove.from[1]-lastMove.to[1])*flip,dy=(lastMove.from[0]-lastMove.to[0])*flip;
+            glyph.classList.add('is-moving');glyph.style.setProperty('--move-x',`${dx*100}%`);glyph.style.setProperty('--move-y',`${dy*100}%`);
+          }
+          sq.appendChild(glyph);
+        }
+        if(lastMove?.captured&&lastMove.to[0]===r&&lastMove.to[1]===c)sq.classList.add('capture-landed');
 
         if (this.selectedSquare && this.selectedSquare[0] === r && this.selectedSquare[1] === c) {
           sq.classList.add('selected');
@@ -4337,7 +4548,7 @@ const chessGame = {
           sq.classList.add('last-move');
         }
 
-        const isLegal = this.legalMoves.some(m => m.to[0] === r && m.to[1] === c);
+        const isLegal = !viewing && this.legalMoves.some(m => m.to[0] === r && m.to[1] === c);
         if (isLegal) {
           sq.classList.add(p ? 'capture' : 'legal');
         }
@@ -4350,7 +4561,7 @@ const chessGame = {
         if (p && p[0] === this.humanColor) sq.style.touchAction = 'none';
         sq.addEventListener('pointerdown', e => {
           suppressClick = false;
-          if (e.button !== 0 || !e.isPrimary || !p || p[0] !== this.humanColor ||
+          if (viewing || e.button !== 0 || !e.isPrimary || !p || p[0] !== this.humanColor ||
               this.turn !== this.humanColor || this.isThinking || this.gameOver) return;
           dragStart = { id: e.pointerId, x: e.clientX, y: e.clientY };
           sq.setPointerCapture(e.pointerId);
@@ -4366,7 +4577,8 @@ const chessGame = {
           if (index < 0) return;
           // Resolve the destination before selection re-renders the grid.
           this.onSquareClick(r, c);
-          this.onSquareClick(Math.floor(index / 8), index % 8);
+          const vrTo=Math.floor(index/8),vcTo=index%8;
+          this.onSquareClick(chess3D.flipped?7-vrTo:vrTo,chess3D.flipped?7-vcTo:vcTo);
         });
         sq.addEventListener('pointercancel', () => { dragStart = null; suppressClick = true; });
         sq.addEventListener('click', () => {
@@ -4380,17 +4592,29 @@ const chessGame = {
     // Turn indicator
     const turnEl = document.getElementById('chm-turn-indicator');
     if (turnEl) {
-      turnEl.className = 'chm-turn ' + this.turn;
-      turnEl.textContent = this.turn === this.humanColor ? `⚪ ${this.humanColor === 'w' ? 'White' : 'Black'} · Your Turn` : '🤖 Robo-Pawn Thinking...';
+      const turn=viewing?(shownPly===0?'w':this.history[shownPly-1].color==='w'?'b':'w'):this.turn;
+      const colorName=this.humanColor==='w'?'White':'Black';
+      const checked=!viewing&&this.isKingInCheck(this.board,turn);
+      turnEl.className = 'chm-turn ' + turn + (checked?' is-check':'');
+      turnEl.textContent = viewing?`Review · ${turn==='w'?'White':'Black'} to move`:checked?`Check · ${turn===this.humanColor?'your':'Robo-Pawn’s'} king`:this.gameOver?'Game finished':turn===this.humanColor?`You play ${colorName} · Your turn!`:'🤖 Robo-Pawn to move';
     }
     const evalEl = document.getElementById('chm-eval-text');
-    if (evalEl) evalEl.textContent = this.status;
+    if (evalEl) evalEl.textContent = viewing?`Reviewing move ${shownPly} of ${this.history.length}`:this.status;
 
-    // Captures
-    const capWEl = document.getElementById('chm-white-captures');
-    const capBEl = document.getElementById('chm-black-captures');
-    if (capWEl) capWEl.textContent = this.capturedB.map(p => PIECE_GLYPHS[p]).join(' ');
-    if (capBEl) capBEl.textContent = this.capturedW.map(p => PIECE_GLYPHS[p]).join(' ');
+    const capturedByHuman=this.botColor==='b'?this.capturedB:this.capturedW;
+    const capturedByBot=this.humanColor==='b'?this.capturedB:this.capturedW;
+    const humanTray=document.getElementById('chm-captured-by-human'),botTray=document.getElementById('chm-captured-by-bot');
+    if(humanTray)humanTray.textContent=capturedByHuman.map(p=>PIECE_GLYPHS[p]).join(' ')||'—';
+    if(botTray)botTray.textContent=capturedByBot.map(p=>PIECE_GLYPHS[p]).join(' ')||'—';
+    const botRating=String(this.botLevel);
+    document.getElementById('chm-left-bot-rating').textContent=botRating;
+    document.getElementById('chm-right-bot-rating').textContent=botRating;
+    const positionLabel=document.getElementById('chm-position-label');
+    if(positionLabel)positionLabel.textContent=viewing?`After move ${shownPly}`:this.history.length?`Move ${this.history.length}`:'Start position';
+    document.querySelectorAll('[data-move-nav]').forEach(button=>{
+      const action=button.dataset.moveNav,current=this.viewPly===null?this.history.length:this.viewPly;
+      button.disabled=action==='first'||action==='prev'?current===0:action==='next'?current>=this.history.length:this.history.length===0||current===this.history.length;
+    });
 
     // History
     const histEl = document.getElementById('chm-moves-history');
@@ -4399,23 +4623,27 @@ const chessGame = {
         histEl.innerHTML = '<span style="color:#71829e">Moves will appear here...</span>';
       } else {
         histEl.innerHTML = '';
-        for (let i = 0; i < this.history.length; i += 2) {
-          const moveNum = Math.floor(i / 2) + 1;
-          const wMove = this.history[i] ? this.history[i].move : '';
-          const bMove = this.history[i + 1] ? this.history[i + 1].move : '';
+        for (let i = 0; i < this.history.length; i++) {
+          const moveNum=Math.floor(i/2)+1,isWhite=i%2===0;
           const chip = document.createElement('span');
           chip.className = 'chm-move-chip';
-          chip.textContent = `${moveNum}. ${wMove} ${bMove}`;
+          if(i+1===shownPly)chip.classList.add('current');
+          chip.textContent = `${isWhite?`${moveNum}.`:`${moveNum}…`} ${this.history[i].move}`;
+          chip.setAttribute('role','button');chip.tabIndex=0;chip.setAttribute('aria-label',`Review move ${i+1}: ${this.history[i].move}`);
+          chip.addEventListener('click',()=>this.navigateMoves(i===this.history.length-1?'last':i+1));
+          chip.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();this.navigateMoves(i+1);}});
           histEl.appendChild(chip);
         }
-        histEl.scrollTop = histEl.scrollHeight;
+        const activeChip=histEl.querySelector('.current');
+        if(activeChip)activeChip.scrollIntoView({block:'nearest'});
       }
     }
+    if(!viewing)this.renderedPly=this.history.length;
     renderChess3D(this);
   },
 
   onSquareClick(r, c) {
-    if (this.gameOver || this.turn !== this.humanColor || this.isThinking || chess3D.battle) return;
+    if (this.gameOver || this.viewPly!==null || this.turn !== this.humanColor || this.isThinking) return;
     const p = this.board[r][c];
 
     if (this.selectedSquare) {
@@ -6567,6 +6795,18 @@ document.getElementById('chm-view-toggle')?.addEventListener('click', (event) =>
   if(show3D){resizeChess3D();renderChess3D(chessGame);}
 });
 document.getElementById('chm-battle-skip')?.addEventListener('click', finishChessBattle);
+document.querySelectorAll('[data-move-nav]').forEach(button=>button.addEventListener('click',()=>chessGame.navigateMoves(button.dataset.moveNav)));
+document.getElementById('chm-flip-board')?.addEventListener('click',()=>chessGame.flipBoard());
+document.getElementById('chm-btn-resign')?.addEventListener('click',()=>{
+  if(chessGame.gameOver)return;
+  chessGame.gameOver=true;chessGame.status='You resigned. Robo-Pawn wins this round.';
+  chessGame.updateSpeech('Good game, Vihaan! Want to try another match?');chessGame.render();
+});
+document.getElementById('chm-btn-draw')?.addEventListener('click',()=>{
+  if(chessGame.gameOver)return;
+  chessGame.gameOver=true;chessGame.status='Draw agreed — well played!';
+  chessGame.updateSpeech('A draw it is! That was a thoughtful game.');chessGame.render();
+});
 document.querySelectorAll('[data-player-color]').forEach(btn => {
   btn.addEventListener('click', () => {
     let color = btn.dataset.playerColor;
@@ -6589,6 +6829,8 @@ document.querySelectorAll('.chm-lvl').forEach(btn => {
     e.currentTarget.classList.add('active');
     if (typeof chessGame !== 'undefined') {
       chessGame.botLevel = parseInt(e.currentTarget.dataset.lvl || '750', 10);
+      document.getElementById('chm-left-bot-rating').textContent=String(chessGame.botLevel);
+      document.getElementById('chm-right-bot-rating').textContent=String(chessGame.botLevel);
       playChessSound('step');
     }
   });
