@@ -1,3 +1,33 @@
+## Remove bottom nav — DISPATCHED to drv15 (Dec 2, 2026)
+
+- Brief: `FEATURE-BRIEF-remove-bottom-nav.md` (Nishant, Nov 27, 2026, from a live-site screenshot). Remove the bottom nav row of pills entirely (LEGO LAB, CRUISE SHIP, SPELLING BEE, HALL OF FAME, CHESS, GAME ROOM, AUTHOR'S ROOM, NOTEBOOK, GOALS, BADGES, GAMES, COMICS, CARD...).
+- Rule: before removing, check every destination in that row is still reachable from the top nav (Chess, LEGO, Play, Words, What's New, Me) or wherever it lives. If any destination exists ONLY in the bottom row, move it into the top nav first — nothing becomes unreachable. Then delete the bottom row.
+- This SUPERSEDES Nov 25 queue item 8 (bottom nav leaner/restyle, `FEATURE-BRIEF-room-life-bottom-nav.md`) — removal, not restyling; do not spend time making the bottom row leaner or prettier.
+- Worktree `.worktrees/feature-remove-bottom-nav`, branch `feature/remove-bottom-nav` from `origin/main` at `d2a114d`. Worker surface `surface:1000120264` (Codex GPT-6-Luna, cwd verified in worktree). Build, publish, live-verify on driver authority.
+- Acceptance: desktop 1280×800 + mobile 390×844 zero console/page errors; screenshot showing the bottom row gone with top nav intact and no layout break or empty gap; every old bottom-row destination verified reachable from the top nav (click through each one); publish + live-verify; Fresh Drops entry WITH the live screenshot; NEW tag for 7 days per the standing nav rule.
+
+### Worker inspection — Dec 1, 2026
+
+- The driver copied `FEATURE-BRIEF-remove-bottom-nav.md` into the worktree root as coordinator input; it is untracked and must not be committed. Read it in place. It confirms the dispatch scope and acceptance details.
+- `index.html` contains the bottom row as `#hero-quick-bar`, with these destinations and top-nav reachability:
+  - LEGO LAB → `lego.html`: yes, under LEGO.
+  - CRUISE SHIP → `cruise-ship.html`: yes, under LEGO.
+  - SPELLING BEE → `spelling-bee.html`: yes, under Words.
+  - HALL OF FAME → `hall-of-fame.html`: yes, under LEGO.
+  - CHESS → `chess.html`: yes, under Chess.
+  - GAME ROOM → `gameroom.html`: yes, under Chess.
+  - AUTHOR'S ROOM → `authors-room.html`: yes, under Words.
+  - NOTEBOOK → `notebook.html`: yes, under Words.
+  - GOALS → `goals.html`: yes, under Me.
+  - BADGES → `badges.html`: yes, under Me.
+  - GAMES → `games.html`: yes, under Play.
+  - COMICS → `comics.html`: yes, under Play.
+  - CARD → opens the Top Trumps card overlay; reachable from the top-nav CARD button (`#nft-card-btn`).
+- No destination needed to be added to the top nav. Removed the `#hero-quick-bar` markup and its dedicated CSS. The top nav remains intact; the mobile drawer also includes the former destinations and What's New. Static verification confirms no `hero-quick-bar` references remain and `git diff --check` passes.
+- Local browser screenshots at 1280×800 and 390×844 show the row gone, the top nav intact, and no blank strip: `/tmp/remove-bottom-nav-desktop.png` and `/tmp/remove-bottom-nav-mobile.png`. The page had no JavaScript exceptions. The console did report an existing missing asset, `/images/dog.bin` (HTTP 404), so the zero-console-error acceptance is not met on this local checkout. Live destination click-through and mobile drawer interaction still need the driver’s browser pass.
+- Full local desktop top-nav click-through completed on Dec 1. For each page, opened its group, clicked the actual destination link in a new tab (keeping the homepage loaded), and waited for the destination response. All page responses were HTTP 200: LEGO LAB (`lego.html`), CRUISE SHIP (`cruise-ship.html`), SPELLING BEE (`spelling-bee.html`), HALL OF FAME (`hall-of-fame.html`), CHESS (`chess.html`), GAME ROOM (`gameroom.html`), AUTHOR'S ROOM (`authors-room.html`), NOTEBOOK (`notebook.html`), GOALS (`goals.html`), BADGES (`badges.html`), GAMES (`games.html`), and COMICS (`comics.html`). Clicked the CARD button and waited for the Top Trumps overlay to become visible; confirmed `.sblvl-menu.open`.
+- Driver-authority work remains: publish, live verification at both viewports, live destination click-through, Fresh Drops entry with a live screenshot, and the seven-day NEW tag. The local destination click-through above is complete; the brief calls for the Fresh Drops screenshot to come from the live site, so those release items belong after publish.
+
 ## Robo-Pawn redesign — Fresh Drops published (Dec 2, 2026)
 
 - Added the newest-first “A fresh new Robo-Pawn chess room” Fresh Drops entry

@@ -841,22 +841,6 @@
 #tvcap .desc{display:block;font-family:var(--sans);font-size:.9375rem;line-height:1.25rem;font-weight:500;color:var(--w2);margin-top:6px;text-wrap:pretty}
 #hud .msg{display:block;font-family:var(--sans);font-size:64px;line-height:64px;letter-spacing:-.04em;font-weight:600;color:var(--w1);margin-top:8px}
 
-/* ---------- Floating Hero Overlay Badge (Top-Left / Bottom-Right Quick Jump) ---------- */
-#hero-quick-bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;display:flex;gap:8px;flex-wrap:nowrap;justify-content:center;white-space:nowrap}
-#hero-quick-bar a{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:8px 13px;border-radius:4px;background:rgba(16,18,24,.78);color:#fff;border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);transition:transform .15s,background .2s,border-color .2s}
-#hero-quick-bar a:hover{transform:translateY(-2px);background:rgba(30,80,200,.88);border-color:var(--yellow)}
-@media (max-width:980px){
-  #hero-quick-bar{
-    left:0;right:0;transform:none;bottom:10px;padding:6px 12px;
-    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
-    justify-content:flex-start;
-    mask-image:linear-gradient(to right,transparent,black 16px,black calc(100% - 16px),transparent);
-    -webkit-mask-image:linear-gradient(to right,transparent,black 16px,black calc(100% - 16px),transparent);
-  }
-  #hero-quick-bar::-webkit-scrollbar{display:none}
-  #hero-quick-bar a{flex-shrink:0;padding:8px 12px;min-height:38px;display:inline-flex;align-items:center}
-}
-
 /* ---------- 3D Vihaan Avatar Action Bar (Sally UX Lead) ---------- */
 #avatar-action-bar{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:24px;background:rgba(14,20,32,.88);border:1.5px solid rgba(255,213,0,.5);box-shadow:0 12px 32px rgba(0,0,0,.6),0 0 16px rgba(30,80,200,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);flex-wrap:wrap;justify-content:center;width:min(1100px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
 #avatar-action-bar[hidden]{display:none!important}
@@ -1744,21 +1728,6 @@ body.machine #topnav,body.machine #layout{display:none}
     </div>
   </div>
 
-  <div id="hero-quick-bar">
-    <a href="lego.html">01 · 🧱 LEGO Lab</a>
-    <a href="cruise-ship.html">Cruise Ship</a>
-    <a href="spelling-bee.html">🐝 Spelling Bee</a>
-    <a href="hall-of-fame.html">🏆 Hall of Fame</a>
-    <a href="chess.html">02 · ♟️ Chess</a>
-    <a href="gameroom.html">♟️ Game Room</a>
-    <a href="authors-room.html">📖 Author's Room</a>
-    <a href="notebook.html">03 · 📓 Notebook</a>
-    <a href="goals.html">04 · 🎯 Goals</a>
-    <a href="badges.html">05 · 🏆 Badges</a>
-    <a href="games.html">06 · 👾 Games</a>
-    <a href="comics.html">07 · 💬 Comics</a>
-    <a href="#trump" onclick="event.preventDefault();window.openVihaanNftCard&&window.openVihaanNftCard()" style="border-color:rgba(255,213,0,.55);color:#ffd500">🃏 CARD</a>
-  </div>
 </div>
 
 <!-- ================= FLOATING TOP NAV PILLBAR ================= -->
