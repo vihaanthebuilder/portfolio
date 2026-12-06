@@ -285,12 +285,38 @@
         #view-gamelab .lab-test .lab-question{font-size:1.15rem}
         #view-gamelab .lab-opt{font-size:1.08rem;min-height:52px;padding:13px 18px}
       }
+      /* ===== v4 PICTURE-FIRST — cast header, big icons, board reports ===== */
+      .lab-cast{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-end;justify-content:center;margin:16px 0 8px}
+      .lab-cast figure{margin:0;text-align:center}
+      .lab-cast img{border-radius:16px;border:3px solid rgba(45,212,191,.55);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+      .lab-cast .cast-chief img{height:260px;width:auto}
+      .lab-cast .cast-sous img{height:220px;width:auto}
+      .lab-cast figcaption{margin-top:10px}
+      .lab-cast .cast-name{display:block;font-weight:800;font-size:1.3rem;color:#e8f6f3}
+      .lab-cast .cast-tag{display:block;font-family:'Geist Mono',monospace;font-size:.98rem;color:#5eead4;margin-top:3px}
+      .lab-bigicon{font-size:2.6rem;line-height:1;display:inline-block;vertical-align:middle;margin-right:10px}
+      .lab-quest .lab-bigicon{font-size:3rem}
+      #view-gamelab .lab-series-tab .lab-bigicon{font-size:2rem;margin-right:8px}
+      .lab-report-board{display:block;width:min(480px,92vw);max-width:100%;height:auto;border-radius:10px;border:2px solid rgba(255,255,255,.25);margin:12px 0 6px}
+      .lab-report-cap{font-weight:700;font-size:1.08rem;color:#e8f6f3;margin:4px 0 10px}
+      .lab-oneline{font-size:1.1rem;font-weight:600;color:#e8f6f3}
+      @media (max-width:640px){
+        .lab-cast{gap:16px}
+        .lab-cast .cast-chief img{height:190px}
+        .lab-cast .cast-sous img{height:160px}
+        .lab-cast .cast-name{font-size:1.1rem}
+        .lab-bigicon{font-size:2rem}
+        .lab-quest .lab-bigicon{font-size:2.3rem}
+      }
     </style>
     <div class="panel lab-glass" style="margin-bottom:22px">
       <div class="lab-flasks" aria-hidden="true">🧪 ⚗️ 🔬 🧫 🌡️</div>
       <h3>🧪 Game Lab — What My Games Say</h3>
-      <div class="lab-door">🚪 LAB DOOR — <span><b>Chief Scientist: Dad</b> · <b>Sous Scientist: Vihaan</b></span> 🥼</div>
-      <p class="chart-note">Welcome to my science lab! I studied my 4 games from the <b>DMV December Major Scholastic</b> (Dec 5, 2026, online on Lichess). Final score: <b>2½ out of 4</b> — 2 wins, 1 draw, 1 loss. Every game is an <b>experiment</b>, and every mistake is <b>data</b>. Here's what the numbers found! 🔍</p>
+      <div class="lab-cast">
+        <figure class="cast-chief"><img src="images/game-lab/chief-scientist.webp" alt="The Chief Scientist holding a bubbling flask"><figcaption><span class="cast-name">👨‍🔬 Chief Scientist — Dad</span><span class="cast-tag">Runs the lab 🧪</span></figcaption></figure>
+        <figure class="cast-sous"><img src="images/game-lab/sous-scientist.webp" alt="The Sous Scientist with big goggles holding a chess knight"><figcaption><span class="cast-name">🧑‍🔬 Sous Scientist — Vihaan</span><span class="cast-tag">Runs the experiments ♟️</span></figcaption></figure>
+      </div>
+      <p class="chart-note">🎮 4 games · <b>DMV December Major</b> · Dec 5, 2026 · <b>2½/4</b> — every game an experiment, every mistake data! 🔍</p>
       <div class="stat-cards" style="margin-top:14px">
         <div class="stat-card"><span class="stat-ic">🏆</span><b>2½/4</b><small>Tournament Score</small></div>
         <div class="stat-card"><span class="stat-ic">⏳</span><b>97</b><small>Longest Game (moves) — I won it!</small></div>
@@ -298,55 +324,48 @@
         <div class="stat-card"><span class="stat-ic">⏰</span><b>15–22 min</b><small>Time left on my clock every game</small></div>
         <div class="stat-card"><span class="stat-ic">🎯</span><b>30 sec</b><small>My NEW target — think time per move</small></div>
       </div>
-      <a href="https://www.youtube.com/results?search_query=bollywood+instrumental+hype+playlist" target="_blank" rel="noopener noreferrer" class="lab-music"><strong>🎵 Tournament Day Music — Bollywood Hype! 🎶</strong><span>Press play before the Dec 12 games — opens a YouTube playlist in a new tab. Volume UP! 🔊</span></a>
+      <a href="https://www.youtube.com/results?search_query=bollywood+instrumental+hype+playlist" target="_blank" rel="noopener noreferrer" class="lab-music"><strong>🎵 Tournament Day Music — Bollywood Hype! 🎶</strong><span>Press play · Volume UP! 🔊</span></a>
     </div>
     <div class="panel lab-glass" style="margin-bottom:22px">
       <h3>🔬 Before EVERY Move — My 3 Questions</h3>
-      <p class="chart-note">This is the lab's most important experiment of all: <b>think longer!</b> Before I touch any piece, I ask my 3 questions — every move, every game:</p>
       <ol class="lab-q3list">
-        <li><span class="lab-q3num">1</span><span>What is he <b>threatening</b>? 🤔</span></li>
-        <li><span class="lab-q3num">2</span><span>My <b>checks, captures, threats</b>? 👀</span></li>
-        <li><span class="lab-q3num">3</span><span>After my move — what are <b>HIS</b> checks and captures back? 🔮</span></li>
+        <li><span class="lab-q3num">1</span><span><span class="lab-bigicon">⚔️</span>What is he <b>threatening</b>?</span></li>
+        <li><span class="lab-q3num">2</span><span><span class="lab-bigicon">👀</span>My <b>checks, captures, threats</b>?</span></li>
+        <li><span class="lab-q3num">3</span><span><span class="lab-bigicon">🔮</span>After my move — what are <b>HIS</b> checks and captures back?</span></li>
       </ol>
       <div class="lab-ifthen">🖐️ When my opponent moves → hands in my lap, say my 3 questions. THEN I move.</div>
-      <p class="chart-note" style="margin-top:12px">🎯 <b>My Practice Mission:</b> the sit-on-hands rule — before every move, count to 10 and look for a better one — just like my favorite quote says! Use the clock bank, don't save it. 🪑✋</p>
+      <p class="chart-note" style="margin-top:12px">🎯 <b>Practice Mission:</b> sit on hands ✋ count to 10 🔢 spend the clock bank! ⏰</p>
     </div>
     <div class="panel" style="margin-bottom:22px">
       <h3>🗺️ My Quests — Next Tournament: Saturday, Dec 12</h3>
-      <p class="chart-note">Two quests. That's it. One big one, one small one. 🧭</p>
       <div class="lab-quest lab-quest-main">
-        <h4>⭐ MAIN QUEST: Clock Bank ⏰</h4>
-        <p class="chart-note" style="font-size:1.05em">This is the #1 thing my games are telling me! I finished <b>every single game</b> with <b>15 to 22 minutes still on my clock</b> — out of 25 minutes. In the one game I lost, I still had <b>21 minutes left</b>… but I made <b>4 blunders</b>. 😲</p>
-        <p class="chart-note">My clock is like an extra piece — and I never used it! My website says I "play my best with time to think." The numbers agree: when I slow down, I spot tactics. When I rush, pieces fall. <b>Unused time is unused power.</b> 🐌➡️🦁</p>
-        <p class="chart-note"><b>Quest rules for Dec 12:</b></p>
+        <h4><span class="lab-bigicon">⏰</span>⭐ MAIN QUEST: Clock Bank</h4>
+        <p class="lab-oneline">🕐 Every game: <b>15–22 min left</b> on my clock — the loss had <b>21 min left</b> and <b>4 blunders</b>. Unused time is unused power! 🦁</p>
         <ul class="milestones">
-          <li><span class="dot"></span> <b>30 seconds per move</b> — every game, every move. Sit on hands, count, look for a better one. (My best game — the 97-move win! — was 18 sec/move. My loss was only 12 sec/move.)</li>
-          <li><span class="dot"></span> Finish each game with time <b>still in the bank</b> — but <b>less than 10 minutes</b> left, so I know I really spent my thinking time.</li>
-          <li><span class="dot"></span> Practice games this week count too — same rule at home! 🏠 At 30 seconds a move, a 40-move game uses 20 minutes — my clock can afford it. Slow is strong! 🦁</li>
+          <li><span class="dot"></span> <b>30 seconds per move</b> — every move. (🏆 Win: 18 sec/move · Loss: 12 sec/move)</li>
+          <li><span class="dot"></span> Finish with time <b>in the bank</b> — but <b>under 10 minutes</b> left.</li>
+          <li><span class="dot"></span> Practice games count too — same rule at home! 🏠</li>
         </ul>
       </div>
       <div class="lab-quest lab-quest-side">
-        <h4>🎯 SIDE QUEST: Stalemate Alert ⚠️</h4>
-        <p class="chart-note">From Round 1: my game ended in a <b>stalemate</b> draw after 88 moves. In a winning endgame, before my final move, I check: <b>does the enemy king always have a square to move to, or a piece that can move?</b> One careless move can turn a win into a draw! 🫣</p>
+        <h4><span class="lab-bigicon">⚠️</span>🎯 SIDE QUEST: Stalemate Alert</h4>
+        <p class="lab-oneline">👑 Winning endgame? Check first: the enemy king always needs a square — or a piece that can move!</p>
       </div>
     </div>
     <div class="panel lab-glass" style="margin-bottom:22px">
       <h3>🏅 My Lab Grade — DMV December Major (Dec 5)</h3>
-      <span class="lab-grade-badge">🔬 BASELINE EXPERIMENT — the lab is OPEN!</span>
-      <p class="chart-note">My Lab Grade is <b>NOT</b> about winning or losing. Winning and losing never count. It is about <b>two things only</b> — did I use my lessons, and is my clock growing? This was my first tournament in the lab, so these numbers are the <b>starting line</b>. Every grade after this one has to beat it! 📈</p>
+      <span class="lab-grade-badge">🔬 BASELINE — the lab is OPEN!</span>
+      <p class="lab-oneline">🚫🏆 Wins and losses NEVER count — only lessons used + clock growth. These numbers are the starting line! 📈</p>
       <div class="lab-bar-row">
-        <div class="lab-bar-label"><span>🧠 Lessons Used</span><span>first lab ever — these games SET the lessons</span></div>
+        <div class="lab-bar-label"><span>🧠 Lessons Used</span><span>Dec 12 test 👇</span></div>
         <div class="lab-bar-track"><div class="lab-bar-fill" style="width:12%"></div></div>
-        <p class="chart-note" style="margin-top:6px">The Dec 12 test: Checks First · Free Stuff First · Superhero Piece · King Air · Stalemate Check. Use them in my games → this bar climbs!</p>
       </div>
       <div class="lab-bar-row">
         <div class="lab-bar-label"><span>⏰ Clock Growth</span><span>14 sec/move now → target 30</span></div>
         <div class="lab-bar-track"><div class="lab-bar-fill gold" style="width:47%"></div></div>
-        <p class="chart-note" style="margin-top:6px">Grab-moves watch: the % of my moves played in under 5 seconds. The lab starts counting on Dec 12 — watch this number FALL. 📉</p>
       </div>
-      <p class="chart-note">📋 <b>The record:</b> 2½/4 — 2 wins, 1 draw, 1 loss. (The record is just the record. The grade is about learning!)</p>
+      <p class="chart-note">📋 <b>The record:</b> 2½/4 — 2 wins · 1 draw · 1 loss</p>
       <h4 style="margin:18px 0 4px">📈 Tournament vs Tournament — the Scoreboard</h4>
-      <p class="chart-note">Every tournament goes in this table, so I can watch the numbers move! The Clock Bank row is the one to beat. 👇</p>
       <table style="width:100%;border-collapse:collapse;font-family:'Geist Mono',monospace;font-size:13px;margin-top:10px">
         <tr style="text-align:left;border-bottom:2px solid #FFD500">
           <th style="padding:6px 8px">Tournament</th><th style="padding:6px 8px">Score</th><th style="padding:6px 8px">Sec / Move</th><th style="padding:6px 8px">Clock Left (avg)</th><th style="padding:6px 8px">Blunders</th>
@@ -361,29 +380,33 @@
     </div>
     <div class="panel" style="margin-bottom:22px">
       <h3>🧫 My Two Labs</h3>
-      <p class="lab-flow">Learn it online on Saturday ➜ take it to the board 🎓➡️♟️</p>
+      <p class="lab-flow">💻 Learn it online ➜ ♟️ take it to the board!</p>
       <div class="lab-series-tabs" role="tablist">
-        <button type="button" class="lab-series-tab active" data-labtab="lab-saturday">💻 Saturday Lab — DMV Chess</button>
-        <button type="button" class="lab-series-tab" data-labtab="lab-board">♟️ Board Lab — Offline Tournaments</button>
+        <button type="button" class="lab-series-tab active" data-labtab="lab-saturday"><span class="lab-bigicon">💻</span>Saturday Lab — DMV Chess</button>
+        <button type="button" class="lab-series-tab" data-labtab="lab-board"><span class="lab-bigicon">♟️</span>Board Lab — Offline Tournaments</button>
       </div>
       <div class="lab-series-panel active" id="lab-saturday">
-        <p class="chart-note">The Saturday Lab is where I try <b>NEW tiny experiments</b> first — small, safe, one at a time, online on Lichess. 🖥️</p>
         <div class="lab-entry">
           <h4>♟️ DMV December Major Scholastic — Dec 5, 2026 · Online (Lichess)</h4>
           <p class="lab-grade-line">🏅 Lab Grade: 🔬 Baseline — the lab opened!</p>
-          <p class="chart-note">📋 Score (the record): <b>2½/4</b> · 🧪 Experiments tried: Clock Bank spotted ⭐ · 💡 Takeaway: <b>Unused time is unused power.</b></p>
+          <p class="chart-note">📋 <b>2½/4</b> · 🧪 Clock Bank spotted ⭐ · 💡 Unused time is unused power!</p>
         </div>
         <div class="lab-entry">
           <h4>🧪 Experiment Report — Round 1 vs evanjw (Draw)</h4>
-          <p class="chart-note">My attack was <b>brave and strong</b>: my knight jumped in (Ng5!), my e-pawn ran all the way to e7, and I won the tactics battle. 💥 Then the game ended in a <b>stalemate</b> draw after 88 moves. <b>The lesson:</b> in a winning endgame, slow down and check the enemy king always has a move — a stalemate turns a win into half a point! ⏰ Clock data: fast again — about 12 sec/move.</p>
+          <img class="lab-report-board" src="images/game-lab/round1-stalemate.png" alt="Round 1 final position — stalemate after 88 moves">
+          <p class="lab-report-cap">🤝 The final position: stalemate! 88 moves — my e-pawn ran to e7 💥 (~12 sec/move ⏰)</p>
           <span class="lab-retest">➡️ This lesson became my Side Quest: Stalemate Alert</span>
         </div>
         <div class="lab-entry">
           <h4>🧪 Experiment Report — Round 2 vs yuki_the_seal, 1470 (Loss)</h4>
-          <p class="chart-note">🤯 <b>Headline: I was WINNING until move 21!</b> The computer had me much better (about −3.5). The loss was not the opening — it was letting a won game slip at the end. This was also my <b>fastest</b> game: about 12 sec/move, only ~7 minutes used. All three big mistakes are "first move that looks good" moves — that is the evidence for my Clock Bank Main Quest! ⏰ The 5 Lab Tests below all come from this one game. 👇</p>
+          <p class="lab-oneline">🤯 I was <b>WINNING</b> until move 21 (about −3.5)! Fastest game: ~12 sec/move, only ~7 min used ⏰</p>
+          <img class="lab-report-board" src="images/game-lab/lab-test-4-superhero-q.png" alt="Round 2, move 21 — the superhero knight on d5">
+          <p class="lab-report-cap">🦸 Move 21: my superhero knight got traded away</p>
+          <img class="lab-report-board" src="images/game-lab/lab-test-5-king-air-q.png" alt="Round 2, move 24 — the king needed air">
+          <p class="lab-report-cap">👑 Move 24: my king needed air — and got mated</p>
         </div>
         <h4 style="margin:20px 0 4px">🔍 Lab Tests — Find the Better Move!</h4>
-        <p class="chart-note">Each test is a real moment from my Round 2 game. <b>You are Black</b> — just like I was. Pick a move: right = <b>✓ tick</b>. Wrong = a <b>hint</b> (never the answer!). Solve it, and the move comes alive! 🎬 You can also <a href="https://lichess.org/study/u3C2vwvR" target="_blank" rel="noopener noreferrer">play these tests in my Lichess study ↗</a></p>
+        <p class="chart-note">🎯 <b>You are Black</b> — like me! Right = <b>✓</b> · Wrong = a hint 💡 · Solve it → the move comes alive! 🎬 <a href="https://lichess.org/study/u3C2vwvR" target="_blank" rel="noopener noreferrer">My Lichess study ↗</a></p>
         <span class="lab-retest">🔁 Re-run each test: Dec 6 · Dec 8 · Dec 12 · Dec 19 — scientists check their results again!</span>
         <div class="lab-test" data-test="1">
           <h4>🧪 Lab Test 1 — Checks First!</h4>
@@ -462,22 +485,22 @@
         </div>
       </div>
       <div class="lab-series-panel" id="lab-board">
-        <p class="chart-note">The Board Lab is the real board, in person. Experiments that <b>worked online</b> get taken here. 🏟️</p>
+        <p class="lab-oneline">🏟️ The real board, in person — proven experiments go here!</p>
         <span class="lab-retest">⏰ Clock Bank — Tested online ✓ → Ready for the board</span>
         <div class="lab-entry">
           <h4>🏆 Peace Academy K-12 Open — Oct 24, 2026 · Tulsa, OK</h4>
-          <p class="lab-grade-line">🏅 Lab Grade: played before the lab opened — no grade yet</p>
-          <p class="chart-note">📋 Score (the record): <b>4.0/5 · 4th of 38 · Outstanding Performance trophy!</b> · 💡 Takeaway: my Outstanding Performance trophy lives in the Hall of Fame! 🏆</p>
+          <p class="lab-grade-line">🏅 Lab Grade: before the lab — no grade yet</p>
+          <p class="chart-note">📋 <b>4.0/5 · 4th of 38</b> · 🏆 Outstanding Performance trophy!</p>
         </div>
         <div class="lab-entry">
           <h4>♟️ Choctaw K-12 Open — Nov 14, 2026 · Choctaw, OK</h4>
-          <p class="lab-grade-line">🏅 Lab Grade: played before the lab opened — no grade yet</p>
-          <p class="chart-note">📋 Score (the record): <b>2½/5</b> · 💡 Takeaway: I compete across three states! 🗺️</p>
+          <p class="lab-grade-line">🏅 Lab Grade: before the lab — no grade yet</p>
+          <p class="chart-note">📋 <b>2½/5</b> · 🗺️ I compete across three states!</p>
         </div>
         <div class="lab-entry">
           <h4>♟️ 2026 NWA Fall Scholastic — Nov 28, 2026 · Fayetteville, AR</h4>
-          <p class="lab-grade-line">🏅 Lab Grade: played before the lab opened — no grade yet</p>
-          <p class="chart-note">📋 Score (the record): <b>2/4</b> · 💡 Takeaway: close to home in Fayetteville. 🏠</p>
+          <p class="lab-grade-line">🏅 Lab Grade: before the lab — no grade yet</p>
+          <p class="chart-note">📋 <b>2/4</b> · 🏠 Close to home — Fayetteville.</p>
         </div>
         <p class="chart-note">🔜 Coming soon: <b>Deer Creek (Jan 23)</b> and <b>OSCO (Feb 27)</b> — the first Board Lab grades ever!</p>
       </div>
@@ -485,11 +508,11 @@
     <div class="chess-grid">
       <div class="panel">
         <h3>♟️ Also Spotted: My Opening World</h3>
-        <p class="chart-note">With White I played <b>1.e4</b> both times, and both games became Italian-style battles (Four Knights Game). My Q&amp;A says my favorite opening is the King's Pawn — the games prove it's true! With Black I faced 1.e4 twice too.</p>
+        <p class="chart-note">👑 <b>1.e4</b> every time — King's Pawn, Italian battles! 🇮🇹</p>
       </div>
       <div class="panel">
         <h3>💪 Also Spotted: I Never Give Up</h3>
-        <p class="chart-note">Three of my four games ended in <b>checkmate</b> and one in stalemate — nobody resigned, nobody ran out of time. My longest game went <b>97 moves</b>… and I won it! Endgames are where I shine. ✨</p>
+        <p class="chart-note">🏁 3 checkmates + 1 stalemate — longest game <b>97 moves</b>… and I won it! ✨</p>
       </div>
     </div>
     </div>
