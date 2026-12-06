@@ -334,15 +334,89 @@
         .lab-acc-head .lab-acc-title{font-size:1.08rem}
         .lab-acc-head .lab-retest{display:none}
       }
+
+      /* ===== v6 SALLY — the LAB DOOR, blue bars out, season scaling ===== */
+      body:has(#view-gamelab.active) a.btn[href="gameroom.html"],
+      body:has(#view-gamelab.active) a.btn[href="tactics.html"],
+      body:has(#view-gamelab.active) a.btn[href="road-to-state.html"]{display:none !important}
+      .lab-sign{display:block;text-align:center;background:linear-gradient(180deg,#123c37,#0a2a27);border:3px solid #FFD500;border-radius:14px;padding:14px 18px;box-shadow:0 8px 22px rgba(0,0,0,.45);letter-spacing:.5px}
+      .lab-cast{align-items:center}
+      .lab-doorway{flex:1 1 470px;max-width:560px;min-width:270px}
+      .lab-door-plate{text-align:center;font-family:'Geist Mono',monospace;font-weight:800;font-size:1.02rem;color:#231a00;background:linear-gradient(90deg,#d9a441,#f6cf72,#d9a441);border-radius:10px;padding:9px 12px;margin-bottom:10px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+      .lab-door-frame{position:relative;height:0;opacity:0;border:0 solid #8a6d2f;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#0d3f3a,#082a28);box-shadow:inset 0 0 0 3px rgba(246,207,114,.35),0 14px 30px rgba(0,0,0,.5);transition:height .7s ease,opacity .6s ease}
+      #view-gamelab.door-armed .lab-door-frame{height:320px;opacity:1;border-width:4px}
+      #view-gamelab.door-armed.lab-open .lab-door-frame{height:0;opacity:0;border-width:0}
+      .lab-door-panel{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(180deg,#14665c,#0b3a36);border:2px solid rgba(246,207,114,.5);transition:transform .9s cubic-bezier(.6,.02,.2,1);display:flex;align-items:center;justify-content:center}
+      .lab-door-panel.left{left:0;border-radius:12px 0 0 12px;transform:translateX(-104%)}
+      .lab-door-panel.right{right:0;border-radius:0 12px 12px 0;transform:translateX(104%)}
+      #view-gamelab.door-armed:not(.lab-open) .lab-door-panel.left{transform:translateX(0)}
+      #view-gamelab.door-armed:not(.lab-open) .lab-door-panel.right{transform:translateX(0)}
+      .lab-porthole{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bff7ec,#2dd4bf 55%,#0b3a36);border:5px solid #d9a441;display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:inset 0 6px 14px rgba(0,0,0,.35)}
+      .lab-handle{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#f6cf72;border:2px solid #8a6d2f;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+      .lab-door-panel.left .lab-handle{right:12px}
+      .lab-door-panel.right .lab-handle{left:12px}
+      .lab-hazard{position:absolute;left:0;right:0;bottom:0;height:20px;background:repeating-linear-gradient(45deg,#FFD500 0 18px,#141414 18px 36px);opacity:.9}
+      .lab-door-openbtn{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;cursor:pointer;font:inherit;font-weight:900;font-size:1.45rem;letter-spacing:.5px;color:#231a00;background:linear-gradient(180deg,#ffe066,#FFD500);border:3px solid #8a6d2f;border-radius:999px;padding:18px 34px;min-height:64px;box-shadow:0 10px 24px rgba(0,0,0,.55);align-items:center}
+      .lab-door-openbtn:hover{filter:brightness(1.07)}
+      #view-gamelab.door-armed:not(.lab-open) .lab-door-openbtn{display:inline-flex}
+      #view-gamelab.door-armed:not(.lab-open) .lab-inside,
+      #view-gamelab.door-armed:not(.lab-open) .lab-nav,
+      #view-gamelab.door-armed:not(.lab-open) .lab-view{display:none}
+      .lab-door-shutrow{display:none;text-align:center;margin:2px 0 4px}
+      #view-gamelab.lab-open .lab-door-shutrow{display:block}
+      .lab-door-shut{cursor:pointer;font:inherit;font-weight:700;font-size:.95rem;color:#5eead4;background:rgba(45,212,191,.10);border:1.5px solid rgba(45,212,191,.45);border-radius:999px;padding:9px 18px;min-height:44px}
+      .lab-latest-chip{display:inline-block;font-family:'Geist Mono',monospace;font-weight:800;font-size:.85em;color:#231a00;background:linear-gradient(90deg,#FF9F1C,#FFD500);border-radius:999px;padding:2px 12px;margin-right:8px;vertical-align:middle}
+      .lab-test-group{border:2px solid rgba(45,212,191,.4);border-radius:16px;padding:12px 14px;margin:18px 0;background:rgba(6,24,24,.5)}
+      .lab-group-head{width:100%;cursor:pointer;font:inherit;display:flex;align-items:center;gap:14px;text-align:left;background:linear-gradient(90deg,rgba(255,213,0,.16),rgba(45,212,191,.10));border:2px solid rgba(255,213,0,.55);border-radius:12px;padding:14px 18px;color:#e8f6f3;min-height:64px}
+      .lab-group-head .lab-acc-title{font-weight:800;font-size:1.3rem;flex:1 1 auto}
+      .lab-group-head .lab-acc-ic{font-size:2.1rem;line-height:1}
+      .lab-group-head .lab-acc-arrow{font-size:1.35rem;color:#FFD500;transition:transform .25s ease;flex:0 0 auto}
+      .lab-test-group.open .lab-group-head .lab-acc-arrow{transform:rotate(90deg)}
+      .lab-group-body[hidden]{display:none}
+      .lab-tourney{margin:14px 0}
+      .lab-arch-head{width:100%;cursor:pointer;font:inherit;display:flex;align-items:center;gap:14px;text-align:left;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.25);border-radius:12px;padding:13px 18px;color:#e8f6f3;min-height:60px}
+      .lab-arch-head .lab-acc-title{font-weight:800;font-size:1.15rem;flex:1 1 auto}
+      .lab-arch-head .lab-acc-ic{font-size:1.8rem;line-height:1}
+      .lab-arch-head .lab-acc-arrow{font-size:1.3rem;color:#5eead4;transition:transform .25s ease;flex:0 0 auto}
+      .lab-tourney.open .lab-arch-head{border-color:#FFD500;background:rgba(255,213,0,.10)}
+      .lab-tourney.open .lab-arch-head .lab-acc-arrow{transform:rotate(90deg)}
+      .lab-arch-body[hidden]{display:none}
+      .lab-trend{margin:16px 0 4px}
+      .lab-trend-svg{display:block;width:100%;height:auto;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.18);border-radius:12px}
+      .lab-tracker-scroll{max-height:432px;overflow-y:auto;border:1.5px solid rgba(255,255,255,.18);border-radius:10px;padding:2px 8px;margin-top:10px}
+      .lab-tracker-scroll table{margin-top:0 !important}
+      .lab-tracker-scroll th{position:sticky;top:0;background:#0a2e2a;z-index:1}
+      @media (max-width:640px){
+        #view-gamelab.door-armed .lab-door-frame{height:250px}
+        .lab-porthole{width:66px;height:66px;font-size:30px;border-width:4px}
+        .lab-door-openbtn{font-size:1.15rem;padding:14px 24px}
+        .lab-door-plate{font-size:.88rem}
+        .lab-group-head .lab-acc-title{font-size:1.08rem}
+        .lab-arch-head .lab-acc-title{font-size:1rem}
+      }
+      @media (prefers-reduced-motion: reduce){
+        .lab-door-panel,.lab-door-frame{transition:none}
+      }
     </style>
     <div class="panel lab-glass" style="margin-bottom:22px">
       <div class="lab-flasks" aria-hidden="true">🧪 ⚗️ 🔬 🧫 🌡️</div>
-      <h3>🧪 Game Lab — What My Games Say</h3>
+      <h3 class="lab-sign">🧪 Game Lab — What My Games Say</h3>
       <div class="lab-cast">
         <figure class="cast-chief"><img src="images/game-lab/chief-scientist.webp" alt="The Chief Scientist holding a bubbling flask"><figcaption><span class="cast-name">👨‍🔬 Chief Scientist — Dad</span><span class="cast-tag">Runs the lab 🧪</span></figcaption></figure>
+        <div class="lab-doorway">
+          <div class="lab-door-plate">👨‍🔬 Chief Scientist: Dad · 🧑‍🔬 Sous Scientist: Vihaan</div>
+          <div class="lab-door-frame">
+            <div class="lab-door-panel left" aria-hidden="true"><span class="lab-porthole">🧪</span><span class="lab-handle"></span></div>
+            <div class="lab-door-panel right" aria-hidden="true"><span class="lab-porthole">♟️</span><span class="lab-handle"></span></div>
+            <div class="lab-hazard" aria-hidden="true"></div>
+            <button type="button" class="lab-door-openbtn" aria-expanded="false">🚪 OPEN THE LAB</button>
+          </div>
+        </div>
         <figure class="cast-sous"><img src="images/game-lab/sous-scientist.webp" alt="The Sous Scientist with big goggles holding a chess knight"><figcaption><span class="cast-name">🧑‍🔬 Sous Scientist — Vihaan</span><span class="cast-tag">Runs the experiments ♟️</span></figcaption></figure>
       </div>
-      <p class="chart-note">🎮 4 games · <b>DMV December Major</b> · Dec 5, 2026 · <b>2½/4</b> — every game an experiment, every mistake data! 🔍</p>
+      <div class="lab-door-shutrow"><button type="button" class="lab-door-shut">🚪 Close the door</button></div>
+      <div class="lab-inside">
+      <p class="chart-note"><span class="lab-latest-chip">⭐ LATEST TOURNAMENT</span>🎮 4 games · <b>DMV December Major</b> · Dec 5, 2026 · <b>2½/4</b> — every game an experiment, every mistake data! 🔍</p>
       <div class="stat-cards" style="margin-top:14px">
         <div class="stat-card"><span class="stat-ic">🏆</span><b>2½/4</b><small>Tournament Score</small></div>
         <div class="stat-card"><span class="stat-ic">⏳</span><b>97</b><small>Longest Game (moves) — I won it!</small></div>
@@ -351,7 +425,9 @@
         <div class="stat-card"><span class="stat-ic">🎯</span><b>30 sec</b><small>My NEW target — think time per move</small></div>
       </div>
       <a href="https://www.youtube.com/results?search_query=bollywood+instrumental+hype+playlist" target="_blank" rel="noopener noreferrer" class="lab-music"><strong>🎵 Tournament Day Music — Bollywood Hype! 🎶</strong><span>Press play · Volume UP! 🔊</span></a>
+      </div>
     </div>
+    <script>document.getElementById('view-gamelab').classList.add('door-armed');</script>
     <div class="lab-nav" role="tablist" aria-label="Game Lab rooms">
       <button type="button" class="lab-nav-tab active" data-labview="labview-home" role="tab" aria-selected="true"><span class="lab-nav-ic" aria-hidden="true">🏠</span>Lab Home</button>
       <button type="button" class="lab-nav-tab" data-labview="labview-quests" role="tab" aria-selected="false"><span class="lab-nav-ic" aria-hidden="true">🎯</span>My Quests</button>
@@ -412,8 +488,22 @@
         <div class="lab-bar-label"><span>⏰ Clock Growth</span><span>14 sec/move now → target 30</span></div>
         <div class="lab-bar-track"><div class="lab-bar-fill gold" style="width:47%"></div></div>
       </div>
+      <div class="lab-trend">
+        <div class="lab-bar-label"><span>📈 Clock Growth — Tournament by Tournament</span><span>beat your own line! 🏁</span></div>
+        <svg class="lab-trend-svg" viewBox="0 0 640 210" role="img" aria-label="Clock growth chart: Dec 5, about 14 seconds per move; target 30 seconds per move">
+          <line x1="50" y1="41" x2="620" y2="41" stroke="#FFD500" stroke-width="2" stroke-dasharray="8 7"/>
+          <text x="620" y="30" fill="#FFD500" font-size="17" font-weight="700" text-anchor="end">🎯 target 30s</text>
+          <line x1="50" y1="170" x2="620" y2="170" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+          <polyline class="lab-trend-line" points="90,110" fill="none" stroke="#3ad17a" stroke-width="4" stroke-linecap="round"/>
+          <g class="lab-trend-points">
+            <g class="lab-trend-pt"><circle cx="90" cy="110" r="10" fill="#FFD500" stroke="#06302a" stroke-width="3"/><text x="90" y="88" fill="#e8f6f3" font-size="17" font-weight="800" text-anchor="middle">~14s</text><text x="90" y="196" fill="#5eead4" font-size="16" font-weight="700" text-anchor="middle">Dec 5</text></g>
+          </g>
+        </svg>
+        <p class="chart-note">🟡 Every tournament adds a dot — the line only races ME, nobody else. 📈</p>
+      </div>
       <p class="chart-note">📋 <b>The record:</b> 2½/4 — 2 wins · 1 draw · 1 loss</p>
       <h4 style="margin:18px 0 4px">📈 Tournament vs Tournament — the Scoreboard</h4>
+      <div class="lab-tracker-scroll">
       <table style="width:100%;border-collapse:collapse;font-family:'Geist Mono',monospace;font-size:13px;margin-top:10px">
         <tr style="text-align:left;border-bottom:2px solid #FFD500">
           <th style="padding:6px 8px">Tournament</th><th style="padding:6px 8px">Score</th><th style="padding:6px 8px">Sec / Move</th><th style="padding:6px 8px">Clock Left (avg)</th><th style="padding:6px 8px">Blunders</th>
@@ -425,6 +515,8 @@
           <td style="padding:6px 8px">Dec 12 — Next Saturday 🎯</td><td style="padding:6px 8px">?</td><td style="padding:6px 8px"><b>target: 30</b></td><td style="padding:6px 8px">target: under 10 min</td><td style="padding:6px 8px">?</td>
         </tr>
       </table>
+      </div>
+      <p class="chart-note">🧾 The whole season fits in this box — it scrolls inside, never down the page.</p>
     </div>
     </div>
     <div class="lab-view" id="labview-tests">
@@ -432,6 +524,9 @@
         <h3>🔍 Lab Tests — Find the Better Move!</h3>
         <p class="chart-note">🎯 <b>You are Black</b> — like me! Right = <b>✓</b> · Wrong = a hint 💡 · Solve it → the move comes alive! 🎬 <a href="https://lichess.org/study/u3C2vwvR" target="_blank" rel="noopener noreferrer">My Lichess study ↗</a></p>
         <span class="lab-retest">🔁 Re-run each test: Dec 6 · Dec 8 · Dec 12 · Dec 19 — scientists check their results again!</span>
+        <div class="lab-test-group open">
+          <button type="button" class="lab-group-head" aria-expanded="true"><span class="lab-acc-ic" aria-hidden="true">🧪</span><span class="lab-acc-title">DMV December Major — Dec 5, 2026 · 5 Lab Tests</span><span class="lab-acc-arrow" aria-hidden="true">▶</span></button>
+          <div class="lab-group-body">
         <div class="lab-test open" data-test="1">
           <button type="button" class="lab-acc-head" aria-expanded="true" aria-controls="labacc-body-1"><span class="lab-acc-ic" aria-hidden="true">⚡</span><span class="lab-acc-title">Lab Test 1 — Checks First!</span><span class="lab-retest">🔁 Re-run: Dec 6 · Dec 8 · Dec 12 · Dec 19</span><span class="lab-acc-arrow" aria-hidden="true">▶</span></button>
           <div class="lab-acc-body" id="labacc-body-1">
@@ -517,6 +612,8 @@
           <p class="lab-why">✅ <b>h6</b> makes a door for your king — now he can breathe. You made king air in time! 👑💨</p>
                   </div>
         </div>
+          </div>
+        </div>
     </div>
     </div>
     <div class="lab-view" id="labview-tournaments">
@@ -528,6 +625,9 @@
         <button type="button" class="lab-series-tab" data-labtab="lab-board"><span class="lab-bigicon">♟️</span>Board Lab — Offline Tournaments</button>
       </div>
       <div class="lab-series-panel active" id="lab-saturday">
+        <div class="lab-tourney open">
+          <button type="button" class="lab-arch-head" aria-expanded="true"><span class="lab-acc-ic" aria-hidden="true">⭐</span><span class="lab-acc-title">Dec 5, 2026 · DMV December Major Scholastic · 2½/4 · 🏅 Lab Grade: 🔬 Baseline</span><span class="lab-acc-arrow" aria-hidden="true">▶</span></button>
+          <div class="lab-arch-body">
         <div class="lab-entry">
           <h4>♟️ DMV December Major Scholastic — Dec 5, 2026 · Online (Lichess)</h4>
           <p class="lab-grade-line">🏅 Lab Grade: 🔬 Baseline — the lab opened!</p>
@@ -547,24 +647,41 @@
           <img class="lab-report-board" src="images/game-lab/lab-test-5-king-air-q.png" alt="Round 2, move 24 — the king needed air">
           <p class="lab-report-cap">👑 Move 24: my king needed air — and got mated</p>
         </div>
+          </div>
+        </div>
       </div>
       <div class="lab-series-panel" id="lab-board">
         <p class="lab-oneline">🏟️ The real board, in person — proven experiments go here!</p>
         <span class="lab-retest">⏰ Clock Bank — Tested online ✓ → Ready for the board</span>
+        <div class="lab-tourney">
+          <button type="button" class="lab-arch-head" aria-expanded="false"><span class="lab-acc-ic" aria-hidden="true">🏆</span><span class="lab-acc-title">Oct 24, 2026 · Peace Academy K-12 Open · 4.0/5 · 🏅 no grade yet</span><span class="lab-acc-arrow" aria-hidden="true">▶</span></button>
+          <div class="lab-arch-body" hidden>
         <div class="lab-entry">
           <h4>🏆 Peace Academy K-12 Open — Oct 24, 2026 · Tulsa, OK</h4>
           <p class="lab-grade-line">🏅 Lab Grade: before the lab — no grade yet</p>
           <p class="chart-note">📋 <b>4.0/5 · 4th of 38</b> · 🏆 Outstanding Performance trophy!</p>
         </div>
+          </div>
+        </div>
+        <div class="lab-tourney">
+          <button type="button" class="lab-arch-head" aria-expanded="false"><span class="lab-acc-ic" aria-hidden="true">♟️</span><span class="lab-acc-title">Nov 14, 2026 · Choctaw K-12 Open · 2½/5 · 🏅 no grade yet</span><span class="lab-acc-arrow" aria-hidden="true">▶</span></button>
+          <div class="lab-arch-body" hidden>
         <div class="lab-entry">
           <h4>♟️ Choctaw K-12 Open — Nov 14, 2026 · Choctaw, OK</h4>
           <p class="lab-grade-line">🏅 Lab Grade: before the lab — no grade yet</p>
           <p class="chart-note">📋 <b>2½/5</b> · 🗺️ I compete across three states!</p>
         </div>
+          </div>
+        </div>
+        <div class="lab-tourney open">
+          <button type="button" class="lab-arch-head" aria-expanded="true"><span class="lab-acc-ic" aria-hidden="true">♟️</span><span class="lab-acc-title">Nov 28, 2026 · 2026 NWA Fall Scholastic · 2/4 · 🏅 no grade yet</span><span class="lab-acc-arrow" aria-hidden="true">▶</span></button>
+          <div class="lab-arch-body">
         <div class="lab-entry">
           <h4>♟️ 2026 NWA Fall Scholastic — Nov 28, 2026 · Fayetteville, AR</h4>
           <p class="lab-grade-line">🏅 Lab Grade: before the lab — no grade yet</p>
           <p class="chart-note">📋 <b>2/4</b> · 🏠 Close to home — Fayetteville.</p>
+        </div>
+          </div>
         </div>
         <p class="chart-note">🔜 Coming soon: <b>Deer Creek (Jan 23)</b> and <b>OSCO (Feb 27)</b> — the first Board Lab grades ever!</p>
       </div>
@@ -597,6 +714,39 @@
             }
           });
         });
+        var labRoot = document.getElementById('view-gamelab');
+        labRoot.querySelectorAll('.lab-group-head').forEach(function(head){
+          head.addEventListener('click', function(){
+            var group = head.closest('.lab-test-group');
+            var body = group.querySelector('.lab-group-body');
+            var willOpen = body.hidden;
+            body.hidden = !willOpen;
+            group.classList.toggle('open', willOpen);
+            head.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          });
+        });
+        labRoot.querySelectorAll('.lab-arch-head').forEach(function(head){
+          head.addEventListener('click', function(){
+            var block = head.closest('.lab-tourney');
+            var body = block.querySelector('.lab-arch-body');
+            var willOpen = body.hidden;
+            body.hidden = !willOpen;
+            block.classList.toggle('open', willOpen);
+            head.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          });
+        });
+        var doorway = labRoot.querySelector('.lab-doorway');
+        if (doorway) {
+          labRoot.classList.add('door-armed');
+          var openBtn = doorway.querySelector('.lab-door-openbtn');
+          var setDoor = function(open){
+            labRoot.classList.toggle('lab-open', open);
+            if (openBtn) openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          };
+          doorway.addEventListener('click', function(){ if (!labRoot.classList.contains('lab-open')) setDoor(true); });
+          var shutBtn = labRoot.querySelector('.lab-door-shut');
+          if (shutBtn) shutBtn.addEventListener('click', function(){ setDoor(false); });
+        }
       })();
     </script>
     </div>
