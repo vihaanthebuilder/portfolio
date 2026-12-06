@@ -30,7 +30,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Inter+Tight:wght@400;500;600;700&family=Baloo+2:wght@500;600;700;800&family=Comic+Neue:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sublevel-os.css" />
   <link rel="stylesheet" href="sub-navs.css">
 </head>
@@ -397,54 +397,115 @@
       @media (prefers-reduced-motion: reduce){
         .lab-door-panel,.lab-door-frame{transition:none}
       }
-
-      /* ===== v7 COMPOSITION + BENCH FINISH — one nav, one width, enamel & brass =====
-         Design direction (Frontend Design skill): the lab is a working bench —
-         enamelled steel, brass plates, graph paper. The DOOR is the one bold
-         moment; everything else is quiet equipment. No idle motion: the only
-         animation answers a tap (an accordion unfolding) or is the door. */
-      /* one width — lab and header band share one measure in this view */
-      #view-gamelab{width:min(1760px,96vw);margin-left:calc((100% - min(1760px,96vw))/2)}
-      body:has(#view-gamelab.active) header.os-workspace-bar{width:min(1760px,96vw) !important;margin-left:calc((100% - min(1760px,96vw))/2) !important;margin-right:0 !important}
-      /* one nav — the Chess Journey sub-tabs step aside; the room tabs are the nav */
+    </style>
+    <style>
+      /* ===== v7 UI/UX PRO MAX — composition + dark claymorphism lab =====
+         Design system (Pro Max searches, Dec 5 2026):
+         Style: Claymorphism (kids-learning product pick) adapted onto the
+         Dark Mode (OLED) midnight base — chunky 3px borders, 20-22px radii,
+         inner+outer double shadows, soft press (200ms ease-out).
+         Palette (Kids Learning): blue #2563EB, reward gold #F59E0B/#FFD500,
+         fun pink #EC4899 on midnight #0A0E27.
+         Type: Baloo 2 headings / Comic Neue body (Kids/Education pairing). */
       body:has(#view-gamelab.active) .os-subtabs{display:none !important}
-      .lab-exitrow{display:flex;justify-content:flex-end;margin:0 0 4px}
-      .lab-exit-chip{cursor:pointer;font-family:'Geist Mono',monospace;font-weight:700;font-size:.92rem;letter-spacing:.04em;color:#f6cf72;background:rgba(217,164,65,.10);border:1.5px solid rgba(217,164,65,.55);border-radius:999px;padding:8px 16px;min-height:40px}
-      .lab-exit-chip:hover{background:rgba(217,164,65,.22)}
-      /* the bench uses its width — cards and cast spread instead of huddling */
-      @media (min-width:901px){
-        #view-gamelab .stat-cards{grid-template-columns:repeat(5,1fr);gap:22px}
-      }
+      body:has(#view-gamelab.active) .os-workspace-bar{width:min(1760px,96vw) !important;margin-left:calc((100% - min(1760px,96vw))/2) !important}
+      #view-gamelab{width:min(1760px,96vw);margin-left:calc((100% - min(1760px,96vw))/2);box-sizing:border-box;padding:22px 24px 10px;
+        font-family:'Comic Neue','Comic Sans MS',system-ui,sans-serif;
+        background-color:#0A0E27;border-radius:28px;
+        background-image:
+          radial-gradient(900px 480px at 10% -40px, rgba(37,99,235,.22), rgba(37,99,235,0) 62%),
+          radial-gradient(820px 460px at 90% 0%, rgba(245,158,11,.13), rgba(245,158,11,0) 62%),
+          radial-gradient(760px 520px at 50% 106%, rgba(236,72,153,.11), rgba(236,72,153,0) 64%),
+          url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27240%27%20height%3D%27240%27%20viewBox%3D%270%200%20240%20240%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%2338BDF8%27%20stroke-opacity%3D%270.09%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M30%20190%20L80%20120%20L140%20150%20L185%2095%27%2F%3E%3Cpath%20d%3D%27M80%20120%20L95%2055%27%2F%3E%3Cpath%20d%3D%27M140%20150%20L150%20208%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27%2338BDF8%27%20fill-opacity%3D%270.09%27%3E%3Ccircle%20cx%3D%2730%27%20cy%3D%27190%27%20r%3D%277%27%2F%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%27120%27%20r%3D%275%27%2F%3E%3Ccircle%20cx%3D%27140%27%20cy%3D%27150%27%20r%3D%278%27%2F%3E%3Ccircle%20cx%3D%27185%27%20cy%3D%2795%27%20r%3D%275%27%2F%3E%3Ccircle%20cx%3D%2795%27%20cy%3D%2755%27%20r%3D%276%27%2F%3E%3Ccircle%20cx%3D%27150%27%20cy%3D%27208%27%20r%3D%275%27%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23F59E0B%27%20stroke-opacity%3D%270.07%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M196%20156%20L196%20172%20L186%20198%20Q185%20204%20191%20204%20L215%20204%20Q221%20204%20220%20198%20L210%20172%20L210%20156%27%2F%3E%3Cpath%20d%3D%27M192%20156%20L214%20156%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+        background-repeat:no-repeat,no-repeat,no-repeat,repeat;
+        background-size:auto,auto,auto,240px 240px}
+      #view-gamelab h3,#view-gamelab h4,#view-gamelab .lab-nav-tab,#view-gamelab .cast-name,
+      #view-gamelab .lab-sign,#view-gamelab .stat-card b,#view-gamelab .lab-acc-title,
+      #view-gamelab .lab-door-openbtn,#view-gamelab .lab-door-plate,#view-gamelab .lab-grade-badge,
+      #view-gamelab .lab-opt,#view-gamelab .lab-music,#view-gamelab .lab-latest-chip,
+      #view-gamelab .lab-exit-chip{font-family:'Baloo 2','Comic Neue',system-ui,sans-serif !important}
+      #view-gamelab button{cursor:pointer}
+      #view-gamelab :focus-visible{outline:3px solid #FFD500;outline-offset:2px}
+      /* clay panels + cards */
+      #view-gamelab .panel{border-radius:22px;border:3px solid rgba(125,211,252,.30);
+        box-shadow:inset 0 3px 8px rgba(255,255,255,.07),inset 0 -10px 16px rgba(0,0,0,.35),0 16px 32px rgba(0,0,0,.45)}
+      #view-gamelab .panel:not(.lab-glass){background:linear-gradient(165deg,rgba(24,34,76,.92),rgba(10,14,39,.95))}
+      #view-gamelab .lab-glass{border:3px solid rgba(45,212,191,.5)}
+      #view-gamelab .stat-cards{grid-template-columns:repeat(5,1fr)}
+      #view-gamelab .stat-card{border-radius:20px;border:3px solid rgba(255,213,0,.40);
+        box-shadow:inset 0 3px 8px rgba(255,255,255,.10),inset 0 -8px 14px rgba(0,0,0,.30),0 12px 24px rgba(0,0,0,.40)}
+      #view-gamelab .lab-quest{border-radius:20px;box-shadow:inset 0 3px 8px rgba(255,255,255,.08),inset 0 -8px 14px rgba(0,0,0,.35),0 12px 24px rgba(0,0,0,.40)}
+      #view-gamelab .lab-q3list li{border-radius:18px;border-width:2.5px;box-shadow:inset 0 2px 6px rgba(255,255,255,.06),0 8px 16px rgba(0,0,0,.30)}
+      #view-gamelab .lab-ifthen{border-radius:16px;box-shadow:inset 0 3px 6px rgba(255,255,255,.45),inset 0 -6px 10px rgba(146,64,14,.30),0 10px 20px rgba(0,0,0,.40)}
+      #view-gamelab .lab-bar-track{box-shadow:inset 0 3px 7px rgba(0,0,0,.55)}
+      #view-gamelab .lab-bar-fill{box-shadow:inset 0 2px 3px rgba(255,255,255,.35)}
+      #view-gamelab .lab-trend-svg{border-radius:16px;border:3px solid rgba(255,213,0,.30)}
+      #view-gamelab .lab-tracker-scroll{border-radius:14px;border:2.5px solid rgba(125,211,252,.30)}
+      #view-gamelab .lab-entry{border-radius:18px;border-width:2.5px}
+      /* sticky room nav — the lab's ONE nav */
+      #view-gamelab .lab-nav{border-radius:20px;border:3px solid rgba(56,189,248,.45);background:rgba(10,14,39,.94);
+        box-shadow:inset 0 2px 6px rgba(255,255,255,.06),0 14px 30px rgba(0,0,0,.50)}
+      #view-gamelab .lab-nav-tab{border-radius:16px;border:3px solid rgba(125,211,252,.35);
+        transition:transform .2s ease-out,box-shadow .2s ease-out,background .2s ease-out}
+      #view-gamelab .lab-nav-tab.active{background:linear-gradient(180deg,#FFD500,#F59E0B);color:#231a00;border-color:#b45309;
+        box-shadow:inset 0 3px 6px rgba(255,255,255,.50),inset 0 -6px 10px rgba(146,64,14,.35),0 10px 20px rgba(0,0,0,.45)}
+      #view-gamelab .lab-nav-tab:active{transform:translateY(2px) scale(.99)}
+      /* accordion / group / archive heads + series tabs — clay soft press */
+      #view-gamelab .lab-acc-head,#view-gamelab .lab-group-head,#view-gamelab .lab-arch-head{border-radius:18px;border-width:3px;
+        box-shadow:inset 0 2px 6px rgba(255,255,255,.07),0 8px 18px rgba(0,0,0,.35);
+        transition:transform .2s ease-out,box-shadow .2s ease-out,border-color .2s ease-out}
+      #view-gamelab .lab-acc-head:active,#view-gamelab .lab-group-head:active,#view-gamelab .lab-arch-head:active{transform:translateY(2px)}
+      #view-gamelab .lab-series-tab{border-radius:16px;border-width:3px;transition:transform .2s ease-out,background .2s ease-out}
+      #view-gamelab .lab-series-tab.active{background:linear-gradient(180deg,#FFD500,#F59E0B);color:#231a00;border-color:#b45309}
+      #view-gamelab .lab-series-tab:active{transform:translateY(2px)}
+      /* quizzes */
+      #view-gamelab .lab-test{border-radius:22px;border:3px solid rgba(56,189,248,.40);
+        background:linear-gradient(165deg,rgba(16,26,64,.92),rgba(8,12,34,.95));
+        box-shadow:inset 0 3px 8px rgba(255,255,255,.06),inset 0 -10px 16px rgba(0,0,0,.35),0 14px 28px rgba(0,0,0,.45)}
+      #view-gamelab .lab-test .lab-board{border-radius:16px;border:3px solid rgba(255,213,0,.45);box-shadow:0 10px 22px rgba(0,0,0,.50)}
+      #view-gamelab .lab-opt{border-radius:999px;border:3px solid rgba(125,211,252,.50);background:rgba(37,99,235,.18);
+        transition:transform .2s ease-out,background .2s ease-out,border-color .2s ease-out}
+      #view-gamelab .lab-opt:hover{border-color:#FFD500;background:rgba(37,99,235,.32)}
+      #view-gamelab .lab-opt:active{transform:translateY(2px) scale(.99)}
+      #view-gamelab .lab-opt.tried{border-color:rgba(255,107,107,.60)}
+      #view-gamelab .lab-hint{border-radius:14px}
+      #view-gamelab .lab-why{border-radius:14px}
+      /* door + cast + music polish */
+      #view-gamelab .lab-sign{box-shadow:0 0 22px rgba(45,212,191,.25),0 8px 22px rgba(0,0,0,.45)}
+      #view-gamelab .lab-door-panel{box-shadow:inset 0 4px 10px rgba(255,255,255,.10),inset 0 -12px 18px rgba(0,0,0,.35)}
+      #view-gamelab .lab-cast img{border-radius:22px;box-shadow:0 16px 30px rgba(0,0,0,.50)}
+      #view-gamelab .lab-music{border-radius:18px;border:3px solid rgba(236,72,153,.55);
+        box-shadow:inset 0 3px 8px rgba(255,255,255,.08),inset 0 -8px 14px rgba(0,0,0,.40),0 12px 24px rgba(0,0,0,.40);
+        transition:transform .2s ease-out}
+      #view-gamelab .lab-music:active{transform:translateY(2px)}
+      #view-gamelab .lab-door-shut{transition:transform .2s ease-out}
+      #view-gamelab .lab-door-shut:active{transform:translateY(2px)}
+      /* exit chip */
+      .lab-exitrow{display:flex;justify-content:flex-end;margin:0 0 8px}
+      #view-gamelab .lab-exit-chip{cursor:pointer;font-weight:700;font-size:1rem;color:#ffe98a;min-height:44px;
+        background:rgba(255,213,0,.10);border:2.5px solid rgba(255,213,0,.55);border-radius:999px;padding:9px 18px;
+        transition:transform .2s ease-out,background .2s ease-out}
+      #view-gamelab .lab-exit-chip:hover{background:rgba(255,213,0,.22)}
+      #view-gamelab .lab-exit-chip:active{transform:translateY(2px)}
+      /* spread the inside on wide screens */
       @media (min-width:1200px){
-        .lab-cast{justify-content:space-between}
-        .lab-doorway{max-width:780px}
+        #view-gamelab .lab-cast{justify-content:space-between;padding:0 8px}
+        #view-gamelab .lab-doorway{max-width:700px}
       }
-      /* the bench surface — graph paper, faint glassware, light pooled at the door */
-      #view-gamelab{position:relative;border-radius:24px;background:
-        radial-gradient(920px 520px at 50% -60px,rgba(45,212,191,.13),rgba(45,212,191,0) 62%),
-        url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27340%27%20height%3D%27340%27%20viewBox%3D%270%200%20340%20340%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%235eead4%27%20stroke-opacity%3D%270.06%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M118%20196%20L118%20240%20L84%20302%20Q82%20310%2090%20310%20L186%20310%20Q194%20310%20192%20302%20L160%20240%20L160%20196%27%2F%3E%3Cpath%20d%3D%27M110%20196%20L168%20196%27%2F%3E%3Cpath%20d%3D%27M97%20282%20L179%20282%27%2F%3E%3Ccircle%20cx%3D%27262%27%20cy%3D%27112%27%20r%3D%2730%27%2F%3E%3Cpath%20d%3D%27M250%2084%20L250%2050%20M274%2084%20L274%2050%20M244%2050%20L280%2050%27%2F%3E%3Cpath%20d%3D%27M238%20150%20L286%20150%27%2F%3E%3Ccircle%20cx%3D%2756%27%20cy%3D%2758%27%20r%3D%2710%27%2F%3E%3Ccircle%20cx%3D%2794%27%20cy%3D%2774%27%20r%3D%277%27%2F%3E%3Ccircle%20cx%3D%2764%27%20cy%3D%27102%27%20r%3D%277%27%2F%3E%3Cpath%20d%3D%27M64%2064%20L88%2070%20M58%2068%20L62%2095%27%2F%3E%3Cpath%20d%3D%27M284%20218%20L284%20296%20Q284%20308%20296%20308%20Q308%20308%20308%20296%20L308%20218%27%2F%3E%3Cpath%20d%3D%27M278%20218%20L314%20218%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
-        linear-gradient(rgba(94,234,212,.05) 1px,transparent 1px),
-        linear-gradient(90deg,rgba(94,234,212,.05) 1px,transparent 1px),
-        linear-gradient(180deg,#082622,#051b18);
-        background-size:auto,340px 340px,54px 54px,54px 54px,auto;
-        background-repeat:no-repeat,repeat,repeat,repeat,no-repeat}
-      /* flat enamel panels — one rim light, one shadow depth */
-      #view-gamelab .panel.lab-glass{background:linear-gradient(180deg,rgba(13,46,41,.96),rgba(8,32,29,.97));border:1.5px solid rgba(94,234,212,.34);border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
-      #view-gamelab .stat-card{background:linear-gradient(180deg,rgba(17,54,48,.95),rgba(10,36,32,.96));border:1px solid rgba(94,234,212,.26);border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.4)}
-      #view-gamelab .lab-quest{border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.42)}
-      #view-gamelab .lab-test{border-radius:16px}
-      #view-gamelab .lab-nav{border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-      .lab-sign{box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 34px rgba(255,213,0,.14)}
-      /* the one answering motion — an accordion opens, so it unfolds */
-      .lab-acc-body:not([hidden]),.lab-group-body:not([hidden]),.lab-arch-body:not([hidden]){animation:labReveal .38s ease both}
-      @keyframes labReveal{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
-      #view-gamelab button:focus-visible,#view-gamelab a:focus-visible{outline:3px solid #FFD500;outline-offset:2px}
+      @media (max-width:1100px){
+        #view-gamelab .stat-cards{grid-template-columns:repeat(3,1fr)}
+      }
+      @media (max-width:640px){
+        #view-gamelab{padding:12px 10px 4px;border-radius:20px}
+        #view-gamelab .stat-cards{grid-template-columns:repeat(2,1fr)}
+        .lab-exitrow{justify-content:center}
+      }
       @media (prefers-reduced-motion: reduce){
-        .lab-acc-body,.lab-group-body,.lab-arch-body{animation:none}
+        #view-gamelab *,#view-gamelab *::before,#view-gamelab *::after{transition:none !important;animation:none !important}
       }
     </style>
     <div class="panel lab-glass" style="margin-bottom:22px">
-      <div class="lab-exitrow"><button type="button" class="lab-exit-chip" id="labExitChip">♟️ Chess Journey</button></div>
+      <div class="lab-exitrow"><button type="button" class="lab-exit-chip" id="labExitChip">♟️ Chess Journey · back to Overview</button></div>
       <div class="lab-flasks" aria-hidden="true">🧪 ⚗️ 🔬 🧫 🌡️</div>
       <h3 class="lab-sign">🧪 Game Lab — What My Games Say</h3>
       <div class="lab-cast">
@@ -796,14 +857,10 @@
       })();
     </script>
     <script>
-      (function initLabExit(){
-        var chip = document.getElementById('labExitChip');
-        if (!chip) return;
-        chip.addEventListener('click', function(){
-          var back = document.querySelector('.os-subtab[data-target="view-overview"]');
-          if (back) back.click();
-        });
-      })();
+      document.getElementById('labExitChip').addEventListener('click', function(){
+        var b = document.querySelector('.os-subtab[data-target="view-overview"]');
+        if (b) { b.click(); window.scrollTo(0, 0); }
+      });
     </script>
     </div>
     <div class="os-subview" id="view-qa">
