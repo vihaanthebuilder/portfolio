@@ -308,6 +308,32 @@
         .lab-bigicon{font-size:2rem}
         .lab-quest .lab-bigicon{font-size:2.3rem}
       }
+
+      /* ===== v5 SALLY FORMAT — in-lab nav rooms + Lab Test accordions ===== */
+      .lab-nav{position:sticky;top:74px;z-index:40;display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px;padding:10px;background:rgba(6,24,24,.94);border:2px solid rgba(45,212,191,.5);border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+      .lab-nav-tab{flex:1 1 170px;cursor:pointer;font:inherit;font-weight:800;font-size:1.18rem;min-height:60px;padding:12px 12px;border-radius:12px;border:2.5px solid rgba(45,212,191,.4);background:rgba(255,255,255,.06);color:#e8f6f3;display:flex;align-items:center;justify-content:center;gap:9px}
+      .lab-nav-tab .lab-nav-ic{font-size:1.85rem;line-height:1}
+      .lab-nav-tab.active{background:#2dd4bf;color:#06302a;border-color:#FFD500;box-shadow:0 0 0 3px rgba(255,213,0,.5)}
+      .lab-view{display:none}
+      .lab-view.active{display:block}
+      .lab-acc-head{width:100%;cursor:pointer;font:inherit;display:flex;align-items:center;gap:14px;text-align:left;background:rgba(45,212,191,.10);border:2px solid rgba(45,212,191,.45);border-radius:12px;padding:14px 18px;color:#e8f6f3;min-height:64px}
+      .lab-acc-head .lab-acc-ic{font-size:2.1rem;line-height:1}
+      .lab-acc-head .lab-acc-title{font-weight:800;font-size:1.28rem;flex:1 1 auto}
+      .lab-acc-head .lab-retest{margin-top:0;flex:0 0 auto}
+      .lab-acc-head .lab-acc-arrow{font-size:1.35rem;color:#5eead4;transition:transform .25s ease;flex:0 0 auto}
+      .lab-test.open .lab-acc-arrow{transform:rotate(90deg)}
+      .lab-test.open{border-color:#2dd4bf;box-shadow:0 0 0 2px rgba(45,212,191,.3)}
+      .lab-acc-body{padding-top:4px}
+      .lab-acc-body[hidden]{display:none}
+      @media (max-width:640px){
+        .lab-nav{top:70px;gap:8px;padding:8px}
+        .lab-nav-tab{flex:1 1 30%;font-size:1rem;min-height:56px;padding:9px 6px;gap:6px}
+        .lab-nav-tab .lab-nav-ic{font-size:1.45rem}
+        .lab-acc-head{gap:10px;padding:12px 13px}
+        .lab-acc-head .lab-acc-ic{font-size:1.7rem}
+        .lab-acc-head .lab-acc-title{font-size:1.08rem}
+        .lab-acc-head .lab-retest{display:none}
+      }
     </style>
     <div class="panel lab-glass" style="margin-bottom:22px">
       <div class="lab-flasks" aria-hidden="true">🧪 ⚗️ 🔬 🧫 🌡️</div>
@@ -326,7 +352,15 @@
       </div>
       <a href="https://www.youtube.com/results?search_query=bollywood+instrumental+hype+playlist" target="_blank" rel="noopener noreferrer" class="lab-music"><strong>🎵 Tournament Day Music — Bollywood Hype! 🎶</strong><span>Press play · Volume UP! 🔊</span></a>
     </div>
-    <div class="panel lab-glass" style="margin-bottom:22px">
+    <div class="lab-nav" role="tablist" aria-label="Game Lab rooms">
+      <button type="button" class="lab-nav-tab active" data-labview="labview-home" role="tab" aria-selected="true"><span class="lab-nav-ic" aria-hidden="true">🏠</span>Lab Home</button>
+      <button type="button" class="lab-nav-tab" data-labview="labview-quests" role="tab" aria-selected="false"><span class="lab-nav-ic" aria-hidden="true">🎯</span>My Quests</button>
+      <button type="button" class="lab-nav-tab" data-labview="labview-grade" role="tab" aria-selected="false"><span class="lab-nav-ic" aria-hidden="true">📊</span>Lab Grade</button>
+      <button type="button" class="lab-nav-tab" data-labview="labview-tests" role="tab" aria-selected="false"><span class="lab-nav-ic" aria-hidden="true">🧪</span>Lab Tests</button>
+      <button type="button" class="lab-nav-tab" data-labview="labview-tournaments" role="tab" aria-selected="false"><span class="lab-nav-ic" aria-hidden="true">📅</span>Tournaments</button>
+    </div>
+    <div class="lab-view active" id="labview-home">
+<div class="panel lab-glass" style="margin-bottom:22px">
       <h3>🔬 Before EVERY Move — My 3 Questions</h3>
       <ol class="lab-q3list">
         <li><span class="lab-q3num">1</span><span><span class="lab-bigicon">⚔️</span>What is he <b>threatening</b>?</span></li>
@@ -336,7 +370,19 @@
       <div class="lab-ifthen">🖐️ When my opponent moves → hands in my lap, say my 3 questions. THEN I move.</div>
       <p class="chart-note" style="margin-top:12px">🎯 <b>Practice Mission:</b> sit on hands ✋ count to 10 🔢 spend the clock bank! ⏰</p>
     </div>
-    <div class="panel" style="margin-bottom:22px">
+    <div class="chess-grid">
+      <div class="panel">
+        <h3>♟️ Also Spotted: My Opening World</h3>
+        <p class="chart-note">👑 <b>1.e4</b> every time — King's Pawn, Italian battles! 🇮🇹</p>
+      </div>
+      <div class="panel">
+        <h3>💪 Also Spotted: I Never Give Up</h3>
+        <p class="chart-note">🏁 3 checkmates + 1 stalemate — longest game <b>97 moves</b>… and I won it! ✨</p>
+      </div>
+    </div>
+    </div>
+    <div class="lab-view" id="labview-quests">
+<div class="panel" style="margin-bottom:22px">
       <h3>🗺️ My Quests — Next Tournament: Saturday, Dec 12</h3>
       <div class="lab-quest lab-quest-main">
         <h4><span class="lab-bigicon">⏰</span>⭐ MAIN QUEST: Clock Bank</h4>
@@ -352,7 +398,9 @@
         <p class="lab-oneline">👑 Winning endgame? Check first: the enemy king always needs a square — or a piece that can move!</p>
       </div>
     </div>
-    <div class="panel lab-glass" style="margin-bottom:22px">
+    </div>
+    <div class="lab-view" id="labview-grade">
+<div class="panel lab-glass" style="margin-bottom:22px">
       <h3>🏅 My Lab Grade — DMV December Major (Dec 5)</h3>
       <span class="lab-grade-badge">🔬 BASELINE — the lab is OPEN!</span>
       <p class="lab-oneline">🚫🏆 Wins and losses NEVER count — only lessons used + clock growth. These numbers are the starting line! 📈</p>
@@ -378,7 +426,101 @@
         </tr>
       </table>
     </div>
-    <div class="panel" style="margin-bottom:22px">
+    </div>
+    <div class="lab-view" id="labview-tests">
+    <div class="panel lab-glass" style="margin-bottom:22px">
+        <h3>🔍 Lab Tests — Find the Better Move!</h3>
+        <p class="chart-note">🎯 <b>You are Black</b> — like me! Right = <b>✓</b> · Wrong = a hint 💡 · Solve it → the move comes alive! 🎬 <a href="https://lichess.org/study/u3C2vwvR" target="_blank" rel="noopener noreferrer">My Lichess study ↗</a></p>
+        <span class="lab-retest">🔁 Re-run each test: Dec 6 · Dec 8 · Dec 12 · Dec 19 — scientists check their results again!</span>
+        <div class="lab-test open" data-test="1">
+          <button type="button" class="lab-acc-head" aria-expanded="true" aria-controls="labacc-body-1"><span class="lab-acc-ic" aria-hidden="true">⚡</span><span class="lab-acc-title">Lab Test 1 — Checks First!</span><span class="lab-retest">🔁 Re-run: Dec 6 · Dec 8 · Dec 12 · Dec 19</span><span class="lab-acc-arrow" aria-hidden="true">▶</span></button>
+          <div class="lab-acc-body" id="labacc-body-1">
+          <img class="lab-board" src="images/game-lab/lab-test-1-checks-first-q.png" data-gif="images/game-lab/lab-test-1-checks-first.gif" alt="Lab Test 1 chess position — Black to move">
+          <p class="lab-question">Your bishop is attacked! Can you move it AND say check? Find the active move. 🎯</p>
+          <div class="lab-opts">
+            <button type="button" class="lab-opt" data-ok="1">Bb4+</button>
+            <button type="button" class="lab-opt">Bb6</button>
+            <button type="button" class="lab-opt">Bxd4</button>
+            <button type="button" class="lab-opt">Be7</button>
+          </div>
+          <p class="lab-feedback" aria-live="polite"></p>
+          <p class="lab-hint" data-hint="1">💡 Hint 1: Your bishop is in danger. Look at what it can do while it runs away.</p>
+          <p class="lab-hint" data-hint="2">💡 Hint 2: Can the bishop give CHECK while it escapes?</p>
+          <p class="lab-why">✅ <b>Bb4+</b> runs away AND says check — White must answer the check, so you win time. You checked the checks first! 🔬</p>
+                  </div>
+        </div>
+        <div class="lab-test" data-test="2">
+          <button type="button" class="lab-acc-head" aria-expanded="false" aria-controls="labacc-body-2"><span class="lab-acc-ic" aria-hidden="true">🪙</span><span class="lab-acc-title">Lab Test 2 — Free Pawn First!</span><span class="lab-retest">🔁 Re-run: Dec 6 · Dec 8 · Dec 12 · Dec 19</span><span class="lab-acc-arrow" aria-hidden="true">▶</span></button>
+          <div class="lab-acc-body" id="labacc-body-2" hidden>
+          <img class="lab-board" src="images/game-lab/lab-test-2-free-pawn-first-q.png" data-gif="images/game-lab/lab-test-2-free-pawn-first.gif" alt="Lab Test 2 chess position — Black to move">
+          <p class="lab-question">Your knight can take the bishop — but WAIT. Can it grab a free pawn FIRST? Find the right order! 🪙</p>
+          <div class="lab-opts">
+            <button type="button" class="lab-opt" data-ok="1">Nxe4</button>
+            <button type="button" class="lab-opt">Nxc4</button>
+            <button type="button" class="lab-opt">Nc6</button>
+            <button type="button" class="lab-opt">Ng4</button>
+          </div>
+          <p class="lab-feedback" aria-live="polite"></p>
+          <p class="lab-hint" data-hint="1">💡 Hint 1: Your knight can take TWO things. Count what each order wins.</p>
+          <p class="lab-hint" data-hint="2">💡 Hint 2: One order wins a pawn AND the bishop. Start by taking the pawn.</p>
+          <p class="lab-why">✅ <b>Nxe4!</b> grabs the free pawn FIRST — then, after Qc2, <b>Nxc4</b> takes the bishop. Same trade, one extra pawn. Move order is free money! 💰</p>
+                  </div>
+        </div>
+        <div class="lab-test" data-test="3">
+          <button type="button" class="lab-acc-head" aria-expanded="false" aria-controls="labacc-body-3"><span class="lab-acc-ic" aria-hidden="true">🎁</span><span class="lab-acc-title">Lab Test 3 — Take the Free Stuff!</span><span class="lab-retest">🔁 Re-run: Dec 6 · Dec 8 · Dec 12 · Dec 19</span><span class="lab-acc-arrow" aria-hidden="true">▶</span></button>
+          <div class="lab-acc-body" id="labacc-body-3" hidden>
+          <img class="lab-board" src="images/game-lab/lab-test-3-free-stuff-q.png" data-gif="images/game-lab/lab-test-3-free-stuff.gif" alt="Lab Test 3 chess position — Black to move">
+          <p class="lab-question">Before you attack — is anything FREE? Find the free pawn. 🆓</p>
+          <div class="lab-opts">
+            <button type="button" class="lab-opt" data-ok="1">Rxa3</button>
+            <button type="button" class="lab-opt">Qh4</button>
+            <button type="button" class="lab-opt">b5</button>
+            <button type="button" class="lab-opt">Re8</button>
+          </div>
+          <p class="lab-feedback" aria-live="polite"></p>
+          <p class="lab-hint" data-hint="1">💡 Hint 1: Look at the edge of the board. One white pawn has no guard.</p>
+          <p class="lab-hint" data-hint="2">💡 Hint 2: Your rook is hungry — look down the a-file.</p>
+          <p class="lab-why">✅ <b>Rxa3</b> just takes the free pawn. You took the free stuff before the fancy attack! 🎯</p>
+                  </div>
+        </div>
+        <div class="lab-test" data-test="4">
+          <button type="button" class="lab-acc-head" aria-expanded="false" aria-controls="labacc-body-4"><span class="lab-acc-ic" aria-hidden="true">🦸</span><span class="lab-acc-title">Lab Test 4 — Save the Superhero!</span><span class="lab-retest">🔁 Re-run: Dec 6 · Dec 8 · Dec 12 · Dec 19</span><span class="lab-acc-arrow" aria-hidden="true">▶</span></button>
+          <div class="lab-acc-body" id="labacc-body-4" hidden>
+          <img class="lab-board" src="images/game-lab/lab-test-4-superhero-q.png" data-gif="images/game-lab/lab-test-4-superhero-piece.gif" alt="Lab Test 4 chess position — Black to move">
+          <p class="lab-question">Your knight on d5 is your SUPERHERO. Should he trade himself for the bishop? Find the move that keeps him alive. 🦸</p>
+          <div class="lab-opts">
+            <button type="button" class="lab-opt" data-ok="1">b5</button>
+            <button type="button" class="lab-opt">Nxf4</button>
+            <button type="button" class="lab-opt">h6</button>
+            <button type="button" class="lab-opt">c5</button>
+          </div>
+          <p class="lab-feedback" aria-live="polite"></p>
+          <p class="lab-hint" data-hint="1">💡 Hint 1: Trading feels safe — but WHO are you giving away?</p>
+          <p class="lab-hint" data-hint="2">💡 Hint 2: Your knight guards everything from his square. Push a pawn instead.</p>
+          <p class="lab-why">✅ <b>b5</b> keeps your superhero knight on d5, guarding everything. You saved your superhero! 🦸</p>
+                  </div>
+        </div>
+        <div class="lab-test" data-test="5">
+          <button type="button" class="lab-acc-head" aria-expanded="false" aria-controls="labacc-body-5"><span class="lab-acc-ic" aria-hidden="true">👑</span><span class="lab-acc-title">Lab Test 5 — King Air!</span><span class="lab-retest">🔁 Re-run: Dec 6 · Dec 8 · Dec 12 · Dec 19</span><span class="lab-acc-arrow" aria-hidden="true">▶</span></button>
+          <div class="lab-acc-body" id="labacc-body-5" hidden>
+          <img class="lab-board" src="images/game-lab/lab-test-5-king-air-q.png" data-gif="images/game-lab/lab-test-5-king-air.gif" alt="Lab Test 5 chess position — Black to move">
+          <p class="lab-question">Enemy rooks are coming to the 7th rank! What does your king need — fast? 👑</p>
+          <div class="lab-opts">
+            <button type="button" class="lab-opt" data-ok="1">h6</button>
+            <button type="button" class="lab-opt">Rfe8</button>
+            <button type="button" class="lab-opt">Kh8</button>
+            <button type="button" class="lab-opt">b5</button>
+          </div>
+          <p class="lab-feedback" aria-live="polite"></p>
+          <p class="lab-hint" data-hint="1">💡 Hint 1: The rooks want your 7th rank. Your king is in a box with no door.</p>
+          <p class="lab-hint" data-hint="2">💡 Hint 2: Make a door! One pawn move gives your king an escape square.</p>
+          <p class="lab-why">✅ <b>h6</b> makes a door for your king — now he can breathe. You made king air in time! 👑💨</p>
+                  </div>
+        </div>
+    </div>
+    </div>
+    <div class="lab-view" id="labview-tournaments">
+<div class="panel" style="margin-bottom:22px">
       <h3>🧫 My Two Labs</h3>
       <p class="lab-flow">💻 Learn it online ➜ ♟️ take it to the board!</p>
       <div class="lab-series-tabs" role="tablist">
@@ -405,84 +547,6 @@
           <img class="lab-report-board" src="images/game-lab/lab-test-5-king-air-q.png" alt="Round 2, move 24 — the king needed air">
           <p class="lab-report-cap">👑 Move 24: my king needed air — and got mated</p>
         </div>
-        <h4 style="margin:20px 0 4px">🔍 Lab Tests — Find the Better Move!</h4>
-        <p class="chart-note">🎯 <b>You are Black</b> — like me! Right = <b>✓</b> · Wrong = a hint 💡 · Solve it → the move comes alive! 🎬 <a href="https://lichess.org/study/u3C2vwvR" target="_blank" rel="noopener noreferrer">My Lichess study ↗</a></p>
-        <span class="lab-retest">🔁 Re-run each test: Dec 6 · Dec 8 · Dec 12 · Dec 19 — scientists check their results again!</span>
-        <div class="lab-test" data-test="1">
-          <h4>🧪 Lab Test 1 — Checks First!</h4>
-          <img class="lab-board" src="images/game-lab/lab-test-1-checks-first-q.png" data-gif="images/game-lab/lab-test-1-checks-first.gif" alt="Lab Test 1 chess position — Black to move">
-          <p class="lab-question">Your bishop is attacked! Can you move it AND say check? Find the active move. 🎯</p>
-          <div class="lab-opts">
-            <button type="button" class="lab-opt" data-ok="1">Bb4+</button>
-            <button type="button" class="lab-opt">Bb6</button>
-            <button type="button" class="lab-opt">Bxd4</button>
-            <button type="button" class="lab-opt">Be7</button>
-          </div>
-          <p class="lab-feedback" aria-live="polite"></p>
-          <p class="lab-hint" data-hint="1">💡 Hint 1: Your bishop is in danger. Look at what it can do while it runs away.</p>
-          <p class="lab-hint" data-hint="2">💡 Hint 2: Can the bishop give CHECK while it escapes?</p>
-          <p class="lab-why">✅ <b>Bb4+</b> runs away AND says check — White must answer the check, so you win time. You checked the checks first! 🔬</p>
-        </div>
-        <div class="lab-test" data-test="2">
-          <h4>🧪 Lab Test 2 — Free Pawn First!</h4>
-          <img class="lab-board" src="images/game-lab/lab-test-2-free-pawn-first-q.png" data-gif="images/game-lab/lab-test-2-free-pawn-first.gif" alt="Lab Test 2 chess position — Black to move">
-          <p class="lab-question">Your knight can take the bishop — but WAIT. Can it grab a free pawn FIRST? Find the right order! 🪙</p>
-          <div class="lab-opts">
-            <button type="button" class="lab-opt" data-ok="1">Nxe4</button>
-            <button type="button" class="lab-opt">Nxc4</button>
-            <button type="button" class="lab-opt">Nc6</button>
-            <button type="button" class="lab-opt">Ng4</button>
-          </div>
-          <p class="lab-feedback" aria-live="polite"></p>
-          <p class="lab-hint" data-hint="1">💡 Hint 1: Your knight can take TWO things. Count what each order wins.</p>
-          <p class="lab-hint" data-hint="2">💡 Hint 2: One order wins a pawn AND the bishop. Start by taking the pawn.</p>
-          <p class="lab-why">✅ <b>Nxe4!</b> grabs the free pawn FIRST — then, after Qc2, <b>Nxc4</b> takes the bishop. Same trade, one extra pawn. Move order is free money! 💰</p>
-        </div>
-        <div class="lab-test" data-test="3">
-          <h4>🧪 Lab Test 3 — Take the Free Stuff!</h4>
-          <img class="lab-board" src="images/game-lab/lab-test-3-free-stuff-q.png" data-gif="images/game-lab/lab-test-3-free-stuff.gif" alt="Lab Test 3 chess position — Black to move">
-          <p class="lab-question">Before you attack — is anything FREE? Find the free pawn. 🆓</p>
-          <div class="lab-opts">
-            <button type="button" class="lab-opt" data-ok="1">Rxa3</button>
-            <button type="button" class="lab-opt">Qh4</button>
-            <button type="button" class="lab-opt">b5</button>
-            <button type="button" class="lab-opt">Re8</button>
-          </div>
-          <p class="lab-feedback" aria-live="polite"></p>
-          <p class="lab-hint" data-hint="1">💡 Hint 1: Look at the edge of the board. One white pawn has no guard.</p>
-          <p class="lab-hint" data-hint="2">💡 Hint 2: Your rook is hungry — look down the a-file.</p>
-          <p class="lab-why">✅ <b>Rxa3</b> just takes the free pawn. You took the free stuff before the fancy attack! 🎯</p>
-        </div>
-        <div class="lab-test" data-test="4">
-          <h4>🧪 Lab Test 4 — Save the Superhero!</h4>
-          <img class="lab-board" src="images/game-lab/lab-test-4-superhero-q.png" data-gif="images/game-lab/lab-test-4-superhero-piece.gif" alt="Lab Test 4 chess position — Black to move">
-          <p class="lab-question">Your knight on d5 is your SUPERHERO. Should he trade himself for the bishop? Find the move that keeps him alive. 🦸</p>
-          <div class="lab-opts">
-            <button type="button" class="lab-opt" data-ok="1">b5</button>
-            <button type="button" class="lab-opt">Nxf4</button>
-            <button type="button" class="lab-opt">h6</button>
-            <button type="button" class="lab-opt">c5</button>
-          </div>
-          <p class="lab-feedback" aria-live="polite"></p>
-          <p class="lab-hint" data-hint="1">💡 Hint 1: Trading feels safe — but WHO are you giving away?</p>
-          <p class="lab-hint" data-hint="2">💡 Hint 2: Your knight guards everything from his square. Push a pawn instead.</p>
-          <p class="lab-why">✅ <b>b5</b> keeps your superhero knight on d5, guarding everything. You saved your superhero! 🦸</p>
-        </div>
-        <div class="lab-test" data-test="5">
-          <h4>🧪 Lab Test 5 — King Air!</h4>
-          <img class="lab-board" src="images/game-lab/lab-test-5-king-air-q.png" data-gif="images/game-lab/lab-test-5-king-air.gif" alt="Lab Test 5 chess position — Black to move">
-          <p class="lab-question">Enemy rooks are coming to the 7th rank! What does your king need — fast? 👑</p>
-          <div class="lab-opts">
-            <button type="button" class="lab-opt" data-ok="1">h6</button>
-            <button type="button" class="lab-opt">Rfe8</button>
-            <button type="button" class="lab-opt">Kh8</button>
-            <button type="button" class="lab-opt">b5</button>
-          </div>
-          <p class="lab-feedback" aria-live="polite"></p>
-          <p class="lab-hint" data-hint="1">💡 Hint 1: The rooks want your 7th rank. Your king is in a box with no door.</p>
-          <p class="lab-hint" data-hint="2">💡 Hint 2: Make a door! One pawn move gives your king an escape square.</p>
-          <p class="lab-why">✅ <b>h6</b> makes a door for your king — now he can breathe. You made king air in time! 👑💨</p>
-        </div>
       </div>
       <div class="lab-series-panel" id="lab-board">
         <p class="lab-oneline">🏟️ The real board, in person — proven experiments go here!</p>
@@ -505,16 +569,36 @@
         <p class="chart-note">🔜 Coming soon: <b>Deer Creek (Jan 23)</b> and <b>OSCO (Feb 27)</b> — the first Board Lab grades ever!</p>
       </div>
     </div>
-    <div class="chess-grid">
-      <div class="panel">
-        <h3>♟️ Also Spotted: My Opening World</h3>
-        <p class="chart-note">👑 <b>1.e4</b> every time — King's Pawn, Italian battles! 🇮🇹</p>
-      </div>
-      <div class="panel">
-        <h3>💪 Also Spotted: I Never Give Up</h3>
-        <p class="chart-note">🏁 3 checkmates + 1 stalemate — longest game <b>97 moves</b>… and I won it! ✨</p>
-      </div>
     </div>
+    <script>
+      (function initLabRooms(){
+        var navTabs = document.querySelectorAll('.lab-nav-tab');
+        var views = document.querySelectorAll('#view-gamelab .lab-view');
+        navTabs.forEach(function(tab){
+          tab.addEventListener('click', function(){
+            navTabs.forEach(function(t){ t.classList.toggle('active', t === tab); t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
+            views.forEach(function(v){ v.classList.toggle('active', v.id === tab.dataset.labview); });
+          });
+        });
+        document.querySelectorAll('.lab-acc-head').forEach(function(head){
+          head.addEventListener('click', function(){
+            var card = head.closest('.lab-test');
+            var body = card.querySelector('.lab-acc-body');
+            var willOpen = body.hidden;
+            document.querySelectorAll('#view-gamelab .lab-test').forEach(function(c){
+              c.classList.remove('open');
+              c.querySelector('.lab-acc-body').hidden = true;
+              c.querySelector('.lab-acc-head').setAttribute('aria-expanded', 'false');
+            });
+            if (willOpen) {
+              card.classList.add('open');
+              body.hidden = false;
+              head.setAttribute('aria-expanded', 'true');
+            }
+          });
+        });
+      })();
+    </script>
     </div>
     <div class="os-subview" id="view-qa">
     <div class="chess-grid">
