@@ -73,6 +73,20 @@
       <div class="stat-card"><span class="stat-ic">🏟️</span><b>11</b><small>Tournaments Played</small></div>
       <div class="stat-card"><span class="stat-ic">📍</span><b>#281</b><small>Arkansas Rank</small></div>
     </div>
+    <button type="button" class="lab-door-entry" id="labDoorEntry" aria-label="Enter the Chess Lab">
+      <span class="lde-door" aria-hidden="true">
+        <span class="lde-plate">🚪 CHESS LAB</span>
+        <span class="lde-panel lde-left"><span class="lde-porthole">🧪</span><span class="lde-handle"></span></span>
+        <span class="lde-panel lde-right"><span class="lde-porthole">♟️</span><span class="lde-handle"></span></span>
+        <span class="lde-hazard"></span>
+      </span>
+      <span class="lde-bot"><img src="images/game-lab/sous-scientist.webp" alt="The Sous Scientist sitting by the Chess Lab door"></span>
+      <span class="lde-text">
+        <strong>🧪 The Chess Lab</strong>
+        <span class="lde-sub">Step through the door! My Quests, Lab Grades &amp; brain-bending Lab Tests — turn your games into science. 🔬</span>
+        <span class="lde-go">Enter the Lab →</span>
+      </span>
+    </button>
     <div class="chess-grid">
       <div class="panel">
         <h3>📈 Rating Progress</h3>
@@ -535,13 +549,6 @@
       </div>
     </div>
     <script>document.getElementById('view-gamelab').classList.add('door-armed');</script>
-    <div class="lab-nav" role="tablist" aria-label="Game Lab rooms">
-      <button type="button" class="lab-nav-tab active" data-labview="labview-home" role="tab" aria-selected="true"><span class="lab-nav-ic" aria-hidden="true">🏠</span>Lab Home</button>
-      <button type="button" class="lab-nav-tab" data-labview="labview-quests" role="tab" aria-selected="false"><span class="lab-nav-ic" aria-hidden="true">🎯</span>My Quests</button>
-      <button type="button" class="lab-nav-tab" data-labview="labview-grade" role="tab" aria-selected="false"><span class="lab-nav-ic" aria-hidden="true">📊</span>Lab Grade</button>
-      <button type="button" class="lab-nav-tab" data-labview="labview-tests" role="tab" aria-selected="false"><span class="lab-nav-ic" aria-hidden="true">🧪</span>Lab Tests</button>
-      <button type="button" class="lab-nav-tab" data-labview="labview-tournaments" role="tab" aria-selected="false"><span class="lab-nav-ic" aria-hidden="true">📅</span>Tournaments</button>
-    </div>
     <div class="lab-view active" id="labview-home">
 <div class="panel lab-glass" style="margin-bottom:22px">
       <h3>🔬 Before EVERY Move — My 3 Questions</h3>
@@ -796,14 +803,19 @@
     </div>
     <script>
       (function initLabRooms(){
-        var navTabs = document.querySelectorAll('.lab-nav-tab');
         var views = document.querySelectorAll('#view-gamelab .lab-view');
-        navTabs.forEach(function(tab){
-          tab.addEventListener('click', function(){
-            navTabs.forEach(function(t){ t.classList.toggle('active', t === tab); t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });
-            views.forEach(function(v){ v.classList.toggle('active', v.id === tab.dataset.labview); });
+        // v9: the lab's rooms live in the swapped top site nav (initLabTopNav,
+        // end of body). This shared setter is the one room-switch path: it
+        // flips the room panels and mirrors the active state onto every
+        // [data-labview] control (top-nav items + mobile drawer items).
+        window.__setLabRoom = function(id){
+          views.forEach(function(v){ v.classList.toggle('active', v.id === id); });
+          document.querySelectorAll('[data-labview]').forEach(function(t){
+            var on = t.dataset.labview === id;
+            t.classList.toggle('active', on);
+            if (t.getAttribute('role') === 'tab') t.setAttribute('aria-selected', on ? 'true' : 'false');
           });
-        });
+        };
         document.querySelectorAll('.lab-acc-head').forEach(function(head){
           head.addEventListener('click', function(){
             var card = head.closest('.lab-test');
@@ -1052,5 +1064,197 @@
   })();
 </script>
   <script defer src="sub-navs.js"></script>
+<style>
+  /* ===== v9 — the lab is its own sub-website: same nav, new values ===== */
+  /* Overview door entry (site theme outside, lab door motif on the card) */
+  .lab-door-entry{display:flex;align-items:stretch;gap:20px;width:100%;box-sizing:border-box;
+    margin:0 0 20px;padding:18px 22px;text-align:left;cursor:pointer;font:inherit;color:#e8f6f3;
+    background:linear-gradient(120deg,rgba(13,63,58,.94),rgba(10,14,39,.97));
+    border:3px solid #d9a441;border-radius:18px;
+    box-shadow:inset 0 2px 8px rgba(255,255,255,.08),inset 0 -10px 18px rgba(0,0,0,.35),0 14px 30px rgba(0,0,0,.5);
+    transition:transform .2s ease-out,box-shadow .2s ease-out,border-color .2s ease-out}
+  .lab-door-entry:hover{transform:translateY(-2px);border-color:#f6cf72;
+    box-shadow:inset 0 2px 8px rgba(255,255,255,.10),inset 0 -10px 18px rgba(0,0,0,.35),0 20px 38px rgba(0,0,0,.55)}
+  .lab-door-entry:active{transform:translateY(1px)}
+  .lab-door-entry:focus-visible{outline:3px solid #FFD500;outline-offset:2px}
+  .lde-door{position:relative;flex:0 0 168px;height:198px;border:4px solid #8a6d2f;border-radius:14px;
+    overflow:hidden;background:linear-gradient(180deg,#0d3f3a,#082a28);
+    box-shadow:inset 0 0 0 3px rgba(246,207,114,.30),0 10px 22px rgba(0,0,0,.45)}
+  .lde-plate{position:absolute;top:9px;left:8px;right:8px;z-index:2;text-align:center;
+    font-family:'Geist Mono',monospace;font-weight:800;font-size:15px;letter-spacing:.04em;color:#231a00;
+    background:linear-gradient(90deg,#d9a441,#f6cf72,#d9a441);border-radius:8px;padding:6px 4px;
+    box-shadow:0 3px 9px rgba(0,0,0,.4)}
+  .lde-panel{position:absolute;top:0;bottom:0;width:50.5%;
+    background:linear-gradient(180deg,#14665c,#0b3a36);border:2px solid rgba(246,207,114,.5);
+    box-shadow:inset 0 4px 10px rgba(255,255,255,.10),inset 0 -12px 18px rgba(0,0,0,.35)}
+  .lde-left{left:0;border-radius:10px 0 0 10px}
+  .lde-right{right:0;border-radius:0 10px 10px 0}
+  .lde-porthole{position:absolute;top:57%;left:50%;transform:translate(-50%,-50%);
+    width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;
+    background:radial-gradient(circle at 35% 30%,#bff7ec,#2dd4bf 55%,#0b3a36);border:4px solid #d9a441;
+    box-shadow:inset 0 5px 11px rgba(0,0,0,.35)}
+  .lde-handle{position:absolute;top:52%;width:11px;height:11px;border-radius:50%;
+    background:#f6cf72;border:2px solid #8a6d2f;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+  .lde-left .lde-handle{right:7px}
+  .lde-right .lde-handle{left:7px}
+  .lde-hazard{position:absolute;left:0;right:0;bottom:0;height:14px;z-index:2;
+    background:repeating-linear-gradient(45deg,#FFD500 0 14px,#141414 14px 28px);opacity:.9}
+  .lde-bot{flex:0 0 auto;align-self:flex-end;position:relative;z-index:3;margin-left:-58px}
+  .lde-bot img{width:158px;height:auto;display:block;border-radius:16px;
+    border:3px solid rgba(246,207,114,.65);box-shadow:0 12px 24px rgba(0,0,0,.5)}
+  .lde-text{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:200px}
+  .lde-text strong{font-size:1.75rem;line-height:1.15;color:#fff}
+  .lde-sub{font-size:1.02rem;line-height:1.5;color:rgba(232,246,243,.85)}
+  .lde-go{align-self:flex-start;font-family:'Geist Mono',monospace;font-weight:800;font-size:.98rem;color:#231a00;
+    background:linear-gradient(180deg,#ffe066,#FFD500);border:2px solid #8a6d2f;border-radius:999px;padding:9px 18px;
+    box-shadow:0 6px 14px rgba(0,0,0,.4)}
+  @media (max-width:640px){
+    .lab-door-entry{flex-direction:column;align-items:center;text-align:center;padding:16px 14px}
+    .lde-bot{margin-left:0;align-self:center}
+    .lde-text{align-items:center;min-width:0}
+    .lde-go{align-self:center}
+  }
+  /* Swapped top site nav — lab values in the home page's own bar styling.
+     These rules mirror #topnav .center a (sublevel-os.css) exactly: same
+     colors, padding, hover and gold .active treatment. */
+  #topnav .center .lab-topnav{display:flex;align-items:center;justify-content:center;gap:3px}
+  #topnav .center .lab-topnav-item{color:rgba(232,232,230,.68);padding:7px 11px;border-radius:2px;
+    white-space:nowrap;transition:background .2s,color .2s}
+  #topnav .center .lab-topnav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+  #topnav .center .lab-topnav-item.active{box-shadow:inset 0 0 0 1px rgba(255,213,0,.45);color:#ffd500;background:rgba(255,213,0,.10)}
+  #topnav .center .lab-topnav-home{color:#ffd500}
+  /* Mobile drawer — lab values in the drawer's own .mnd-link styling */
+  .mnd-links .lab-mnd-item{appearance:none;width:100%;text-align:left}
+  @media (prefers-reduced-motion: reduce){
+    .lab-door-entry{transition:none}
+  }
+</style>
+<script>
+  (function initLabTopNav(){
+    // v9 — when the Game Lab view is active, the page's top site nav keeps
+    // its place and styling but its items become the lab's rooms; 🏠 Home
+    // exits back to the Chess Overview and the site nav returns untouched.
+    // The original nav nodes are MOVED out and back (never re-created), so
+    // the sub-navs.js dropdown wiring survives the round trip exactly.
+    function boot(){
+      var labView = document.getElementById('view-gamelab');
+      var center = document.querySelector('#topnav .center');
+      if (!labView || !center) return;
+      var drawerLinks = document.querySelector('.mnd-links');
+      var ROOMS = [
+        { id: 'labview-home',       icon: '🏠', label: 'Lab Home',    desc: 'My 3 Questions — think before every move' },
+        { id: 'labview-quests',     icon: '🎯', label: 'My Quests',   desc: 'Clock Bank + Stalemate Alert' },
+        { id: 'labview-grade',      icon: '📊', label: 'Lab Grade',   desc: 'Lessons Used + Clock Growth' },
+        { id: 'labview-tests',      icon: '🧪', label: 'Lab Tests',   desc: 'Find the better move!' },
+        { id: 'labview-tournaments',icon: '📅', label: 'Tournaments', desc: 'Every tournament, lab-graded' }
+      ];
+      function goOverview(){
+        var b = document.querySelector('.os-subtab[data-target="view-overview"]');
+        if (b) b.click();
+        window.scrollTo(0, 0);
+      }
+      function closeDrawer(){
+        var c = document.getElementById('mobile-nav-close');
+        if (c) c.click();
+      }
+      // --- desktop center: lab items ---
+      var labNav = document.createElement('div');
+      labNav.className = 'lab-topnav';
+      labNav.setAttribute('role', 'tablist');
+      labNav.setAttribute('aria-label', 'Chess Lab rooms');
+      var homeBtn = document.createElement('button');
+      homeBtn.type = 'button';
+      homeBtn.className = 'lab-topnav-item lab-topnav-home';
+      homeBtn.textContent = '🏠 Home';
+      homeBtn.setAttribute('aria-label', 'Back to Chess Journey home');
+      homeBtn.addEventListener('click', goOverview);
+      labNav.appendChild(homeBtn);
+      ROOMS.forEach(function(r){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'lab-topnav-item' + (r.id === 'labview-home' ? ' active' : '');
+        b.dataset.labview = r.id;
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', r.id === 'labview-home' ? 'true' : 'false');
+        b.textContent = r.icon + ' ' + r.label;
+        b.addEventListener('click', function(){ if (window.__setLabRoom) window.__setLabRoom(r.id); });
+        labNav.appendChild(b);
+      });
+      // --- mobile drawer: lab items (the site's own mobile nav pattern) ---
+      var labDrawer = null;
+      if (drawerLinks) {
+        labDrawer = document.createElement('div');
+        labDrawer.className = 'lab-mnd-list';
+        labDrawer.style.display = 'contents';
+        var dh = document.createElement('button');
+        dh.type = 'button';
+        dh.className = 'mnd-link lab-mnd-item';
+        dh.innerHTML = '<span class="mnd-icon" aria-hidden="true">🏠</span><span class="mnd-info"><span class="mnd-title">Home</span><span class="mnd-desc">Back to Chess Journey</span></span>';
+        dh.addEventListener('click', function(){ closeDrawer(); goOverview(); });
+        labDrawer.appendChild(dh);
+        ROOMS.forEach(function(r){
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mnd-link lab-mnd-item' + (r.id === 'labview-home' ? ' active' : '');
+          b.dataset.labview = r.id;
+          b.innerHTML = '<span class="mnd-icon" aria-hidden="true">' + r.icon + '</span><span class="mnd-info"><span class="mnd-title">' + r.label + '</span><span class="mnd-desc">' + r.desc + '</span></span>';
+          b.addEventListener('click', function(){
+            if (window.__setLabRoom) window.__setLabRoom(r.id);
+            closeDrawer();
+          });
+          labDrawer.appendChild(b);
+        });
+      }
+      // --- swap machinery: move original nodes out, move them back ---
+      var savedCenter = null, savedDrawer = null, swapped = false;
+      function stash(container){
+        var nodes = Array.prototype.slice.call(container.childNodes);
+        nodes.forEach(function(n){ container.removeChild(n); });
+        return nodes;
+      }
+      function restore(container, nodes){
+        if (!nodes) return;
+        nodes.forEach(function(n){ container.appendChild(n); });
+      }
+      function enterLab(){
+        if (swapped) return;
+        swapped = true;
+        savedCenter = stash(center);
+        center.appendChild(labNav);
+        if (drawerLinks && labDrawer) {
+          savedDrawer = stash(drawerLinks);
+          drawerLinks.appendChild(labDrawer);
+        }
+      }
+      function exitLab(){
+        if (!swapped) return;
+        swapped = false;
+        if (labNav.parentNode === center) center.removeChild(labNav);
+        restore(center, savedCenter);
+        savedCenter = null;
+        if (drawerLinks && labDrawer) {
+          if (labDrawer.parentNode === drawerLinks) drawerLinks.removeChild(labDrawer);
+          restore(drawerLinks, savedDrawer);
+          savedDrawer = null;
+        }
+      }
+      function sync(){ labView.classList.contains('active') ? enterLab() : exitLab(); }
+      new MutationObserver(sync).observe(labView, { attributes: true, attributeFilter: ['class'] });
+      sync();
+      // --- Overview door entry ---
+      var entry = document.getElementById('labDoorEntry');
+      if (entry) entry.addEventListener('click', function(){
+        var b = document.querySelector('.os-subtab[data-target="view-gamelab"]');
+        if (b) b.click();
+        window.scrollTo(0, 0);
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+  })();
+</script>
 </body>
 </html>
