@@ -91,13 +91,100 @@ const poolDefs=[['100K · WATER',100000,'#3fbee4'],['1M · ELECTRIC',1000000,'#a
 poolDefs.forEach(([name,power,color],i)=>{const x=-130+(i%3)*28,z=-65+Math.floor(i/3)*27;const poolMat=mat(color,.45,{emissive:color,emissiveIntensity:.12});box(22,.7,18,wood,x,.25,z);box(19,.28,15,poolMat,x,.78,z);label(name,x,z,'#2e3540',13);});
 label('OBBIES · 3 STRIPS',70,-30,'#46334c');label('9 STRENGTH POOLS',-102,-25,'#334851');
 path(105,9,85,90,pathMat);path(54,9,165,90,pathMat);label('LONG TRAIL · PET SIDE',85,90,'#31552f',15);label('BRAIN-ROT SIDE',165,90,'#493257',15);for(let i=0;i<6;i++){sphere(1.3,mat(['#e98caa','#d7a45d','#8cc6e8'][i%3]),62+i*9,1.3,90);sphere(1.5,mat(['#6e4d77','#455a9a','#a35471'][i%3]),145+i*8,1.5,90);}
-// The solo avatar and a soft shadow keep the player visible while exploring.
-const avatar=new THREE.Group();scene.add(avatar);avatar.position.set(0,0,0);avatar.rotation.y=Math.PI;
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.72,1.2,5,10),playerMat);body.position.y=1.25;body.castShadow=true;avatar.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.58,18,14),mat('#f3bd8e'));head.position.y=2.45;head.castShadow=true;avatar.add(head);
-const hair=new THREE.Mesh(new THREE.SphereGeometry(.6,18,8,0,Math.PI*2,0,Math.PI*.55),mat('#493a31'));hair.position.y=2.6;avatar.add(hair);
-const legs=[];for(const x of [-.3,.3]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.8,3,8),mat('#203b70'));leg.position.set(x,.35,0);avatar.add(leg);legs.push(leg);}
+// Opening-area characters: rounded kid proportions and storybook wizard clothes.
+const skin=mat('#e9b18a'), robe=mat('#27394d'), robeTrim=mat('#d6c79b'), scarfRed=mat('#a6423b'), scarfGold=mat('#e8bd57'), darkHair=mat('#332820'), brownHair=mat('#70472f'), shoeMat=mat('#493c35');
+function kidMesh(parent,geometry,material,x,y,z){const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
+function makeWizardBoy(){
+  const kid=new THREE.Group();kid.position.set(-1.05,0,0);kid.rotation.y=0;scene.add(kid);
+  kidMesh(kid,new THREE.CylinderGeometry(.4,.68,1.52,10),robe,0,1.13,0);
+  kidMesh(kid,new THREE.CylinderGeometry(.43,.7,.12,10),robeTrim,0,.39,0);
+  kidMesh(kid,new THREE.CapsuleGeometry(.17,.66,4,8),robe,-.55,1.38,0).rotation.z=-.22;
+  kidMesh(kid,new THREE.CapsuleGeometry(.17,.66,4,8),robe,.55,1.38,0).rotation.z=.22;
+  kidMesh(kid,new THREE.CapsuleGeometry(.13,.48,3,8),skin,-.65,.91,.06);
+  kidMesh(kid,new THREE.CapsuleGeometry(.13,.48,3,8),skin,.65,.91,.06);
+  kidMesh(kid,new THREE.SphereGeometry(.51,20,16),skin,0,2.18,0);
+  kidMesh(kid,new THREE.SphereGeometry(.54,20,12,0,Math.PI*2,0,Math.PI*.55),darkHair,0,2.36,0);
+  for(const [x,z,tilt] of [[-.35,.08,-.35],[-.16,.22,-.18],[.08,.23,.1],[.3,.08,.28]])kidMesh(kid,new THREE.ConeGeometry(.14,.38,6),darkHair,x,2.63,z).rotation.z=tilt;
+  kidMesh(kid,new THREE.BoxGeometry(.3,.34,.13),skin,0,1.67,.42);
+  kidMesh(kid,new THREE.BoxGeometry(.25,.7,.17),scarfRed,-.1,1.35,.51).rotation.z=.08;
+  kidMesh(kid,new THREE.BoxGeometry(.27,.13,.19),scarfGold,-.1,1.25,.61);
+  // Round spectacles, facing the opening camera.
+  for(const x of [-.2,.2]){const lens=new THREE.Mesh(new THREE.TorusGeometry(.16,.035,8,20),mat('#342f2b'));lens.position.set(x,2.2,.47);kid.add(lens);}
+  kidMesh(kid,new THREE.BoxGeometry(.18,.045,.045),mat('#342f2b'),0,2.2,.47);
+  kidMesh(kid,new THREE.SphereGeometry(.035,8,8),mat('#3b2b25'),-.2,2.19,.6);kidMesh(kid,new THREE.SphereGeometry(.035,8,8),mat('#3b2b25'),.2,2.19,.6);
+  return kid;
+}
+const avatar=makeWizardBoy();
+const girl=new THREE.Group();girl.position.set(2.15,0,.4);scene.add(girl);
+kidMesh(girl,new THREE.CylinderGeometry(.4,.68,1.52,10),mat('#51433c'),0,1.13,0);
+kidMesh(girl,new THREE.CylinderGeometry(.43,.7,.12,10),robeTrim,0,.39,0);
+kidMesh(girl,new THREE.CapsuleGeometry(.17,.66,4,8),mat('#51433c'),-.55,1.38,0).rotation.z=-.22;
+kidMesh(girl,new THREE.CapsuleGeometry(.17,.66,4,8),mat('#51433c'),.55,1.38,0).rotation.z=.22;
+for(const x of [-.27,.27]){kidMesh(girl,new THREE.CapsuleGeometry(.14,.49,3,8),mat('#4c3d45'),x,.25,0);kidMesh(girl,new THREE.BoxGeometry(.34,.16,.48),shoeMat,x,.08,.08);}
+kidMesh(girl,new THREE.SphereGeometry(.51,20,16),skin,0,2.18,0);
+// Bushy brown hair frames the face and falls in soft locks down the robe.
+kidMesh(girl,new THREE.SphereGeometry(.56,20,14),brownHair,0,2.38,-.02);
+for(const [x,y,z,s] of [[-.5,2.12,.08,.2],[.5,2.12,.08,.2],[-.48,1.78,.04,.19],[.48,1.78,.04,.19],[-.34,1.55,-.02,.16],[.34,1.55,-.02,.16],[-.38,2.54,.04,.18],[.38,2.54,.04,.18]])kidMesh(girl,new THREE.SphereGeometry(s,12,10),brownHair,x,y,z);
+kidMesh(girl,new THREE.SphereGeometry(.035,8,8),mat('#3b2b25'),-.17,2.19,.46);kidMesh(girl,new THREE.SphereGeometry(.035,8,8),mat('#3b2b25'),.17,2.19,.46);
+// Open book held in front, with a visible page and cover.
+kidMesh(girl,new THREE.BoxGeometry(.58,.5,.12),mat('#6c4937'),.47,1.35,.51).rotation.z=-.18;
+kidMesh(girl,new THREE.BoxGeometry(.49,.42,.035),mat('#f2e6c5'),.47,1.36,.59).rotation.z=-.18;
+kidMesh(girl,new THREE.CapsuleGeometry(.13,.48,3,8),skin,.62,1.05,.45).rotation.z=-.48;
+const legs=[];for(const x of [-.27,.27]){legs.push(kidMesh(avatar,new THREE.CapsuleGeometry(.14,.49,3,8),mat('#314a58'),x,.25,0));kidMesh(avatar,new THREE.BoxGeometry(.34,.16,.48),shoeMat,x,.08,.08);}
 const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.15,24),new THREE.MeshBasicMaterial({color:'#294125',transparent:true,opacity:.28}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.03;avatar.add(shadow);
+const auraRig=new THREE.Group();avatar.add(auraRig);
+const auraNames=['Star aura','Flame aura','Frost aura','Lightning aura','Galaxy aura','Rainbow aura','Cosmos aura'];
+const trailNames=['Rainbow trail','Electric trail','Comet trail','Galaxy trail','Cosmos trail'];
+let activeAura='',activeTrail='';
+function addAuraMesh(geometry,material,x,y,z,rotationY=0){const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.rotation.y=rotationY;mesh.castShadow=true;auraRig.add(mesh);return mesh;}
+function clearAura(){while(auraRig.children.length){const child=auraRig.children.pop();child.parent=null;child.geometry?.dispose();if(Array.isArray(child.material))child.material.forEach(m=>m.dispose());else child.material?.dispose();}}
+function setAura(name){if(name===activeAura)return;clearAura();activeAura=auraNames.includes(name)?name:'';if(!activeAura)return;
+  if(activeAura==='Flame aura'){
+    for(const [x,y,scale] of [[-.34,1.42,.82],[0,1.62,1],[.34,1.42,.82]]){
+      const outer=addAuraMesh(new THREE.ConeGeometry(.22*scale,.72*scale,7),mat('#d94b27',.55,{emissive:'#9c260e',emissiveIntensity:.45}),x,y,-.48);
+      outer.rotation.z=x*.55;
+      addAuraMesh(new THREE.ConeGeometry(.12*scale,.45*scale,7),mat('#ffb53b',.5,{emissive:'#e75b17',emissiveIntensity:.55}),x,y-.02,-.55);
+    }
+  }else if(activeAura==='Frost aura'){
+    for(const [x,y] of [[-.38,1.45],[0,1.8],[.38,1.45]])addAuraMesh(new THREE.OctahedronGeometry(.2,0),mat('#b8f4ff',.35,{transparent:true,opacity:.85,emissive:'#61d8f1',emissiveIntensity:.4}),x,y,-.57);
+  }else if(activeAura==='Cosmos aura'){
+    addAuraMesh(new THREE.SphereGeometry(.29,20,16),mat('#96999c',.92),0,1.92,-.57);
+    const craterMat=mat('#707579',1);
+    for(const [x,y,z,r] of [[-.15,1.99,-.81,.06],[.09,2.1,-.82,.045],[.17,1.82,-.79,.07],[-.04,1.78,-.84,.035]])addAuraMesh(new THREE.SphereGeometry(r,8,6),craterMat,x,y,z);
+  }else if(activeAura==='Star aura'){
+    for(const [x,y] of [[-.48,1.35],[.48,1.65],[0,2.05]])addAuraMesh(new THREE.OctahedronGeometry(.15,0),mat('#ffe08a',.45,{emissive:'#d88d26',emissiveIntensity:.5}),x,y,-.58);
+  }else if(activeAura==='Lightning aura'){
+    const boltMat=mat('#b8eaff',.35,{emissive:'#68cfff',emissiveIntensity:.7});
+    for(const x of [-.42,.42]){const bolt=addAuraMesh(new THREE.BoxGeometry(.12,.65,.12),boltMat,x,1.55,-.58);bolt.rotation.z=x*.55;addAuraMesh(new THREE.BoxGeometry(.1,.32,.1),boltMat,x+.12,1.78,-.59,-.45);}
+  }else if(activeAura==='Galaxy aura'){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.52,.05,8,32),mat('#8666db',.5,{emissive:'#4c36a8',emissiveIntensity:.35}));ring.position.set(0,1.62,-.6);auraRig.add(ring);
+    for(const [x,y] of [[-.42,1.35],[.42,1.65],[.1,2.05]])addAuraMesh(new THREE.OctahedronGeometry(.09,0),mat('#d6caff',.4,{emissive:'#9275ff',emissiveIntensity:.4}),x,y,-.62);
+  }else if(activeAura==='Rainbow aura'){
+    for(const [radius,color] of [[.25,'#f06c5e'],[.34,'#f3bf52'],[.43,'#66c985'],[.52,'#65b8e8']]){const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.035,7,24,Math.PI),mat(color,.55,{emissive:color,emissiveIntensity:.16}));ring.position.set(0,1.62,-.6);auraRig.add(ring);}
+  }
+}
+const trailRoot=new THREE.Group();scene.add(trailRoot);const trailMarks=[];let trailClock=0;
+function addTrailObject(object){trailRoot.add(object);trailMarks.push(object);while(trailMarks.length>100){const old=trailMarks.shift();trailRoot.remove(old);old.traverse(child=>{child.geometry?.dispose();if(Array.isArray(child.material))child.material.forEach(m=>m.dispose());else child.material?.dispose();});}}
+function trailLine(points,color,radius=.025){const curve=new THREE.CatmullRomCurve3(points.map(([x,z])=>new THREE.Vector3(x,.09,z)));const geometry=new THREE.TubeGeometry(curve,Math.max(12,points.length*3),radius,5,false);const line=new THREE.Mesh(geometry,mat(color,.55,{emissive:color,emissiveIntensity:.22}));addTrailObject(line);}
+function leaveTrail(name,vx,vz){
+  const speed=Math.hypot(vx,vz)||1,backX=-vx/speed,backZ=-vz/speed,sideX=-backZ,sideZ=backX;
+  // World scale treats one unit as roughly one metre: 0.0508 is Vihaan's two-inch gap.
+  const gap=.0508,x=avatar.position.x+backX*gap,z=avatar.position.z+backZ*gap;
+  if(name==='Comet trail'){
+    const comet=new THREE.Group();comet.position.set(x,.02,z);comet.rotation.y=Math.atan2(backX,backZ);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),mat('#e9eef8',.45,{emissive:'#8cb9ff',emissiveIntensity:.3}));head.position.set(0,.15,.16);head.castShadow=true;comet.add(head);
+    const tail=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8),mat('#4c9fe0',.48,{emissive:'#3272bb',emissiveIntensity:.4}));tail.scale.set(.8,.42,4.5);tail.position.set(0,.1,.6);comet.add(tail);addTrailObject(comet);
+  }else if(name==='Electric trail'){
+    const points=[[0,.035],[.12,.18],[-.04,.31],[.16,.48],[-.08,.67]].map(([side,depth])=>[x+sideX*side+backX*depth,z+sideZ*side+backZ*depth]);trailLine(points,'#a8f6ff',.035);
+    const spark=new THREE.Mesh(new THREE.OctahedronGeometry(.07,0),mat('#fff3a0',.35,{emissive:'#55d9ff',emissiveIntensity:.7}));spark.position.set(x+backX*.2,.12,z+backZ*.2);addTrailObject(spark);
+  }else if(name==='Rainbow trail'){
+    const colors=['#f06c5e','#f3bf52','#66c985','#65b8e8','#896ad6'];colors.forEach((color,i)=>{const radius=.25+i*.15,points=[];for(let step=0;step<=20;step++){const angle=Math.PI*step/20;const side=Math.cos(angle)*radius,depth=gap+.03+radius*(1-Math.sin(angle));points.push([avatar.position.x+backX*depth+sideX*side,avatar.position.z+backZ*depth+sideZ*side]);}trailLine(points,color,.03);});
+  }else if(name==='Galaxy trail'||name==='Cosmos trail'){
+    const color=name==='Galaxy trail'?'#9a7bff':'#aab4cf';const star=new THREE.Mesh(new THREE.OctahedronGeometry(.08,0),mat(color,.5,{emissive:color,emissiveIntensity:.28}));star.position.set(x+backX*.14,.09,z+backZ*.14);addTrailObject(star);
+  }
+}
+function syncCharacterCosmetics(){let saved=null;try{saved=JSON.parse(localStorage.getItem('vihaanGrassFieldsSaveV2')||'null');}catch{}setAura(saved?.aura||'');activeTrail=trailNames.includes(saved?.trail)?saved.trail:'';}
+syncCharacterCosmetics();
 
 const move={forward:false,back:false,left:false,right:false};let heading=0,walkTime=0,drag=null;
 const zones=[
@@ -127,7 +214,8 @@ canvas.addEventListener('pointerup',()=>{drag=null;});canvas.addEventListener('p
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
 new ResizeObserver(resize).observe(stage);resize();loading.hidden=true;
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);const forward=(move.forward?1:0)-(move.back?1:0);const strafe=(move.right?1:0)-(move.left?1:0);const length=Math.hypot(forward,strafe);if(length){const f=forward/length,s=strafe/length;avatar.position.x+=(-Math.sin(heading)*f+Math.cos(heading)*s)*dt*16;avatar.position.z+=(-Math.cos(heading)*f-Math.sin(heading)*s)*dt*16;walkTime+=dt*10;legs[0].rotation.x=Math.sin(walkTime)*.55;legs[1].rotation.x=-Math.sin(walkTime)*.55;avatar.rotation.y=heading+Math.PI;}else{legs[0].rotation.x=legs[1].rotation.x=0;}
+let cosmeticSyncClock=0;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);cosmeticSyncClock+=dt;if(cosmeticSyncClock>=.5){syncCharacterCosmetics();cosmeticSyncClock=0;}const forward=(move.forward?1:0)-(move.back?1:0);const strafe=(move.right?1:0)-(move.left?1:0);const length=Math.hypot(forward,strafe);if(length){const f=forward/length,s=strafe/length;const vx=-Math.sin(heading)*f+Math.cos(heading)*s,vz=-Math.cos(heading)*f-Math.sin(heading)*s;avatar.position.x+=vx*dt*16;avatar.position.z+=vz*dt*16;walkTime+=dt*10;legs[0].rotation.x=Math.sin(walkTime)*.55;legs[1].rotation.x=-Math.sin(walkTime)*.55;avatar.rotation.y=heading+Math.PI;if(activeTrail){trailClock+=dt;if(trailClock>=.14){leaveTrail(activeTrail,vx,vz);trailClock=0;}}}else{legs[0].rotation.x=legs[1].rotation.x=0;}
   avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-220,220);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-510,105);
   const follow=new THREE.Vector3(Math.sin(heading)*12,8,Math.cos(heading)*12);camera.position.lerp(avatar.position.clone().add(follow),.12);camera.lookAt(avatar.position.x,1.5,avatar.position.z);
   nearby=zones.reduce((best,zone)=>{const distance=Math.hypot(zone.x-avatar.position.x,zone.z-avatar.position.z);return distance<(best?.distance??Infinity)?{...zone,distance}:best;},null);if(nearby&&nearby.distance<27){zoneOut.textContent=nearby.label;nearOut.textContent=`${Math.round(nearby.distance)} m away · press E or tap Explore` ;interact.disabled=false;}else{zoneOut.textContent=avatar.position.z>-70?'Lobby · Big Grass Field':'The long Grass Fields';nearOut.textContent='Walk up to a place to explore it.';interact.disabled=true;}
