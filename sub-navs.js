@@ -74,7 +74,7 @@
         }
         link.href = href;
         if (href.toLowerCase() === 'grass-fields.html') {
-          const publishedAt = Date.parse('2026-12-23T02:20:00Z');
+          const publishedAt = Date.parse('2026-12-23T02:58:22Z');
           if (Date.now() >= publishedAt && Date.now() - publishedAt < 7 * 24 * 60 * 60 * 1000) link.append(make('span', 'subnav-new', 'NEW'));
         }
         if (href.toLowerCase() === current) {
@@ -126,7 +126,7 @@
           whatsNew.setAttribute('aria-current', 'page');
           whatsNew.classList.add('is-current');
         }
-        const latestVerifiedPublish = Date.parse('2026-12-23T02:20:00Z');
+        const latestVerifiedPublish = Date.parse('2026-12-23T02:58:22Z');
         if (Date.now() >= latestVerifiedPublish && Date.now() - latestVerifiedPublish < 7 * 24 * 60 * 60 * 1000) {
           whatsNew.append(make('span', 'subnav-new', 'NEW'));
         }
