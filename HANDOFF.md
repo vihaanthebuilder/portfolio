@@ -2424,3 +2424,10 @@ Four briefs written and staged in this folder on Nov 16, 2026 (VM copies in ~/wo
 - Publish: files.write v9 to Mac chess.html via vm_path (byte-for-byte), read-back upload md5 0427f422 matched exactly (90,748 B). Commit 4676e38 "Game Lab v9: the lab is its own sub-website — same nav, new values" (1 file, +217/-13), pushed 74225a9..4676e38. Live verification: served chess.html byte-identical to v9 (md5 0427f422 on the first poll).
 - Live spot-check (Mac durable Playwright harness against the LIVE page, 2560×1440): clicked the new Overview door entry — lab view active, top nav swapped (all six items), zero in-lab nav bars, ZERO page errors. Screenshot from that run: images/fresh-drops/chess-game-lab-v9.png (426,549 B).
 - Fresh Drops: entry "The lab gets its own front door" (Dec 5, 2026, NEW badge) added newest-first ahead of the v8 clay entry; committed + pushed as ed252f3 (2 files). Live-verified on first poll: entry first in fresh-drops.html (data-publish-at 2026-12-06T03:02:00Z), screenshot serves 200 at exactly 426,549 B.
+
+## Grass Fields Crusher — APPROVED, PUBLISH IN PROGRESS (Dec 24, 2026)
+
+- Vihaan approved the real in-game Crusher screenshot at about 11:55 CT: “yes, I approve it.” The earlier cancellation is reversed; do not remove the Crusher.
+- Crusher scope: pool Crusher game panel in `grass-fields.html` / `grass-fields.js`, styles in `grass-fields.css`, and its grey wall with center gap in `assets/grass-fields-3d.js`. No character proportions work is included.
+- Pre-publish local screenshot: `/tmp/grass-fields-crusher-real.png` (full game view, 3D canvas visible, player at the pool Crusher wall/gap; zero page/console errors).
+- Publish branch: `feature/grass-fields-crusher-publish` (branched from current `origin/main`). PR, commit, merge, Pages deployment, and live desktop/mobile screenshots will be recorded here after verification.
