@@ -2425,10 +2425,14 @@ Four briefs written and staged in this folder on Nov 16, 2026 (VM copies in ~/wo
 - Live spot-check (Mac durable Playwright harness against the LIVE page, 2560×1440): clicked the new Overview door entry — lab view active, top nav swapped (all six items), zero in-lab nav bars, ZERO page errors. Screenshot from that run: images/fresh-drops/chess-game-lab-v9.png (426,549 B).
 - Fresh Drops: entry "The lab gets its own front door" (Dec 5, 2026, NEW badge) added newest-first ahead of the v8 clay entry; committed + pushed as ed252f3 (2 files). Live-verified on first poll: entry first in fresh-drops.html (data-publish-at 2026-12-06T03:02:00Z), screenshot serves 200 at exactly 426,549 B.
 
-## Grass Fields Crusher — APPROVED, PUBLISH IN PROGRESS (Dec 24, 2026)
+## Grass Fields Crusher — APPROVED AND PUBLISHED (Dec 24, 2026)
 
 - Vihaan approved the real in-game Crusher screenshot at about 11:55 CT: “yes, I approve it.” The earlier cancellation is reversed; do not remove the Crusher.
 - Crusher scope: pool Crusher game panel in `grass-fields.html` / `grass-fields.js`, styles in `grass-fields.css`, and its grey wall with center gap in `assets/grass-fields-3d.js`. No character proportions work is included.
 - Pre-publish local screenshot: `/tmp/grass-fields-crusher-real.png` (full game view, 3D canvas visible, player at the pool Crusher wall/gap; zero page/console errors).
-- Publish branch: `feature/grass-fields-crusher-publish` (branched from current `origin/main`). PR, commit, merge, Pages deployment, and live desktop/mobile screenshots will be recorded here after verification.
-- First live load caught a scoped 3D initialization error: the Crusher wall label called `lobbyLabel`, but this module's helper is `label`. Corrected the call in follow-up branch `fix/grass-fields-crusher-label`; re-deploy and repeat the live screenshot/error checks before considering the publish verified.
+- Crusher implementation branch: `feature/grass-fields-crusher-publish`, commit `7e8fd4c7988c331db2e7fa773cdb3d64f7fff109`, PR [#36](https://github.com/vihaanthebuilder/portfolio/pull/36), merged Dec 24 at 12:09 CT as `c10c40c7569aae16452d67cc876b3f5c9553a3dc`.
+- First live load caught a scoped 3D initialization error: the Crusher wall label called `lobbyLabel`, but this module's helper is `label`. Corrected in branch `fix/grass-fields-crusher-label`, commit `03c47a488fb26e7023d70143be5f9a14daa99f0c`, PR [#37](https://github.com/vihaanthebuilder/portfolio/pull/37), merged Dec 24 at 12:27 CT as `1bdbfeb86b7e844b146ea42880d09ec30434f125`.
+- GitHub Pages deploy runs: PR #36 merge run `51640894248` succeeded; PR #37 fix run `51643837454` succeeded.
+- Live URL: https://vihaanthebuilder.github.io/portfolio/grass-fields.html. Durable Playwright browser-check at desktop 1280×800 and mobile 390×844 walked the player to the pool Crusher; both showed zone `The Crusher · Pool Area`, visible 3D canvas and Crusher wall/gap, with zero page errors and zero console errors.
+- Live screenshots: desktop `/tmp/grass-fields-crusher-live-desktop.png`; mobile `/tmp/grass-fields-crusher-live-mobile.png`.
+- No character proportions work was started.
