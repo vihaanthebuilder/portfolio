@@ -88,7 +88,10 @@ kickSets.forEach(([name,z],k)=>{path(20,280,0,z,mat(k===0?'#83c957':k===1?'#9a86
 const obbyInfo=[['OBBY · 200 EASY STAGES',70,-150],['OBBY · 100 EASY STAGES',70,-260],['OBBY · 50 EASY STAGES',70,-370]];
 obbyInfo.forEach(([name,x,z],i)=>{path(12,240,x,z,mat(i===0?'#e6a750':i===1?'#c18adb':'#72bbd4'));for(let j=0;j<18;j++)box(10,.45,3,i===0?gold:i===1?mat('#bc8ed6'):blue,x,.45,z+112-j*13);label(name,x,z+125,'#38344a',14);});
 const poolDefs=[['100K · WATER',100000,'#3fbee4'],['1M · ELECTRIC',1000000,'#a5ecff'],['10M · FIRE',10000000,'#f58b42'],['100M · LAVA',100000000,'#e45a32'],['1B · −580°C ICE',1000000000,'#9ce8ff'],['10B · LAVA + ICICLES',10000000000,'#eb6836'],['50B · DRY CRUSHER',50000000000,'#8d8d98'],['200B · EVERYTHING',200000000000,'#af75d2'],['1T · EVERYTHING ×5',1000000000000,'#f1c544']];
-poolDefs.forEach(([name,power,color],i)=>{const x=-130+(i%3)*28,z=-65+Math.floor(i/3)*27;const poolMat=mat(color,.45,{emissive:color,emissiveIntensity:.12});box(22,.7,18,wood,x,.25,z);box(19,.28,15,poolMat,x,.78,z);label(name,x,z,'#2e3540',13);});
+poolDefs.forEach(([name,power,color],i)=>{const x=-130+(i%3)*28,z=-65+Math.floor(i/3)*27;const poolMat=mat(color,.45,{emissive:color,emissiveIntensity:.12});box(22,.7,18,wood,x,.25,z);box(19,.28,15,poolMat,x,.78,z);const poolLabel=label(name,x,z,'#2e3540',13);if(i===6)poolLabel.scale.set(7,1.3,1);});
+// Pool Crusher: grey wall leaves a clear center passage in the walkable pool area.
+const crusherWorldX=-130,crusherWorldZ=-11,crusherStone=mat('#747c81'),crusherEdge=mat('#a8b0b4');
+box(9,12,1.5,crusherStone,crusherWorldX-7.5,6,crusherWorldZ);box(9,12,1.5,crusherStone,crusherWorldX+7.5,6,crusherWorldZ);box(6,1,1.5,crusherStone,crusherWorldX,.5,crusherWorldZ);box(6,6,1.5,crusherStone,crusherWorldX,9,crusherWorldZ);box(24,.22,.24,crusherEdge,crusherWorldX,12.05,crusherWorldZ);box(24,.22,.24,crusherEdge,crusherWorldX,.05,crusherWorldZ);box(5,.12,3,mat('#43b9d7',.4,{emissive:'#13738d',emissiveIntensity:.16}),crusherWorldX,.96,crusherWorldZ+2.1);lobbyLabel('THE CRUSHER',crusherWorldX,crusherWorldZ+.9,'#30383d',14,5,1,8.6);
 label('OBBIES · 3 STRIPS',70,-30,'#46334c');label('9 STRENGTH POOLS',-102,-25,'#334851');
 path(105,9,85,90,pathMat);path(54,9,165,90,pathMat);label('LONG TRAIL · PET SIDE',85,90,'#31552f',15);label('BRAIN-ROT SIDE',165,90,'#493257',15);for(let i=0;i<6;i++){sphere(1.3,mat(['#e98caa','#d7a45d','#8cc6e8'][i%3]),62+i*9,1.3,90);sphere(1.5,mat(['#6e4d77','#455a9a','#a35471'][i%3]),145+i*8,1.5,90);}
 // Opening-area characters: rounded kid proportions and storybook wizard clothes.
@@ -197,7 +200,8 @@ const zones=[
   {label:'Empty Strip · Reserved',x:112,z:47,target:'.gf-empty-strip'},
   {label:'Kick Strips · Multiverse, Infinity, Cosmos',x:0,z:-150,target:'#kick-strips'},
   {label:'Obby Strips',x:70,z:-30,target:'#obby-world'},
-  {label:'Strength Pools',x:-102,z:-25,target:'#strength-pools'}
+  {label:'Strength Pools',x:-102,z:-25,target:'#strength-pools'},
+  {label:'The Crusher · Pool Area',x:-130,z:-11,target:'#strength-pools'}
   ,{label:'Pet Side',x:85,z:90,target:'#pets'},{label:'Brain-Rot Side',x:165,z:90,target:'#brainrots'}
 ];
 const zoneOut=document.querySelector('#gf-world-zone'),nearOut=document.querySelector('#gf-world-near'),interact=document.querySelector('#gf-world-interact');let nearby=null;
