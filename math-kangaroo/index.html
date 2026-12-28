@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Kangaroo Practice Tests 🦘</title>
+<style>
+  :root{
+    --ink:#263238; --paper:#fffdf7; --card:#ffffff; --accent:#ef6c00; --accent2:#2e7d32;
+    --soft:#ffe0b2; --line:#e0d7c6; --good:#2e7d32; --bad:#c62828; --chip:#f1e8d8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Segoe UI",system-ui,sans-serif;
+       background:linear-gradient(180deg,#fff8e1,#ffeec9);color:var(--ink);min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+  header.top{text-align:center;padding:10px 0 4px}
+  header.top h1{margin:0;font-size:2rem;color:var(--accent)}
+  header.top p{margin:6px 0 0;color:#6d5c43}
+  .backlink{display:inline-block;margin:8px 0;color:var(--accent2);font-weight:700;text-decoration:none}
+  .card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:20px;
+        box-shadow:0 4px 0 var(--line);margin:16px 0}
+  .testcard{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .testcard h2{margin:0 0 4px;font-size:1.35rem}
+  .testcard .sub{color:#6d5c43}
+  .meta{font-size:.95rem;color:#6d5c43;margin-top:6px}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-weight:700}
+  .btn-start{background:var(--accent);color:#fff;font-size:1.15rem;padding:14px 26px;box-shadow:0 4px 0 #bf5700}
+  .btn-start:active{transform:translateY(2px);box-shadow:0 2px 0 #bf5700}
+  .btn{background:var(--chip);color:var(--ink);padding:12px 20px;font-size:1rem;box-shadow:0 3px 0 var(--line)}
+  .btn.primary{background:var(--accent2);color:#fff;box-shadow:0 3px 0 #1b5e20}
+  .btn:disabled{opacity:.4;cursor:default}
+  .attempts h3{margin:0 0 8px}
+  .attempts table{width:100%;border-collapse:collapse;font-size:.98rem}
+  .attempts td,.attempts th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+  .hidden{display:none !important}
+  /* test view */
+  .hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .timer{font-size:1.5rem;font-weight:800;background:#263238;color:#fff;border-radius:12px;padding:6px 16px;min-width:118px;text-align:center}
+  .timer.low{background:var(--bad)}
+  .progwrap{flex:1;min-width:180px}
+  .progbar{height:14px;background:#efe6d0;border-radius:8px;overflow:hidden}
+  .progbar>div{height:100%;background:var(--accent);width:0%}
+  .progtext{font-weight:700;margin-bottom:4px}
+  .pts{font-weight:800;color:var(--accent);white-space:nowrap}
+  .qtext{font-size:1.22rem;line-height:1.55;margin:14px 0 6px}
+  .qfig{text-align:center;margin:10px 0}
+  .qfig img{max-width:100%;height:auto;border-radius:12px;background:#fff}
+  .opts{display:grid;gap:10px;margin-top:12px}
+  .opt{display:flex;gap:12px;align-items:center;text-align:left;background:#fff8ec;border:3px solid var(--line);
+       border-radius:16px;padding:13px 16px;font-size:1.12rem;font-weight:600;width:100%}
+  .opt .letter{background:var(--soft);border-radius:50%;width:38px;height:38px;flex:0 0 38px;
+       display:flex;align-items:center;justify-content:center;font-weight:800}
+  .opt.sel{border-color:var(--accent);background:#ffe9c9}
+  .opt.sel .letter{background:var(--accent);color:#fff}
+  .navrow{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+  .dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+  .dot{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--line);font-weight:700;font-size:.95rem}
+  .dot.done{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+  .dot.cur{outline:3px solid var(--accent);outline-offset:1px}
+  .obj{font-style:normal}
+  .obj-sq{color:#e57373}.obj-st{color:#f9a825}.obj-ci{color:#66bb6a}
+  /* results */
+  .bigscore{text-align:center;font-size:3rem;font-weight:900;color:var(--accent);margin:6px 0}
+  .center{text-align:center}
+  .review{margin-top:10px}
+  .rev{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:#fff}
+  .rev.ok{border-color:#a5d6a7;background:#f4fbf4}
+  .rev.no{border-color:#ef9a9a;background:#fdf4f4}
+  .rev .rq{font-weight:600;line-height:1.45}
+  .rev .ra{margin-top:6px;font-size:.98rem}
+  .tick{font-weight:900}
+  .ok .tick{color:var(--good)} .no .tick{color:var(--bad)}
+  @media (prefers-reduced-motion: no-preference){
+    .card{animation:pop .25s ease-out}
+    @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="../index.html">← Back to Vihaan's site</a>
+  <header class="top">
+    <h1>🦘 Math Kangaroo Practice</h1>
+    <p>Real old Ecolier papers for Grade 3 · 24 questions · 75 minutes · score out of 96</p>
+  </header>
+
+  <!-- START SCREEN -->
+  <section id="startScreen">
+    <div id="testList"></div>
+    <div class="card attempts" id="attemptsCard">
+      <h3>⭐ My past attempts (saved on this device)</h3>
+      <div id="attemptsBody"></div>
+    </div>
+  </section>
+
+  <!-- TEST SCREEN -->
+  <section id="testScreen" class="hidden">
+    <div class="card">
+      <div class="hud">
+        <div class="timer" id="timer">75:00</div>
+        <div class="progwrap">
+          <div class="progtext" id="progText">Question 1 of 24</div>
+          <div class="progbar"><div id="progFill"></div></div>
+        </div>
+        <div class="pts" id="ptsLabel">3 points</div>
+      </div>
+      <div class="qtext" id="qText"></div>
+      <div class="qfig" id="qFig"></div>
+      <div class="opts" id="qOpts"></div>
+      <div class="dots" id="dots"></div>
+      <div class="navrow">
+        <button class="btn" id="prevBtn">← Previous</button>
+        <button class="btn" id="finishBtn">Finish ✓</button>
+        <button class="btn primary" id="nextBtn">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS SCREEN -->
+  <section id="resultScreen" class="hidden">
+    <div class="card">
+      <h2 class="center" id="resTitle">Test finished!</h2>
+      <div class="bigscore" id="resScore">0 / 96</div>
+      <p class="center" id="resMeta"></p>
+      <div class="center" style="margin-top:12px">
+        <button class="btn primary" id="againBtn">Back to test list</button>
+      </div>
+      <div class="review" id="review"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const TESTS = [{"id": "t2025", "name": "Test 1 · 2025 Paper", "sub": "Math Kangaroo 2025 · Ecolier (Grades 3–4)", "qs": [{"q": "Nico and his little sister are playing with their shells and marbles. Each shell has a value of 6 and each marble has a value of 1. Which picture shows the value 16?", "fig": "fig25/q01.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 4}, {"q": "Kenny the Kangaroo hops from his school to the zoo. He hops like this: ↑ 2, ↖ 2, ↙ 1, ← 4 (see picture). From the zoo, Kenny hops like this: → 3, ↗ 2, ↑ 2. Which house does Kenny land at?", "fig": "fig25/q02.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 0}, {"q": "Mia builds a large cube out of small cubes. While she is building it, she takes a photo at five different times. Which of the five photos shown is the fourth?", "fig": "fig25/q03.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 0}, {"q": "Simona writes the numbers 2, 0, 2 and 5 in the boxes. In what order can she write the numbers so that the calculation produces the biggest result?", "fig": "fig25/q04.webp", "opts": ["0, 2, 2, 5", "0, 5, 2, 2", "2, 5, 2, 0", "5, 0, 2, 2", "5, 2, 0, 2"], "ans": 4}, {"q": "Markus pulls on both ends of each rope at the same time. Which rope forms a knot?", "fig": "fig25/q05.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 2}, {"q": "Larissa has a toy windmill that rotates in the wind (see picture on the right) and then stops. What does it look like now?", "fig": "fig25/q06.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 1}, {"q": "Alex steps on some lines on the ground (see picture on the right). What does the ground look like under his shoe?", "fig": "fig25/q07.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 3}, {"q": "If you add up the numbers on two opposite sides of a die, you always get 7. Which of the pictures can show such a die?", "fig": "fig25/q08.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 0}, {"q": "George has these three poles: Which windmill can he make with them?", "fig": "fig25/q09.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 1}, {"q": "Max draws a large circle in the sand. Lisa adds the letters A, B, C and D. Lisa and Max start at the same time from point A. Lisa goes clockwise around the circle, Max runs anti-clockwise around the circle (see picture). They meet for the first time at point B, then at C, at D and then again at point A. How many times has Max run around the circle by then?", "fig": "fig25/q10.webp", "opts": ["1 time", "2 times", "3 times", "4 times", "5 times"], "ans": 2}, {"q": "Anna, Bonnie and Caspar have some kangaroo cookies on their plates (see picture). There are 15 more cookies left. They distribute these in such a way that each child ends up with the same number of cookies on their plate. How many cookies does Anna get added to her plate?", "fig": "fig25/q11.webp", "opts": ["3", "4", "5", "6", "7"], "ans": 3}, {"q": "In the morning, the five friends Anna, Bob, Cristina, David and Eduard each have a fully charged cell-phone battery. By the evening, Bob has used up as much of his battery as Anna and Cristina combined. Bob's battery is empty. David hasn't used his cell-phone at all. The pictures show the battery levels of the five children. Which of these is the battery level of Eduard's cell phone?", "fig": "fig25/q12.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 1}, {"q": "Two pieces were cut out of a chessboard. Which are they? 1 2 3 4 5", "fig": "fig25/q13.webp", "opts": ["1 and 2", "1 and 5", "3 and 4", "3 and 5", "4 and 5"], "ans": 1}, {"q": "Rudi feeds six sheep in the petting zoo. The six sheep get a total of 210 g of food. Each of the five large sheep gets the same amount, the small one gets twice as much as a large sheep. How much food does the small sheep get?", "fig": "fig25/q14.webp", "opts": ["50 g", "55 g", "60 g", "65 g", "70 g"], "ans": 2}, {"q": "Tom wants to cut the pizza in half in such a way that each half has the same number of tomatoes. There are two ways to do this. Along which lines can he cut?", "fig": "fig25/q15.webp", "opts": ["1 or 3", "1 or 4", "2 or 3", "2 or 4", "3 or 4"], "ans": 3}, {"q": "Eva assembles these two identical parts into a figure. Which of these figures can she not build?", "fig": "fig25/q16.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 4}, {"q": "Six ladybirds each have either 1, 2, 3, 4, 5 or 6 spots. Marta takes four photos each of three different ladybirds. Each ladybird appears equally often in the four photos. You can see the first three photos on the right. How many spots do the three ladybirds in the fourth photo have in total?", "fig": "fig25/q17.webp", "opts": ["10", "11", "12", "13", "14"], "ans": 2}, {"q": "Maria writes the numbers 1, 2, 3, 4, 5, 6 and 7 exactly once onto the number wall. If Maria adds two numbers from the bottom row together, she gets the number that is written exactly in the middle above these two numbers. Which number must she write in the box with the star?", "fig": "fig25/q18.webp", "opts": ["1", "2", "3", "4", "5"], "ans": 3}, {"q": "Tim has laid out a pattern on the floor made of 11 identical tiles (see picture). How long and how wide is one of these tiles?", "fig": "fig25/q19.webp", "opts": ["8 cm × 40 cm", "10 cm × 40 cm", "12 cm × 40 cm", "8 cm × 44 cm", "10 cm × 50 cm"], "ans": 1}, {"q": "Jana writes down how much her toys weigh: 22 g 23 g 25 g 34 g 36 g She wants to divide all her toys into two boxes so that the boxes have the same weight. Which two toys do not go in the same box?", "fig": "fig25/q20.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 2}, {"q": "The picture on the right shows a bracelet with circular, square and triangular gemstones. Lisa removes three neighbouring stones, one of each shape. What bracelet can be created?", "fig": "fig25/q21.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 1}, {"q": "The calendar shown shows the days of the week in a month, but the numbers are missing. If you add the two numbers in the dark grey boxes together, you get 29. What day of the week is the 1st day of the month?", "fig": "fig25/q22.webp", "opts": ["Monday", "Tuesday", "Wednesday", "Thursday", "Sunday"], "ans": 3}, {"q": "Nele folds a piece of paper in half and then in half again (see picture). She cuts four pieces out of the paper. When she unfolds the paper, she sees this pattern. What did the paper look like before she unfolded it?", "fig": "fig25/q23.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 0}, {"q": "To compare the weights of the objects <span class=\"obj obj-sq\">■</span>, <span class=\"obj obj-st\">★</span> and <span class=\"obj obj-ci\">●</span>, Mona uses a beam balance. All objects of one type have the same weight and objects of different types have different weights. The objects can weigh either 1, 2, 3, 4 or 5 kg. How many kg does the <span class=\"obj obj-sq\">■</span> weigh?", "fig": "fig25/q24.webp", "opts": ["1 kg", "2 kg", "3 kg", "4 kg", "5 kg"], "ans": 2}]}, {"id": "tseta", "name": "Test 2 · Ecolier Grade 3", "sub": "Math Kangaroo · Ecolier Grade 3 test paper", "qs": [{"q": "A mushroom grows every day. Mary takes a picture of the mushroom each day from Monday to Friday. Which of these pictures was taken on Tuesday?", "fig": "figB/q01.png", "opts": ["A", "B", "C", "D", "E"], "ans": 4}, {"q": "Which piece completes the pattern?", "fig": "figB/q02.png", "opts": ["A", "B", "C", "D", "E"], "ans": 4}, {"q": "Tysger shades all the squares in the grid where the result is 20. Which shape does he get?", "fig": "figB/q03.png", "opts": ["A", "B", "C", "D", "E"], "ans": 0}, {"q": "Which of the following figures has the largest part shaded?", "fig": "figB/q04.png", "opts": ["A", "B", "C", "D", "E"], "ans": 0}, {"q": "You can make different figures by using these pieces. Which one of the figures below can you make with these pieces?", "fig": "figB/q05a.png", "fig2": "figB/q05.png", "opts": ["A", "B", "C", "D", "E"], "ans": 4}, {"q": "Elli draws the big square with chalk on the pavement. She starts jumping from number 1. Each time she jumps, she always jumps to a number that is 3 more than the number she is standing on. What is the largest number Elli can jump onto?", "fig": "figB/q06.png", "opts": ["11", "14", "18", "19", "24"], "ans": 3}, {"q": "Jorge glues these 6 stickers to the faces of a cube. The pictures shows the cube in two positions. Which sticker is on the opposite face to the duck?", "fig": "figB/q07.png", "opts": ["A", "B", "C", "D", "E"], "ans": 4}, {"q": "Casper has the following 7 pieces. He uses some of these pieces to fully cover this grid without overlap. He uses as many different pieces as possible. How many pieces does Casper use?", "fig": "figB/q08.png", "opts": ["3", "4", "5", "6", "7"], "ans": 2}, {"q": "Cindy colours each region on the pattern either red, blue or yellow. She colours regions that touch each other with different colours. She colours the outer ring (region) of the pattern red. How many regions does Cindy colour red?", "fig": "figB/q09.png", "opts": ["1", "2", "3", "4", "5"], "ans": 2}, {"q": "Loes looks at the pyramid from above. What does Loes see?", "fig": "figB/q10.png", "opts": ["A", "B", "C", "D", "E"], "ans": 2}, {"q": "Dennis ties a dog 1 metre from a corner of a 7 metres by 5 metres hut as shown in the picture using an 11 metres long leash. Dennis places 5 treats as shown. How many of the treats could the dog reach?", "fig": "figB/q11.png", "opts": ["1", "2", "3", "4", "5"], "ans": 3}, {"q": "Lonneke builds a fence using 1 metre long poles. The picture shows a 4 metres long fence. How many poles does Lonneke need to build a 10 metres long fence?", "fig": "figB/q12.png", "opts": ["22", "30", "33", "40", "42"], "ans": 4}, {"q": "Every time the kangaroo goes up 7 steps, the rabbit goes down 3 steps. On which step do they meet?", "fig": "figB/q13.png", "opts": ["53", "60", "63", "70", "73"], "ans": 3}, {"q": "The sum of three numbers is 50. Karin subtracts a secret number from each of these three numbers. She gets 24, 13 and 7 as the results. Which one of the following is one of the original three numbers?", "opts": ["9", "11", "13", "17", "23"], "ans": 0}, {"q": "Amelie wants to build a crown using 10 copies of this token. When two tokens share a side, the corresponding numbers match. Four tokens have already been placed. Which number goes in the triangle marked with an X?", "fig": "figB/q15.png", "opts": ["1", "2", "3", "4", "5"], "ans": 3}, {"q": "Farid has two types of sticks: short ones, measuring 1 cm and long ones, measuring 3 cm. With which of the combinations below can he make a square, without breaking or overlapping the sticks?", "fig": "figB/q16.png", "opts": ["5 short and 2 long", "3 short and 3 long", "6 short", "4 short and 2 long", "6 long"], "ans": 1}, {"q": "A standard dice has 7 as the sum of the dots on opposite faces. The dice is put on the first square as shown and then rolls towards the right. When the dice gets to the last square, what is the total number of dots on the three faces marked with the question marks?", "fig": "figB/q17.png", "opts": ["6", "7", "9", "11", "12"], "ans": 1}, {"q": "6 people each order one scoop of ice cream. They order 3 scoops of vanilla, 2 scoops of chocolate and 1 scoop of lemon. They top the ice creams with 3 cherries, 2 wafers and 1 chocolate chip. They use one topping on each scoop, such that no two ice creams are alike. Which of the following combinations is not possible?", "opts": ["chocolate with a cherry", "vanilla with cherry", "lemon with a wafer", "chocolate with a wafer", "vanilla with a chocolate chip"], "ans": 2}, {"q": "The Queen tries to find out the three names of Rumpelstiltskin's wife. She asks her: \"Are you called Adele Lilly Cleo?\" \"Are you called Adele Laura Cora?\" \"Are you called Abbey Laura Cleo?\" Each time exactly one name and its position was right. What is the name of Rumpelstiltskin's wife?", "opts": ["Abbey Lilly Cora", "Abbey Laura Cora", "Adele Laura Cleo", "Adele Lilly Cora", "Abbey Laura Cleo"], "ans": 0}, {"q": "The teacher writes the numbers from 1 to 8 on the board. The teacher then covers the numbers with triangles, squares and a circle. If you add the four numbers covered by the triangles, the sum is 10. If you add the three numbers covered by the squares, the sum is 20. Which number is covered by the circle?", "fig": "figB/q20.png", "opts": ["3", "4", "5", "6", "7"], "ans": 3}, {"q": "Jane has some pictures of parrots. She wants to colour only the head, tail and wings of each parrot either red, blue or green so that all three colours are used on each picture. She colours one parrot's head red, its wings green and its tail blue. How many more parrots can she colour so that all the parrots are coloured differently?", "opts": ["1", "2", "4", "5", "9"], "ans": 3}, {"q": "Several teams came to the summer Kangaroo camp. Each team has 5 or 6 members. There are 43 people in total. How many teams are at this camp?", "opts": ["4", "6", "7", "8", "9"], "ans": 3}, {"q": "Which key would it be impossible to cut into three different figures of five shaded squares?", "fig": "figB/q23.png", "opts": ["A", "B", "C", "D", "E"], "ans": 1}, {"q": "Ann replaces letters in the calculation KAN – ROO + GA with numbers from 1 to 9 and then calculates the result. The same letters are replaced by the same numbers and different letters by different numbers. What is the largest possible result she could get?", "opts": ["925", "933", "939", "942", "948"], "ans": 3}]}];
+const LETTERS = ['A','B','C','D','E'];
+const TIME_LIMIT = 75*60;
+const LS_KEY = 'mkAttemptsV1';
+const pointsFor = i => i < 8 ? 3 : (i < 16 ? 4 : 5);
+const maxScore = t => t.qs.reduce((s,_,i)=>s+pointsFor(i),0);
+
+let cur = null; // {test, idx, answers[], endAt, timerId, startedAt}
+
+const $ = id => document.getElementById(id);
+
+function fmtTime(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+
+function loadAttempts(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||[] }catch(e){ return [] } }
+function saveAttempt(a){ const arr=loadAttempts(); arr.unshift(a); localStorage.setItem(LS_KEY, JSON.stringify(arr.slice(0,30))); }
+
+function renderStart(){
+  const list = $('testList'); list.innerHTML='';
+  TESTS.forEach((t,ti)=>{
+    const max = maxScore(t);
+    const d = document.createElement('div');
+    d.className='card testcard';
+    d.innerHTML = `<div><h2>${t.name}</h2><div class="sub">${t.sub}</div>
+      <div class="meta">${t.qs.length} questions · 75 minutes · score out of ${max} · no minus points for wrong answers</div></div>`;
+    const b = document.createElement('button');
+    b.className='btn-start'; b.textContent='Start ▶';
+    b.onclick=()=>startTest(ti);
+    d.appendChild(b); list.appendChild(d);
+  });
+  const arr = loadAttempts();
+  if(!arr.length){ $('attemptsBody').innerHTML = '<p>No attempts yet. Pick a test above and give it a go!</p>'; }
+  else{
+    let h = '<table><tr><th>Date</th><th>Test</th><th>Score</th><th>Time used</th></tr>';
+    arr.forEach(a=>{ h += `<tr><td>${a.date}</td><td>${a.paper}</td><td><strong>${a.score} / ${a.max}</strong></td><td>${fmtTime(a.secs)}</td></tr>`; });
+    $('attemptsBody').innerHTML = h + '</table>';
+  }
+}
+
+function show(id){
+  ['startScreen','testScreen','resultScreen'].forEach(x=>$(x).classList.toggle('hidden', x!==id));
+  window.scrollTo(0,0);
+}
+
+function startTest(ti){
+  const t = TESTS[ti];
+  cur = { test:t, ti, idx:0, answers:new Array(t.qs.length).fill(null),
+          startedAt:Date.now(), endAt:Date.now()+TIME_LIMIT*1000, timerId:null };
+  show('testScreen');
+  renderQ();
+  cur.timerId = setInterval(tick, 250);
+  tick();
+}
+
+function tick(){
+  if(!cur) return;
+  const left = Math.round((cur.endAt - Date.now())/1000);
+  $('timer').textContent = fmtTime(left);
+  $('timer').classList.toggle('low', left<=300);
+  if(left<=0){ finishTest(true); }
+}
+
+function renderQ(){
+  const t = cur.test, i = cur.idx, q = t.qs[i];
+  $('progText').textContent = `Question ${i+1} of ${t.qs.length}`;
+  $('progFill').style.width = ((i)/t.qs.length*100)+'%';
+  $('ptsLabel').textContent = pointsFor(i)+' points';
+  $('qText').innerHTML = q.q;
+  let fig = '';
+  if(q.fig) fig += `<img src="${q.fig}" alt="Question picture">`;
+  if(q.fig2) fig += `<br><img src="${q.fig2}" alt="Answer pictures" style="margin-top:8px">`;
+  $('qFig').innerHTML = fig;
+  const box = $('qOpts'); box.innerHTML='';
+  q.opts.forEach((o,oi)=>{
+    const b = document.createElement('button');
+    b.className = 'opt' + (cur.answers[i]===oi ? ' sel':'');
+    const labelOnly = (o === LETTERS[oi]);
+    b.innerHTML = `<span class="letter">${LETTERS[oi]}</span>` + (labelOnly ? '' : `<span>${o}</span>`);
+    b.onclick = ()=>{ cur.answers[i]=oi; renderQ(); };
+    box.appendChild(b);
+  });
+  const dots = $('dots'); dots.innerHTML='';
+  t.qs.forEach((_,di)=>{
+    const d = document.createElement('button');
+    d.className = 'dot' + (cur.answers[di]!==null?' done':'') + (di===i?' cur':'');
+    d.textContent = di+1;
+    d.onclick = ()=>{ cur.idx=di; renderQ(); };
+    dots.appendChild(d);
+  });
+  $('prevBtn').disabled = (i===0);
+  $('nextBtn').disabled = (i===t.qs.length-1);
+}
+
+function finishTest(auto=false){
+  if(!cur) return;
+  const un = cur.answers.filter(a=>a===null).length;
+  if(!auto && un>0 && !confirm(`You still have ${un} unanswered question${un>1?'s':''}. Finish anyway?`)) return;
+  clearInterval(cur.timerId);
+  const t = cur.test;
+  let score = 0;
+  t.qs.forEach((q,i)=>{ if(cur.answers[i]===q.ans) score += pointsFor(i); });
+  const secs = Math.min(TIME_LIMIT, Math.round((Date.now()-cur.startedAt)/1000));
+  const max = maxScore(t);
+  saveAttempt({ date:new Date().toLocaleDateString(), paper:t.name, score, max, secs });
+  $('resTitle').textContent = auto ? "⏰ Time's up!" : '🎉 Test finished!';
+  $('resScore').textContent = `${score} / ${max}`;
+  $('resMeta').textContent = `${t.name} · Time used: ${fmtTime(secs)} · Correct: ${t.qs.filter((q,i)=>cur.answers[i]===q.ans).length} of ${t.qs.length}`;
+  const rev = $('review'); rev.innerHTML = '<h3>Check your answers:</h3>';
+  t.qs.forEach((q,i)=>{
+    const mine = cur.answers[i], ok = mine===q.ans;
+    const div = document.createElement('div');
+    div.className = 'rev ' + (ok?'ok':'no');
+    const mineTxt = mine===null ? 'Not answered' : `${LETTERS[mine]}${q.opts[mine]!==LETTERS[mine] ? ' · '+q.opts[mine] : ''}`;
+    const ansTxt = `${LETTERS[q.ans]}${q.opts[q.ans]!==LETTERS[q.ans] ? ' · '+q.opts[q.ans] : ''}`;
+    div.innerHTML = `<div class="rq"><span class="tick">${ok?'✓':'✗'}</span> Q${i+1} (${pointsFor(i)} pts) — ${q.q}</div>
+      <div class="ra">Your answer: <strong>${mineTxt}</strong> · Correct answer: <strong>${ansTxt}</strong>${ok?` · +${pointsFor(i)} points`:''}</div>`;
+    rev.appendChild(div);
+  });
+  cur = null;
+  show('resultScreen');
+  renderStart();
+}
+
+$('prevBtn').onclick = ()=>{ if(cur && cur.idx>0){ cur.idx--; renderQ(); } };
+$('nextBtn').onclick = ()=>{ if(cur && cur.idx<cur.test.qs.length-1){ cur.idx++; renderQ(); } };
+$('finishBtn').onclick = ()=>finishTest(false);
+$('againBtn').onclick = ()=>show('startScreen');
+
+renderStart();
+</script>
+</body>
+</html>
