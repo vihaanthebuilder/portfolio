@@ -147,6 +147,8 @@ function fmtTime(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+St
 function loadAttempts(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||[] }catch(e){ return [] } }
 function saveAttempt(a){ const arr=loadAttempts(); arr.unshift(a); localStorage.setItem(LS_KEY, JSON.stringify(arr.slice(0,30))); }
 
+function mathUnlocked(){ try{ var MP=JSON.parse(localStorage.getItem('mathProgressV1'))||{unlocked:1,best:{}}; var u=MP.unlocked||1; var best={}; loadAttempts().forEach(function(a){ if(!best[a.paper]||a.score>best[a.paper].score) best[a.paper]=a; }); TESTS.forEach(function(t,idx){ var a=best[t.name]; if(a && a.score>=Math.ceil(a.max/2)) u=Math.max(u, idx+2); }); return Math.min(u, TESTS.length); }catch(e){ return TESTS.length; } }
+
 function renderStart(){
   const list = $('testList'); list.innerHTML='';
   TESTS.forEach((t,ti)=>{
@@ -155,10 +157,18 @@ function renderStart(){
     d.className='card testcard';
     d.innerHTML = `<div><h2>${t.name}</h2><div class="sub">${t.sub}</div>
       <div class="meta">${t.qs.length} questions · 75 minutes · score out of ${max} · no minus points for wrong answers</div></div>`;
-    const b = document.createElement('button');
-    b.className='btn-start'; b.textContent='Start ▶';
-    b.onclick=()=>startTest(ti);
-    d.appendChild(b); list.appendChild(d);
+    if(ti < mathUnlocked()){
+      const b = document.createElement('button');
+      b.className='btn-start'; b.textContent='Start ▶';
+      b.onclick=()=>startTest(ti);
+      d.appendChild(b);
+    } else {
+      const s = document.createElement('span');
+      s.style.cssText='background:#f1e8d8;color:#6d5c43;border:2px solid #e0d7c6;border-radius:999px;padding:9px 15px;font-weight:800;white-space:nowrap';
+      s.textContent='🔒 Locked — score ' + Math.ceil(max/2) + '+ on the test above to unlock';
+      d.appendChild(s);
+    }
+    list.appendChild(d);
   });
   const arr = loadAttempts();
   if(!arr.length){ $('attemptsBody').innerHTML = '<p>No attempts yet. Pick a test above and give it a go!</p>'; }
@@ -234,6 +244,8 @@ function finishTest(auto=false){
   const secs = Math.min(TIME_LIMIT, Math.round((Date.now()-cur.startedAt)/1000));
   const max = maxScore(t);
   saveAttempt({ date:new Date().toLocaleDateString(), paper:t.name, score, max, secs });
+  try{ var MP2=JSON.parse(localStorage.getItem('mathProgressV1'))||{unlocked:1,best:{}}; if(score>(MP2.best[t.id]||0)) MP2.best[t.id]=score; if(score>=Math.ceil(max/2)) MP2.unlocked=Math.max(MP2.unlocked||1, cur.ti+2); localStorage.setItem('mathProgressV1', JSON.stringify(MP2)); }catch(e){}
+  if(window.VihaanActivity){ VihaanActivity.logAttempt('math', t.name, score, max, secs); }
   $('resTitle').textContent = auto ? "⏰ Time's up!" : '🎉 Test finished!';
   $('resScore').textContent = `${score} / ${max}`;
   $('resMeta').textContent = `${t.name} · Time used: ${fmtTime(secs)} · Correct: ${t.qs.filter((q,i)=>cur.answers[i]===q.ans).length} of ${t.qs.length}`;
@@ -259,6 +271,42 @@ $('finishBtn').onclick = ()=>finishTest(false);
 $('againBtn').onclick = ()=>show('startScreen');
 
 renderStart();
+</script>
+
+<script src="../assets/activity-log.js"></script>
+<script>
+(function(){
+  if(window.VihaanActivity){ VihaanActivity.startSession('math'); }
+  var TAG='display:inline-block;border-radius:999px;padding:4px 10px;font-size:.8rem;font-weight:800;white-space:nowrap;';
+  function rung(icon,label,state,tags){
+    var bg = state==='here' ? 'background:#ffe9c9;border-color:#ef6c00;' : (state==='locked' ? 'background:#fbf7ee;color:#6d5c43;' : 'background:#fff;');
+    return '<div style="display:flex;align-items:center;gap:10px;border:2px solid #e0d7c6;border-radius:14px;padding:9px 13px;font-weight:700;' + bg + '"><span style="font-size:1.2rem">' + icon + '</span><span>' + label + '</span><span style="margin-left:auto;display:flex;gap:6px">' + tags + '</span></div>';
+  }
+  function tagYou(){ return '<span style="' + TAG + 'background:#ef6c00;color:#fff">⭐ You are here</span>'; }
+  function tagAR(){ return '<span style="' + TAG + 'background:#e3f2fd;color:#1565c0;border:2px solid #90caf9">Arkansas Grade 3 level</span>'; }
+  function tagUSA(){ return '<span style="' + TAG + 'background:#f3e5f5;color:#6a1b9a;border:2px solid #ce93d8">USA Grade 3 level</span>'; }
+  function tagSoon(){ return '<span style="' + TAG + 'background:#f1e8d8;color:#6d5c43;border:2px solid #e0d7c6">🔒 coming soon</span>'; }
+  function tagLock(){ return '<span style="' + TAG + 'background:#f1e8d8;color:#6d5c43;border:2px solid #e0d7c6">🔒 locked</span>'; }
+  function buildLadder(){
+    var old=document.getElementById('mathLadderCard'); if(old) old.remove();
+    var u=(typeof mathUnlocked==='function')?mathUnlocked():1;
+    var names=TESTS.map(function(t){return t.name;});
+    var rows =
+      rung('🇺🇸','Level 5 · Champion test','locked', tagUSA()+tagSoon()) +
+      rung('🏆','Level 4 · Super test','locked', tagSoon()) +
+      rung('📍','Level 3 · Harder test','locked', tagAR()+tagSoon()) +
+      rung('🦘','Level 2 · '+(names[1]||'Test 2'), u===2?'here':'locked', u===2?tagYou():tagLock()) +
+      rung('🦘','Level 1 · '+(names[0]||'Test 1'), u===1?'here':'', u===1?tagYou():'') +
+      rung('🐣','Just starting — every champion begins here!','', '');
+    var card=document.createElement('div');
+    card.className='card'; card.id='mathLadderCard';
+    card.innerHTML='<h3 style="margin-top:0">🪜 My Math Climb</h3><div style="display:flex;flex-direction:column;gap:8px">' + rows + '</div><p style="color:#6d5c43;margin-bottom:0">Score <strong>half the marks or more</strong> on a test to unlock the next level!</p>';
+    var ac=document.getElementById('attemptsCard');
+    if(ac && ac.parentNode){ ac.parentNode.insertBefore(card, ac); }
+  }
+  buildLadder();
+  var ag=document.getElementById('againBtn'); if(ag){ ag.addEventListener('click', buildLadder); }
+})();
 </script>
 </body>
 </html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spelling Bee 🐝 — Vihaan's World</title>
+<style>
+  :root{
+    --ink:#263238; --paper:#fffdf7; --card:#ffffff; --accent:#ef6c00; --accent2:#2e7d32;
+    --soft:#ffe0b2; --line:#e0d7c6; --good:#2e7d32; --bad:#c62828; --chip:#f1e8d8; --muted:#6d5c43;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Segoe UI",system-ui,sans-serif;
+       background:linear-gradient(180deg,#fff8e1,#ffeec9);color:var(--ink);min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+  header.top{text-align:center;padding:10px 0 4px}
+  header.top h1{margin:0;font-size:2rem;color:var(--accent)}
+  header.top p{margin:6px 0 0;color:var(--muted)}
+  .backlink{display:inline-block;margin:8px 0;color:var(--accent2);font-weight:700;text-decoration:none}
+  .card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:20px;
+        box-shadow:0 4px 0 var(--line);margin:16px 0}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-weight:700}
+  .btn{background:var(--chip);color:var(--ink);padding:12px 20px;font-size:1rem;box-shadow:0 3px 0 var(--line)}
+  .btn.primary{background:var(--accent2);color:#fff;box-shadow:0 3px 0 #1b5e20}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn-start{background:var(--accent);color:#fff;font-size:1.15rem;padding:14px 26px;box-shadow:0 4px 0 #bf5700}
+  .btn-start:active{transform:translateY(2px);box-shadow:0 2px 0 #bf5700}
+  .hidden{display:none !important}
+  .center{text-align:center}
+  /* level cards */
+  .lvlcard{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .lvlcard h2{margin:0 0 4px;font-size:1.35rem}
+  .lvlcard .sub{color:var(--muted)}
+  .lvlcard.locked{opacity:.75;background:#fbf7ee}
+  .locktag{background:var(--chip);border:2px solid var(--line);border-radius:999px;
+           padding:9px 15px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .besttag{font-weight:800;color:var(--accent)}
+  /* ladder */
+  .ladder{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .rung{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:14px;
+        padding:10px 14px;background:#fff;font-weight:700}
+  .rung .ric{font-size:1.3rem}
+  .rung.here{border-color:var(--accent);background:#ffe9c9}
+  .rung.locked{color:var(--muted);background:#fbf7ee}
+  .rung .tag{margin-left:auto;font-size:.85rem;font-weight:800;border-radius:999px;padding:4px 11px;white-space:nowrap}
+  .tag.you{background:var(--accent);color:#fff}
+  .tag.ar{background:#e3f2fd;color:#1565c0;border:2px solid #90caf9}
+  .tag.usa{background:#f3e5f5;color:#6a1b9a;border:2px solid #ce93d8}
+  .tag.soon{background:var(--chip);color:var(--muted);border:2px solid var(--line)}
+  /* round */
+  .hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .timer{font-size:1.3rem;font-weight:800;background:#263238;color:#fff;border-radius:12px;padding:6px 16px;min-width:96px;text-align:center}
+  .progwrap{flex:1;min-width:160px}
+  .progbar{height:14px;background:#efe6d0;border-radius:8px;overflow:hidden}
+  .progbar>div{height:100%;background:var(--accent);width:0%}
+  .progtext{font-weight:700;margin-bottom:4px}
+  .hearbtn{background:var(--accent);color:#fff;font-size:1.4rem;padding:18px 30px;border-radius:18px;
+           box-shadow:0 4px 0 #bf5700;display:inline-block}
+  .hearbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #bf5700}
+  .clue{font-size:1.25rem;line-height:1.55;margin:16px 0 4px;text-align:center}
+  .letters{color:var(--muted);font-weight:700;text-align:center}
+  .spellrow{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  #spellInput{font-family:inherit;font-size:1.4rem;font-weight:700;padding:12px 16px;border:3px solid var(--line);
+              border-radius:14px;width:min(340px,90%);text-align:center;color:var(--ink);background:#fffdf7}
+  #spellInput:focus{outline:3px solid var(--soft);border-color:var(--accent)}
+  .feedback{text-align:center;font-size:1.2rem;font-weight:700;margin-top:16px;min-height:2rem;line-height:1.5}
+  .feedback.good{color:var(--good)} .feedback.try{color:var(--bad)}
+  .bigscore{text-align:center;font-size:3rem;font-weight:900;color:var(--accent);margin:6px 0}
+  .missed li{margin:5px 0;font-size:1.08rem}
+  .attempts table{width:100%;border-collapse:collapse;font-size:.98rem}
+  .attempts td,.attempts th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+  .nextbox{background:#fff8ec;border:3px solid var(--soft);border-radius:16px;padding:14px 18px;
+           font-size:1.12rem;font-weight:700;text-align:center;margin-top:14px}
+  @media (prefers-reduced-motion: no-preference){
+    .card{animation:pop .25s ease-out}
+    @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="../hub/">← Back to Practice Hub</a>
+  <header class="top">
+    <h1>🐝 Spelling Bee</h1>
+    <p>Listen to the word. Spell it. Climb the ladder!</p>
+  </header>
+
+  <!-- START / LEVELS SCREEN -->
+  <section id="startScreen">
+    <div class="card">
+      <h2 style="margin-top:0">🪜 My Spelling Climb</h2>
+      <div class="ladder" id="ladderBox"></div>
+      <p style="color:var(--muted);margin-bottom:0">Score <strong>8 out of 10</strong> in a round to unlock the next level. Locked levels stay locked until you earn them!</p>
+    </div>
+    <div id="levelList"></div>
+    <div class="card hidden" id="trickyCard">
+      <div class="lvlcard">
+        <div>
+          <h2>🎯 Tricky Words Round</h2>
+          <div class="sub">Practice the words that tricked you before.</div>
+          <div class="sub" id="trickyCount"></div>
+        </div>
+        <button class="btn-start" id="trickyBtn">Start ▶</button>
+      </div>
+    </div>
+    <div class="card attempts">
+      <h3 style="margin-top:0">⭐ My past rounds (saved on this device)</h3>
+      <div id="attemptsBody"></div>
+    </div>
+  </section>
+
+  <!-- ROUND SCREEN -->
+  <section id="roundScreen" class="hidden">
+    <div class="card">
+      <div class="hud">
+        <div class="timer" id="timer">0:00</div>
+        <div class="progwrap">
+          <div class="progtext" id="progText">Word 1 of 10</div>
+          <div class="progbar"><div id="progFill"></div></div>
+        </div>
+        <div style="font-weight:800;color:var(--accent)" id="scoreChip">Score: 0</div>
+      </div>
+      <div class="center" style="margin-top:18px">
+        <button class="hearbtn" id="hearBtn">🔊 Hear the word</button>
+      </div>
+      <p class="clue" id="clueText"></p>
+      <p class="letters" id="letterHint"></p>
+      <div class="spellrow">
+        <input id="spellInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the spelling…">
+        <button class="btn primary" id="checkBtn" style="font-size:1.1rem">Check ✓</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="center">
+        <button class="btn primary hidden" id="nextBtn" style="font-size:1.1rem">Next word →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS SCREEN -->
+  <section id="resultScreen" class="hidden">
+    <div class="card">
+      <h2 class="center" id="resTitle">Round finished!</h2>
+      <div class="bigscore" id="resScore">0 / 10</div>
+      <p class="center" id="resMeta" style="color:var(--muted);font-weight:700"></p>
+      <div class="nextbox" id="nextBox"></div>
+      <div id="missedBox" class="missed"></div>
+      <div class="center" style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" id="againBtn">← All levels</button>
+        <button class="btn-start" id="replayBtn">Play again ▶</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="../assets/activity-log.js"></script>
+<script>
+/*CORE-START*/
+var UNLOCK_SCORE = 8; // score out of 10 needed to unlock the next level
+var LEVELS = [
+  { n: 1, name: 'Beginner', icon: '🌱' },
+  { n: 2, name: 'Climber', icon: '🧗' },
+  { n: 3, name: 'Word Star', icon: '⭐' }
+];
+var WORDS = {
+  1: [
+    { w: 'friend', clue: 'A _____ is someone you like to play and share with.' },
+    { w: 'happy', clue: 'When you smile and feel good inside, you feel _____.' },
+    { w: 'garden', clue: 'Flowers and vegetables grow in a _____.' },
+    { w: 'water', clue: 'You drink this when you are thirsty. It fills rivers and lakes.' },
+    { w: 'animal', clue: 'A dog, a cat and an elephant are each a kind of _____.' },
+    { w: 'family', clue: 'Mom, Dad and kids together make a _____.' },
+    { w: 'school', clue: 'You go to this place to learn and see your teacher.' },
+    { w: 'morning', clue: 'The first part of the day, when the sun comes up, is the _____.' },
+    { w: 'monkey', clue: 'This animal loves bananas and swings in trees.' },
+    { w: 'rabbit', clue: 'This small animal has long ears and hops.' },
+    { w: 'summer', clue: 'The hot season when school is out is _____.' },
+    { w: 'winter', clue: 'The cold season with snow is _____.' }
+  ],
+  2: [
+    { w: 'because', clue: 'I stayed home _____ I was sick. (This word gives a reason.)' },
+    { w: 'people', clue: 'Men, women and children together are called _____.' },
+    { w: 'picture', clue: 'A photo or a drawing is also called a _____.' },
+    { w: 'kitchen', clue: 'We cook food in this room of the house.' },
+    { w: 'chicken', clue: 'This bird gives us eggs and says cluck.' },
+    { w: 'blanket', clue: 'You pull this over you to stay warm in bed.' },
+    { w: 'dolphin', clue: 'This smart sea animal jumps out of the waves.' },
+    { w: 'pumpkin', clue: 'This big orange vegetable is carved at Halloween.' },
+    { w: 'rainbow', clue: 'After the rain, colors arc across the sky in a _____.' },
+    { w: 'weather', clue: 'Sun, rain and wind outside — all together, that is the _____.' },
+    { w: 'feather', clue: 'One soft, light thing that grows on a bird is a _____.' },
+    { w: 'library', clue: 'You borrow books from this quiet place.' },
+    { w: 'journey', clue: 'A long trip from one place to another is a _____.' },
+    { w: 'whisper', clue: 'To speak very, very softly is to _____.' },
+    { w: 'window', clue: 'You look outside through the glass _____ in a wall.' },
+    { w: 'planet', clue: 'Earth is one. Mars is another. Each is a _____.' }
+  ],
+  3: [
+    { w: 'beautiful', clue: 'Something so pretty it makes you smile is _____.' },
+    { w: 'favorite', clue: 'The one you like the very most is your _____.' },
+    { w: 'treasure', clue: 'Pirates bury gold and jewels and call it _____.' },
+    { w: 'elephant', clue: 'The biggest land animal, with a long trunk, is the _____.' },
+    { w: 'snowflake', clue: 'Every tiny piece of falling snow is one _____ — no two are the same.' },
+    { w: 'mountain', clue: 'A very, very high hill of rock is a _____.' },
+    { w: 'adventure', clue: 'An exciting trip full of surprises is an _____.' },
+    { w: 'dinosaur', clue: 'The T-Rex was one of these giant reptiles from long ago.' },
+    { w: 'chocolate', clue: 'This sweet brown treat melts in your mouth.' },
+    { w: 'umbrella', clue: 'You hold this over your head to stay dry in the rain.' },
+    { w: 'Saturday', clue: 'The day after Friday is _____.' },
+    { w: 'question', clue: 'When you want to know something, you ask a _____.' }
+  ]
+};
+function checkWord(input, word) {
+  return String(input || '').trim().toLowerCase() === String(word).toLowerCase();
+}
+function qualifies(score) { return score >= UNLOCK_SCORE; }
+function pickRound(pool, count, rand) {
+  var a = pool.slice();
+  rand = rand || Math.random;
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(rand() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a.slice(0, count);
+}
+function scoreOf(results) { return results.filter(Boolean).length; }
+/*CORE-END*/
+
+var SB_KEY = 'sbAttemptsV1';
+var PROG_KEY = 'sbProgressV1';
+var $ = function (id) { return document.getElementById(id); };
+
+function loadAttempts() { try { return JSON.parse(localStorage.getItem(SB_KEY)) || []; } catch (e) { return []; } }
+function saveAttempt(a) { var arr = loadAttempts(); arr.unshift(a); try { localStorage.setItem(SB_KEY, JSON.stringify(arr.slice(0, 40))); } catch (e) {} }
+function loadProgress() {
+  var p = { unlocked: 1, best: {} };
+  try { var raw = JSON.parse(localStorage.getItem(PROG_KEY)); if (raw) { p.unlocked = raw.unlocked || 1; p.best = raw.best || {}; } } catch (e) {}
+  // merge bests from attempt history so progress is never lost
+  loadAttempts().forEach(function (a) {
+    if (a.level && a.score > (p.best[a.level] || 0)) { p.best[a.level] = a.score; }
+    if (a.level && qualifies(a.score)) { p.unlocked = Math.max(p.unlocked, Math.min(LEVELS.length, a.level + 1)); }
+  });
+  return p;
+}
+function saveProgress(p) { try { localStorage.setItem(PROG_KEY, JSON.stringify(p)); } catch (e) {} }
+function fmtTime(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+function renderLadder() {
+  var p = loadProgress();
+  var rows = [
+    { icon: '🇺🇸', label: 'Level 5 · Champion', tag: '<span class="tag usa">USA Grade 3 level</span>', cls: 'locked', lock: true },
+    { icon: '🏆', label: 'Level 4 · Super Speller', tag: '<span class="tag soon">coming soon</span>', cls: 'locked', lock: true },
+    { icon: '⭐', label: 'Level 3 · Word Star', tag: '<span class="tag ar">Arkansas Grade 3 level</span>', n: 3 },
+    { icon: '🧗', label: 'Level 2 · Climber', n: 2 },
+    { icon: '🌱', label: 'Level 1 · Beginner', n: 1 },
+    { icon: '🐣', label: 'Just starting — every champion begins here!', cls: '' }
+  ];
+  $('ladderBox').innerHTML = rows.map(function (r) {
+    var cls = r.cls || '', tag = r.tag || '';
+    if (r.n) {
+      if (r.n === p.unlocked || (r.n < p.unlocked && p.unlocked <= LEVELS.length)) {
+        if (r.n === Math.min(p.unlocked, LEVELS.length)) { cls = 'here'; tag = '<span class="tag you">⭐ You are here</span>' + tag; }
+      }
+      if (r.n > p.unlocked) { cls = 'locked'; tag = '<span class="tag soon">🔒 locked</span>' + tag; }
+    }
+    return '<div class="rung ' + cls + '"><span class="ric">' + r.icon + '</span><span>' + r.label + (r.lock ? ' 🔒' : '') + '</span>' + tag + '</div>';
+  }).join('');
+}
+
+function renderStart() {
+  renderLadder();
+  var p = loadProgress();
+  var list = $('levelList'); list.innerHTML = '';
+  LEVELS.forEach(function (lv) {
+    var d = document.createElement('div');
+    var locked = lv.n > p.unlocked;
+    d.className = 'card lvlcard' + (locked ? ' locked' : '');
+    var best = p.best[lv.n] ? ' · <span class="besttag">Best: ' + p.best[lv.n] + ' / 10</span>' : '';
+    d.innerHTML = '<div><h2>' + lv.icon + ' Level ' + lv.n + ' · ' + lv.name + '</h2>' +
+      '<div class="sub">10 words · say it, hear it, spell it' + best + '</div></div>';
+    if (locked) {
+      var s = document.createElement('span');
+      s.className = 'locktag';
+      s.textContent = '🔒 Score ' + UNLOCK_SCORE + '+ on Level ' + (lv.n - 1) + ' to unlock';
+      d.appendChild(s);
+    } else {
+      var b = document.createElement('button');
+      b.className = 'btn-start'; b.textContent = 'Start ▶';
+      b.onclick = function () { startRound('level', lv.n); };
+      d.appendChild(b);
+    }
+    list.appendChild(d);
+  });
+  // tricky words
+  var missed = [];
+  loadAttempts().forEach(function (a) { (a.missed || []).forEach(function (w) { if (missed.indexOf(w) < 0) { missed.push(w); } }); });
+  if (missed.length) {
+    $('trickyCard').classList.remove('hidden');
+    $('trickyCount').textContent = missed.length + ' tricky word' + (missed.length > 1 ? 's' : '') + ' waiting for a rematch.';
+    $('trickyBtn').onclick = function () { startRound('tricky', 0); };
+  } else {
+    $('trickyCard').classList.add('hidden');
+  }
+  // history
+  var arr = loadAttempts();
+  if (!arr.length) { $('attemptsBody').innerHTML = '<p>No rounds yet. Pick Level 1 and spell your first words!</p>'; }
+  else {
+    var h = '<table><tr><th>Date</th><th>Round</th><th>Score</th><th>Time</th></tr>';
+    arr.forEach(function (a) {
+      h += '<tr><td>' + esc(a.date) + '</td><td>' + esc(a.label) + '</td><td><strong>' + a.score + ' / ' + a.total + '</strong></td><td>' + fmtTime(a.secs) + '</td></tr>';
+    });
+    $('attemptsBody').innerHTML = h + '</table>';
+  }
+}
+
+var cur = null; // {mode, level, words[], idx, results[], missed[], startedAt, timerId, checked}
+function speak(word) {
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(word);
+      u.rate = 0.85; u.lang = 'en-US';
+      window.speechSynthesis.speak(u);
+    }
+  } catch (e) {}
+}
+function show(id) {
+  ['startScreen', 'roundScreen', 'resultScreen'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); });
+  window.scrollTo(0, 0);
+}
+function startRound(mode, level) {
+  var words;
+  if (mode === 'tricky') {
+    var missed = [];
+    loadAttempts().forEach(function (a) { (a.missed || []).forEach(function (w) { if (missed.indexOf(w) < 0) { missed.push(w); } }); });
+    var byWord = {};
+    Object.keys(WORDS).forEach(function (k) { WORDS[k].forEach(function (it) { byWord[it.w.toLowerCase()] = it; }); });
+    var pool = missed.map(function (w) { return byWord[String(w).toLowerCase()]; }).filter(Boolean);
+    if (!pool.length) { return; }
+    words = pickRound(pool, Math.min(10, pool.length));
+  } else {
+    words = pickRound(WORDS[level], 10);
+  }
+  cur = { mode: mode, level: level, words: words, idx: 0, results: [], missed: [], startedAt: Date.now(), checked: false };
+  show('roundScreen');
+  cur.timerId = setInterval(function () { $('timer').textContent = fmtTime((Date.now() - cur.startedAt) / 1000); }, 500);
+  renderWord();
+}
+function renderWord() {
+  var item = cur.words[cur.idx];
+  cur.checked = false;
+  $('progText').textContent = 'Word ' + (cur.idx + 1) + ' of ' + cur.words.length;
+  $('progFill').style.width = (cur.idx / cur.words.length * 100) + '%';
+  $('scoreChip').textContent = 'Score: ' + scoreOf(cur.results);
+  $('clueText').textContent = item.clue;
+  $('letterHint').textContent = item.w.length + ' letters';
+  $('spellInput').value = '';
+  $('feedback').textContent = '';
+  $('feedback').className = 'feedback';
+  $('nextBtn').classList.add('hidden');
+  $('checkBtn').disabled = false;
+  $('spellInput').disabled = false;
+  $('spellInput').focus();
+  speak(item.w);
+}
+function checkCurrent() {
+  if (!cur || cur.checked) { return; }
+  var item = cur.words[cur.idx];
+  var ok = checkWord($('spellInput').value, item.w);
+  cur.checked = true;
+  cur.results.push(ok);
+  if (ok) {
+    $('feedback').textContent = '🎉 Correct! Great spelling!';
+    $('feedback').className = 'feedback good';
+  } else {
+    cur.missed.push(item.w);
+    $('feedback').textContent = 'Good try! The word is spelled: ' + item.w.split('').join('-') + ' (' + item.w + ')';
+    $('feedback').className = 'feedback try';
+  }
+  $('scoreChip').textContent = 'Score: ' + scoreOf(cur.results);
+  $('checkBtn').disabled = true;
+  $('spellInput').disabled = true;
+  $('nextBtn').textContent = cur.idx === cur.words.length - 1 ? 'See my score 🏁' : 'Next word →';
+  $('nextBtn').classList.remove('hidden');
+  $('nextBtn').focus();
+}
+function nextWord() {
+  if (cur.idx < cur.words.length - 1) { cur.idx++; renderWord(); }
+  else { finishRound(); }
+}
+function finishRound() {
+  clearInterval(cur.timerId);
+  var secs = Math.round((Date.now() - cur.startedAt) / 1000);
+  var score = scoreOf(cur.results);
+  var total = cur.words.length;
+  var label = cur.mode === 'tricky' ? 'Tricky Words' : 'Level ' + cur.level + ' · ' + LEVELS[cur.level - 1].name;
+  saveAttempt({ date: new Date().toLocaleDateString(), label: label, level: cur.mode === 'level' ? cur.level : 0, score: score, total: total, secs: secs, missed: cur.missed.slice() });
+  if (window.VihaanActivity) { VihaanActivity.logAttempt('spelling', label, score, total, secs, { missed: cur.missed.slice() }); }
+  var p = loadProgress();
+  var unlockedNow = false;
+  if (cur.mode === 'level') {
+    if (score > (p.best[cur.level] || 0)) { p.best[cur.level] = score; }
+    if (qualifies(score) && cur.level === p.unlocked && cur.level < LEVELS.length) { p.unlocked = cur.level + 1; unlockedNow = true; }
+    saveProgress(p);
+  }
+  $('resTitle').textContent = score === total ? '🏆 Perfect round!' : 'Round finished!';
+  $('resScore').textContent = score + ' / ' + total;
+  $('resMeta').textContent = label + ' · Time: ' + fmtTime(secs) + (cur.mode === 'level' && p.best[cur.level] ? ' · Best on this level: ' + p.best[cur.level] + ' / 10' : '');
+  var nb = '';
+  if (unlockedNow) { nb = '🎉 You unlocked Level ' + p.unlocked + ' · ' + LEVELS[p.unlocked - 1].name + '! Go see your new level!'; }
+  else if (cur.mode === 'level' && cur.level < LEVELS.length && !qualifies(score)) { nb = 'Next challenge: score ' + UNLOCK_SCORE + ' or more on Level ' + cur.level + ' to unlock Level ' + (cur.level + 1) + '. You got ' + score + ' — try again!'; }
+  else if (cur.mode === 'level' && cur.level < LEVELS.length) { nb = 'Next challenge: Level ' + (cur.level + 1) + ' is open — or replay this level and beat ' + (p.best[cur.level] || score) + '!'; }
+  else if (cur.mode === 'level') { nb = 'You are at the top level! Next challenge: score 10 / 10, or clear your Tricky Words.'; }
+  else { nb = 'Next challenge: play a level round — score ' + UNLOCK_SCORE + '+ to climb!'; }
+  $('nextBox').textContent = nb;
+  if (cur.missed.length) {
+    $('missedBox').innerHTML = '<h3>Words to practice:</h3><ul class="missed">' + cur.missed.map(function (w) { return '<li><strong>' + esc(w) + '</strong> — ' + esc(w.split('').join('-')) + '</li>'; }).join('') + '</ul><p style="color:var(--muted)">These words are saved in your Tricky Words round on the levels page.</p>';
+  } else {
+    $('missedBox').innerHTML = '<p class="center" style="font-weight:700;color:var(--good)">No tricky words — you spelled them all! 🐝</p>';
+  }
+  var doneLevel = cur.level, doneMode = cur.mode;
+  $('replayBtn').onclick = function () { startRound(doneMode, doneLevel); };
+  cur = null;
+  show('resultScreen');
+  renderStart();
+}
+
+$('hearBtn').onclick = function () { if (cur) { speak(cur.words[cur.idx].w); } };
+$('checkBtn').onclick = checkCurrent;
+$('nextBtn').onclick = nextWord;
+$('spellInput').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { if (cur && !cur.checked) { checkCurrent(); } else if (cur && cur.checked) { nextWord(); } }
+});
+$('againBtn').onclick = function () { show('startScreen'); };
+
+if (window.VihaanActivity) { VihaanActivity.startSession('spelling'); }
+renderStart();
+</script>
+</body>
+</html>

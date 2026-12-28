@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice Hub 🎯 — Vihaan's World</title>
+<style>
+  :root{
+    --ink:#263238; --paper:#fffdf7; --card:#ffffff; --accent:#ef6c00; --accent2:#2e7d32;
+    --soft:#ffe0b2; --line:#e0d7c6; --good:#2e7d32; --chip:#f1e8d8; --muted:#6d5c43;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Segoe UI",system-ui,sans-serif;
+       background:linear-gradient(180deg,#fff8e1,#ffeec9);color:var(--ink);min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+  header.top{text-align:center;padding:10px 0 4px}
+  header.top h1{margin:0;font-size:2.1rem;color:var(--accent)}
+  header.top p{margin:6px 0 0;color:var(--muted)}
+  .backlink{display:inline-block;margin:8px 0;color:var(--accent2);font-weight:700;text-decoration:none}
+  .card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:20px;
+        box-shadow:0 4px 0 var(--line);margin:16px 0}
+  .card h2{margin-top:0}
+  a.door{display:flex;gap:16px;align-items:center;text-decoration:none;color:var(--ink);
+         background:var(--card);border:3px solid var(--line);border-radius:22px;padding:20px;
+         box-shadow:0 5px 0 var(--line);margin:16px 0}
+  a.door:active{transform:translateY(2px);box-shadow:0 3px 0 var(--line)}
+  a.door .dic{font-size:3rem;flex:0 0 auto}
+  a.door h2{margin:0 0 2px;font-size:1.6rem}
+  a.door .hook{font-size:1.08rem}
+  a.door .stat{color:var(--muted);font-weight:700;margin-top:4px}
+  a.door .go{margin-left:auto;font-size:1.8rem;color:var(--accent);flex:0 0 auto}
+  .streak{display:flex;gap:14px;flex-wrap:wrap;text-align:center}
+  .streak .cell{flex:1;min-width:130px;background:#fff8ec;border:3px solid var(--soft);border-radius:16px;padding:12px}
+  .streak .num{font-size:1.9rem;font-weight:900;color:var(--accent)}
+  .streak .lbl{font-weight:700;color:var(--muted);font-size:.95rem}
+  .ladder{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .rung{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:14px;
+        padding:9px 13px;background:#fff;font-weight:700;font-size:.98rem}
+  .rung .ric{font-size:1.2rem}
+  .rung.here{border-color:var(--accent);background:#ffe9c9}
+  .rung.locked{color:var(--muted);background:#fbf7ee}
+  .rung .tag{margin-left:auto;font-size:.8rem;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap}
+  .tag.you{background:var(--accent);color:#fff}
+  .tag.ar{background:#e3f2fd;color:#1565c0;border:2px solid #90caf9}
+  .tag.usa{background:#f3e5f5;color:#6a1b9a;border:2px solid #ce93d8}
+  .tag.soon{background:var(--chip);color:var(--muted);border:2px solid var(--line)}
+  .nextbox{background:#fff8ec;border:3px solid var(--soft);border-radius:16px;padding:16px 20px;
+           font-size:1.15rem;font-weight:700;text-align:center}
+  table.time{width:100%;border-collapse:collapse;font-size:1rem}
+  table.time td,table.time th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+  @media (prefers-reduced-motion: no-preference){
+    .card,a.door{animation:pop .25s ease-out}
+    @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="../">← Back to Vihaan's World</a>
+  <header class="top">
+    <h1>🎯 Practice Hub</h1>
+    <p>Three missions. Pick one, beat your best, climb the ladder!</p>
+  </header>
+
+  <div class="card">
+    <div class="streak">
+      <div class="cell"><div class="num" id="streakNum">0</div><div class="lbl">🔥 day streak</div></div>
+      <div class="cell"><div class="num" id="weekMins">0</div><div class="lbl">⏱️ practice minutes this week</div></div>
+      <div class="cell"><div class="num" id="totalAttempts">0</div><div class="lbl">🏁 rounds &amp; tests finished</div></div>
+    </div>
+  </div>
+
+  <a class="door" href="../spelling-bee/">
+    <span class="dic">🐝</span>
+    <span>
+      <h2>Spelling Bee</h2>
+      <span class="hook">Hear the word. Spell it. Climb!</span>
+      <div class="stat" id="spellStat">Not started yet — your first round is waiting!</div>
+    </span>
+    <span class="go">▶</span>
+  </a>
+
+  <a class="door" href="../chess-lab/">
+    <span class="dic">♟️</span>
+    <span>
+      <h2>Chess Lab</h2>
+      <span class="hook">Check? Break? Worst piece? Think like a champion.</span>
+      <div class="stat" id="chessStat">Your thinking room for every game.</div>
+    </span>
+    <span class="go">▶</span>
+  </a>
+
+  <a class="door" href="../math-kangaroo/">
+    <span class="dic">🦘</span>
+    <span>
+      <h2>Math Tests</h2>
+      <span class="hook">Real Kangaroo papers. Beat the clock, beat your best!</span>
+      <div class="stat" id="mathStat">Not started yet — Test 1 is waiting!</div>
+    </span>
+    <span class="go">▶</span>
+  </a>
+
+  <a class="door" href="../wrapped/">
+    <span class="dic">🎁</span>
+    <span>
+      <h2>My Wrapped 2026</h2>
+      <span class="hook">My whole year in one big story — chess, books and adventures!</span>
+      <div class="stat">Tap to see your year!</div>
+    </span>
+    <span class="go">▶</span>
+  </a>
+
+  <div class="card">
+    <h2>🚀 My Next Challenge</h2>
+    <div class="nextbox" id="nextBox">Finish a round or a test and your next challenge will appear here!</div>
+    <p style="text-align:center;margin-bottom:0"><a class="backlink" href="../calendar/">📅 See all my events &amp; classes →</a></p>
+  </div>
+
+  <div class="card">
+    <h2>🪜 My Climbs</h2>
+    <h3 style="color:var(--accent2)">🐝 Spelling Climb</h3>
+    <div class="ladder" id="spellLadder"></div>
+    <h3 style="color:var(--accent2)">🦘 Math Climb</h3>
+    <div class="ladder" id="mathLadder"></div>
+  </div>
+
+  <div class="card">
+    <h2>⏱️ My Practice Time on This Website</h2>
+    <table class="time">
+      <tr><th>Mission</th><th>Time</th><th>Finished</th></tr>
+      <tr><td>🐝 Spelling Bee</td><td id="tSpell">0 min</td><td id="aSpell">0 rounds</td></tr>
+      <tr><td>♟️ Chess Lab</td><td id="tChess">0 min</td><td id="aChess">—</td></tr>
+      <tr><td>🦘 Math Tests</td><td id="tMath">0 min</td><td id="aMath">0 tests</td></tr>
+    </table>
+    <p style="color:var(--muted);margin-bottom:0">Only time on this website counts — and it all adds up to my Wrapped at the end of the year! 🎁</p>
+  </div>
+</div>
+
+<script src="../assets/activity-log.js"></script>
+<script>
+function J(key, fb) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fb : v; } catch (e) { return fb; } }
+function fmtMins(secs) { var m = Math.round(secs / 60); return m + ' min'; }
+function dayStr(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+
+var sbAttempts = J('sbAttemptsV1', []);
+var sbProg = J('sbProgressV1', { unlocked: 1, best: {} });
+var mkAttempts = J('mkAttemptsV1', []);
+var mathProg = J('mathProgressV1', { unlocked: 1, best: {} });
+var log = window.VihaanActivity ? VihaanActivity.read() : [];
+var totals = window.VihaanActivity ? VihaanActivity.totals() : {};
+
+// merge bests/unlocks from attempt history (progress is never lost)
+sbAttempts.forEach(function (a) {
+  if (a.level) {
+    if (a.score > (sbProg.best[a.level] || 0)) { sbProg.best[a.level] = a.score; }
+    if (a.score >= 8) { sbProg.unlocked = Math.max(sbProg.unlocked, Math.min(3, a.level + 1)); }
+  }
+});
+var mathUnlocked = mathProg.unlocked || 1;
+mkAttempts.forEach(function (a) {
+  // order matches the ladder: first paper found = level 1, second = level 2
+});
+(function () {
+  // derive math unlock from best score per paper name
+  var bestByPaper = {};
+  mkAttempts.forEach(function (a) { if (a.score > (bestByPaper[a.paper] || 0)) { bestByPaper[a.paper] = a; } });
+  var papers = Object.keys(bestByPaper);
+  papers.forEach(function (name, i) {
+    var a = bestByPaper[name];
+    if (a.score >= Math.ceil(a.max / 2)) { mathUnlocked = Math.max(mathUnlocked, Math.min(2, i + 2)); }
+  });
+})();
+
+// ---- door stats ----
+if (sbAttempts.length) {
+  var last = sbAttempts[0];
+  var bestAll = Math.max.apply(null, sbAttempts.map(function (a) { return a.score; }));
+  document.getElementById('spellStat').textContent = 'Last round: ' + last.score + ' / ' + last.total + ' · Best: ' + bestAll + ' / 10 · Level ' + Math.min(sbProg.unlocked, 3) + ' open';
+}
+if (mkAttempts.length) {
+  var lm = mkAttempts[0];
+  document.getElementById('mathStat').textContent = 'Last test: ' + lm.score + ' / ' + lm.max + ' (' + lm.paper + ')';
+}
+if (totals.chess && totals.chess.visitSecs > 0) {
+  document.getElementById('chessStat').textContent = 'Time thinking in the Lab: ' + fmtMins(totals.chess.visitSecs) + ' so far.';
+}
+
+// ---- streak + week minutes + totals ----
+var daySet = {};
+function noteDay(iso) { if (iso) { var d = new Date(iso); if (!isNaN(d)) { daySet[dayStr(d)] = true; } } }
+log.forEach(function (e) { noteDay(e.date); });
+sbAttempts.forEach(function (a) { noteDay(new Date(a.date).toString()); });
+mkAttempts.forEach(function (a) { noteDay(new Date(a.date).toString()); });
+var streak = 0;
+var cursor = new Date();
+if (!daySet[dayStr(cursor)]) { cursor.setDate(cursor.getDate() - 1); } // today not done yet? start from yesterday
+while (daySet[dayStr(cursor)]) { streak++; cursor.setDate(cursor.getDate() - 1); }
+document.getElementById('streakNum').textContent = streak;
+
+var weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+var weekSecs = 0;
+log.forEach(function (e) { if (e.kind === 'session' && new Date(e.date).getTime() >= weekAgo) { weekSecs += e.secs || 0; } });
+document.getElementById('weekMins').textContent = Math.round(weekSecs / 60);
+document.getElementById('totalAttempts').textContent = sbAttempts.length + mkAttempts.length;
+
+// ---- ladders ----
+function rung(icon, label, cls, tag) {
+  return '<div class="rung ' + (cls || '') + '"><span class="ric">' + icon + '</span><span>' + label + '</span>' + (tag || '') + '</div>';
+}
+var TAG_YOU = '<span class="tag you">⭐ You are here</span>';
+var TAG_AR = '<span class="tag ar">Arkansas Grade 3 level</span>';
+var TAG_USA = '<span class="tag usa">USA Grade 3 level</span>';
+var TAG_SOON = '<span class="tag soon">🔒 coming soon</span>';
+var TAG_LOCK = '<span class="tag soon">🔒 locked</span>';
+
+var sp = Math.min(sbProg.unlocked || 1, 3);
+document.getElementById('spellLadder').innerHTML =
+  rung('🇺🇸', 'Level 5 · Champion', 'locked', TAG_USA + ' ' + TAG_SOON) +
+  rung('🏆', 'Level 4 · Super Speller', 'locked', TAG_SOON) +
+  rung('⭐', 'Level 3 · Word Star', sp === 3 ? 'here' : (sp < 3 ? 'locked' : ''), (sp === 3 ? TAG_YOU + ' ' : '') + TAG_AR + (sp < 3 ? ' ' + TAG_LOCK : '')) +
+  rung('🧗', 'Level 2 · Climber', sp === 2 ? 'here' : (sp < 2 ? 'locked' : ''), (sp === 2 ? TAG_YOU : '') + (sp < 2 ? TAG_LOCK : '')) +
+  rung('🌱', 'Level 1 · Beginner', sp === 1 ? 'here' : '', sp === 1 ? TAG_YOU : '') +
+  rung('🐣', 'Just starting — every champion begins here!', '', '');
+
+var mp = Math.min(mathUnlocked, 2);
+document.getElementById('mathLadder').innerHTML =
+  rung('🇺🇸', 'Level 5 · Champion test', 'locked', TAG_USA + ' ' + TAG_SOON) +
+  rung('🏆', 'Level 4 · Super test', 'locked', TAG_SOON) +
+  rung('📍', 'Level 3 · Harder test', 'locked', TAG_AR + ' ' + TAG_SOON) +
+  rung('🦘', 'Level 2 · Ecolier Grade 3 test', mp === 2 ? 'here' : 'locked', (mp === 2 ? TAG_YOU : TAG_LOCK)) +
+  rung('🦘', 'Level 1 · 2025 Paper', mp === 1 ? 'here' : '', mp === 1 ? TAG_YOU : '') +
+  rung('🐣', 'Just starting — every champion begins here!', '', '');
+
+// ---- next challenge ----
+var next = '';
+if (sp < 3) {
+  var need = 8 - (sbProg.best[sp] || 0);
+  next = '🐝 Spelling: score 8 or more on Level ' + sp + ' to unlock Level ' + (sp + 1) + (sbProg.best[sp] ? ' — your best now is ' + sbProg.best[sp] + ' / 10!' : '!');
+} else if (mp < 2) {
+  next = '🦘 Math: score 48 or more on Test 1 to unlock Test 2!';
+} else if (sp >= 3 && mp >= 2) {
+  next = '🏆 Top of both ladders for now! Beat a best score — or clear your Tricky Words in Spelling Bee.';
+}
+if (next) { document.getElementById('nextBox').textContent = next; }
+
+// ---- practice time table (website time only) ----
+function setT(id, secs) { document.getElementById(id).textContent = fmtMins(secs || 0); }
+setT('tSpell', totals.spelling ? totals.spelling.visitSecs : 0);
+setT('tChess', totals.chess ? totals.chess.visitSecs : 0);
+setT('tMath', totals.math ? totals.math.visitSecs : 0);
+document.getElementById('aSpell').textContent = sbAttempts.length + (sbAttempts.length === 1 ? ' round' : ' rounds');
+document.getElementById('aMath').textContent = mkAttempts.length + (mkAttempts.length === 1 ? ' test' : ' tests');
+
+if (window.VihaanActivity) { VihaanActivity.startSession('hub'); }
+</script>
+</body>
+</html>
