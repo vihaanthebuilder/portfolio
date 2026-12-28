@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vihaan's Events &amp; Activities Calendar 📅</title>
+<style>
+  :root{
+    --ink:#263238; --paper:#fffdf7; --card:#ffffff; --accent:#ef6c00; --accent2:#2e7d32;
+    --soft:#ffe0b2; --line:#e0d7c6; --good:#2e7d32; --chip:#f1e8d8; --muted:#6d5c43;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Segoe UI",system-ui,sans-serif;
+       background:linear-gradient(180deg,#fff8e1,#ffeec9);color:var(--ink);min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+  header.top{text-align:center;padding:10px 0 4px}
+  header.top h1{margin:0;font-size:2rem;color:var(--accent)}
+  header.top p{margin:6px 0 0;color:var(--muted)}
+  .backlink{display:inline-block;margin:8px 0;color:var(--accent2);font-weight:700;text-decoration:none}
+  h2.month{margin:26px 0 4px;font-size:1.45rem;color:var(--accent2)}
+  .card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:18px 20px;
+        box-shadow:0 4px 0 var(--line);margin:14px 0}
+  .ev-head{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:space-between}
+  .ev-title{font-size:1.25rem;font-weight:800;margin:0}
+  .ev-when{font-weight:700;color:var(--accent);margin-top:2px}
+  .ev-where{color:var(--muted);margin-top:2px}
+  .ev-line{margin:10px 0 0;font-size:1.05rem;line-height:1.5}
+  .badge{display:inline-block;border-radius:999px;padding:5px 13px;font-size:.88rem;font-weight:800;white-space:nowrap}
+  .badge.reg{background:#e8f5e9;color:var(--good);border:2px solid #a5d6a7}
+  .badge.plan{background:#fff3e0;color:#bf5700;border:2px solid var(--soft)}
+  .badge.weekly{background:#e3f2fd;color:#1565c0;border:2px solid #90caf9}
+  .badge.wait{background:#f1e8d8;color:var(--muted);border:2px solid var(--line)}
+  .countdown{display:none;margin-top:12px;background:#263238;color:#fff;border-radius:12px;
+             padding:8px 14px;font-weight:800;font-size:1.05rem;text-align:center}
+  .countdown.show{display:block}
+  .btn-practice{display:inline-block;margin-top:12px;background:var(--accent);color:#fff;
+                font-size:1.05rem;font-weight:700;padding:12px 22px;border-radius:14px;
+                text-decoration:none;box-shadow:0 4px 0 #bf5700}
+  .btn-practice:active{transform:translateY(2px);box-shadow:0 2px 0 #bf5700}
+  @media (prefers-reduced-motion: no-preference){
+    .card{animation:pop .25s ease-out}
+    @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="../">← Back to Vihaan's World</a>
+  <header class="top">
+    <h1>📅 My Events &amp; Activities</h1>
+    <p>Everything I have coming up — tournaments, contests and classes. Let's plan!</p>
+  </header>
+
+  <h2 class="month">⭐ Every Week</h2>
+  <div class="card">
+    <div class="ev-head">
+      <div>
+        <p class="ev-title">♟️ UpStep Chess Class</p>
+        <div class="ev-when">Every Monday 5:30–7:30 PM &amp; Wednesday 5:30–6:30 PM</div>
+        <div class="ev-where">Online, with Coach Jishitha</div>
+      </div>
+      <span class="badge weekly">Weekly class</span>
+    </div>
+    <p class="ev-line">My chess training every week — openings, tactics and tournament practice with my coach.</p>
+  </div>
+
+  <h2 class="month">December 2026</h2>
+  <div class="card ev" data-date="2026-12-30">
+    <div class="ev-head">
+      <div>
+        <p class="ev-title">♟️ DMV Year-End Action Tournament</p>
+        <div class="ev-when">Wednesday, Dec 30 · 5:00–8:00 PM</div>
+        <div class="ev-where">Online chess on Lichess — play from home</div>
+      </div>
+      <span class="badge reg">Registered ✓</span>
+    </div>
+    <p class="ev-line">A big online chess tournament to finish the year. I'm already entered — time to play!</p>
+    <div class="countdown"></div>
+  </div>
+
+  <h2 class="month">January 2027</h2>
+  <div class="card ev" data-date="2027-01-16">
+    <div class="ev-head">
+      <div>
+        <p class="ev-title">🌍 OKC Winter FIDE Open</p>
+        <div class="ev-when">Saturday–Sunday, Jan 16–17</div>
+        <div class="ev-where">Oklahoma City, OK</div>
+      </div>
+      <span class="badge plan">Planned</span>
+    </div>
+    <p class="ev-line">A real international chess tournament — my first chance to earn a FIDE rating!</p>
+    <div class="countdown"></div>
+  </div>
+  <div class="card ev" data-date="2027-01-23">
+    <div class="ev-head">
+      <div>
+        <p class="ev-title">♟️ Deer Creek K-12 Open</p>
+        <div class="ev-when">Saturday, Jan 23</div>
+        <div class="ev-where">Edmond, OK</div>
+      </div>
+      <span class="badge plan">Planned</span>
+    </div>
+    <p class="ev-line">A chess tournament just for school kids in Oklahoma.</p>
+    <div class="countdown"></div>
+  </div>
+  <div class="card">
+    <div class="ev-head">
+      <div>
+        <p class="ev-title">🧱 LEGO League Explore Team</p>
+        <div class="ev-when">Thursdays in January · 5:00–7:00 PM</div>
+        <div class="ev-where">TechnoBotics</div>
+      </div>
+      <span class="badge wait">Not confirmed yet</span>
+    </div>
+    <p class="ev-line">Build and code LEGO creations with a team. We are waiting for TechnoBotics to reply — fingers crossed!</p>
+  </div>
+
+  <h2 class="month">February 2027</h2>
+  <div class="card ev" data-date="2027-02-27">
+    <div class="ev-head">
+      <div>
+        <p class="ev-title">♟️ Jenks K-12 Open</p>
+        <div class="ev-when">Saturday, Feb 27</div>
+        <div class="ev-where">Tulsa, OK</div>
+      </div>
+      <span class="badge plan">Planned</span>
+    </div>
+    <p class="ev-line">Another school-kids chess tournament — more games, more trophies to chase!</p>
+    <div class="countdown"></div>
+  </div>
+
+  <h2 class="month">March 2027</h2>
+  <div class="card ev" data-date="2027-03-18">
+    <div class="ev-head">
+      <div>
+        <p class="ev-title">🦘 Math Kangaroo</p>
+        <div class="ev-when">Thursday, Mar 18 · 5:00–6:15 PM</div>
+        <div class="ev-where">APLUS NWA, 106 SE Executive Dr, Bentonville</div>
+      </div>
+      <span class="badge reg">Registered ✓</span>
+    </div>
+    <p class="ev-line">A famous maths contest: 24 fun puzzle questions in 75 minutes. Train with my practice tests first!</p>
+    <a class="btn-practice" href="../math-kangaroo/">🦘 Practice here</a>
+    <div class="countdown"></div>
+  </div>
+
+  <p style="text-align:center;color:var(--muted);margin-top:28px">More adventures coming soon… 🚀</p>
+</div>
+<script>
+  // "Days to go" countdown on the nearest upcoming event.
+  (function(){
+    var today = new Date(); today.setHours(0,0,0,0);
+    var cards = document.querySelectorAll('.ev[data-date]');
+    var best = null, bestDays = null;
+    cards.forEach(function(c){
+      var parts = c.getAttribute('data-date').split('-');
+      var d = new Date(+parts[0], +parts[1]-1, +parts[2]);
+      var days = Math.round((d - today) / 86400000);
+      if (days >= 0 && (bestDays === null || days < bestDays)) { best = c; bestDays = days; }
+    });
+    if (best) {
+      var slot = best.querySelector('.countdown');
+      if (slot) {
+        slot.textContent = bestDays === 0 ? '🎉 It is TODAY — good luck, Vihaan!'
+          : bestDays === 1 ? '⏳ Only 1 day to go!'
+          : '⏳ ' + bestDays + ' days to go!';
+        slot.classList.add('show');
+      }
+    }
+  })();
+</script>
+</body>
+</html>
