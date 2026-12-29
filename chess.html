@@ -98,9 +98,12 @@
       </div>
     </header>
 
-    <a href="gameroom.html" class="btn btn-blue" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin:0 0 20px;padding:18px 22px;border:1px solid #bd9444;background:#30291a;color:#f6cf72"><strong>♟ Your Game Room →</strong><span>Your wins. Your daily quest. Your road to State.</span></a>
-    <a href="tactics.html" class="btn btn-blue" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin:0 0 20px;padding:18px 22px;border:1px solid #bd9444;background:linear-gradient(110deg,#292519,#1c2028);color:#f6cf72"><strong>🧩 Find the winning move →</strong><span>12 checkmates from Vihaan's real rated games.</span></a>
-    <a href="road-to-state.html" class="btn btn-blue" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin:0 0 20px;padding:18px 22px;border:1px solid #bd9444;background:linear-gradient(110deg,#292519,#1c2028);color:#f6cf72"><strong>🏁 Road to State →</strong><span>Your confirmed tournament details and practice checklist.</span></a>
+    <div class="home-cards">
+      <a href="gameroom.html" class="home-card"><span class="door-icon">♟</span><strong>Your Game Room</strong><span class="desc">Your wins. Your daily quest. Your road to State.</span></a>
+      <a href="tactics.html" class="home-card"><span class="door-icon">🧩</span><strong>Find the Winning Move</strong><span class="desc">12 checkmates from Vihaan's real rated games.</span></a>
+      <a href="road-to-state.html" class="home-card"><span class="door-icon">🏁</span><strong>Road to State</strong><span class="desc">Your confirmed tournament details and practice checklist.</span></a>
+      <a href="#view-overview" class="home-card"><span class="door-icon">📊</span><strong>Rankings</strong><span class="desc">USCF 810 · Quick 817 · Online 782 · Lichess 1587</span></a>
+    </div>
 
     <div class="os-subview active" id="view-overview">
     <div class="player-profile">
@@ -1416,6 +1419,14 @@
     .door-deck{grid-template-columns:repeat(2,minmax(0,1fr))!important}
     header.os-workspace-bar:has(.door-deck){padding:12px!important}
   }
+
+  .home-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 20px}
+  .home-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:118px;padding:20px 12px;border:1px solid var(--ch-line);border-radius:16px;background:var(--ch-card);box-shadow:var(--ch-shadow);color:var(--ch-ink);text-decoration:none;text-align:center}
+  .home-card .door-icon{font-size:2.3rem}
+  .home-card strong{font:800 1.18rem/1.25 var(--sans)}
+  .home-card .desc{font-size:.82rem;font-weight:500;color:var(--ch-muted)}
+  .home-card:focus-visible,.home-card:hover{outline:2px solid var(--ch-ink);outline-offset:2px}
+  @media(max-width:560px){.home-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
   :root{--grade-A:#3ad17a;--grade-B:#ffb020;--grade-C:#ff5252;--grade-text:#101927}
   #view-days{scroll-margin-top:80px}
