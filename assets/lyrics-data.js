@@ -3,7 +3,10 @@
 // against Spotify at build time. Only the 8 Vihaan's Vinyl songs have
 // timed lyrics. All 10 Tournament Calm tracks are instrumental (LRCLIB
 // confirms 9 of 10; the Pachelbel Canon recording is orchestral) - they
-// have no entry here, so the speaker keeps its still poster for them.
+// have no entry here. The speaker binds lyrics STRICTLY to the current
+// track id (Dec 29 fix): a track with no entry here - instrumental or
+// played from outside this book - shows its own title plus a "no words
+// in my book" line, never another song's words and never the poster.
 // Line timings are per-line; the speaker animates words evenly inside
 // each line's window (LRCLIB has no per-word timings).
 window.WORLD_LYRICS = {

@@ -342,18 +342,34 @@ const backboardTex = canvasTex(1024, 768, (g, w, h) => {
   g.font = '700 86px "Geist", Arial, sans-serif'; g.strokeText('VIHAAN', 416, 232); g.fillText('VIHAAN', 416, 232); g.font = '700 104px "Geist", Arial, sans-serif'; g.textAlign = 'left'; g.strokeText('SHOT!', 612, 232); g.fillText('SHOT!', 612, 232);
   g.strokeStyle = '#e0e0e0'; g.lineWidth = 12; g.strokeRect(384, 368, 256, 200);
 });
-const tickerSrc = document.createElement('canvas'); tickerSrc.width = 6144; tickerSrc.height = 64;
-let tickerLoopW = 4200;
-{
-  const g = tickerSrc.getContext('2d');
-  g.font = '700 44px "Geist Mono", monospace';
-  const msg = 'VIHAAN\'S WORLD   ///   CHESS PLAYER · LEGO BUILDER · CREATOR   ///   32+ LEGO BUILDS · 9-BOAT NAVAL FLEET · HOGWARTS CASTLE · MILLENNIUM FALCON · EIFFEL TOWER   ///   USCF 811 · LICHESS 1687   ///   5 PLAYABLE ARCADE GAMES   ///   ';
-  tickerLoopW = Math.max(2400, Math.ceil(g.measureText(msg).width));
-  tickerSrc.width = tickerLoopW + 2200;
-  g.fillStyle = '#000'; g.fillRect(0, 0, tickerSrc.width, 64);
-  g.font = '700 44px "Geist Mono", monospace'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
-  g.fillText(msg, 0, 34);
-  g.fillText(msg, tickerLoopW, 34);
+/* The board's home message. Painted by paintTickerText like everything
+   else on the board: LEFT-justified, wrapped onto 2 lines when long -
+   the board never scrolls and never truncates with an ellipsis
+   (Nishant, Dec 29, 2026). */
+const TICKER_HOME_MSG = 'VIHAAN\'S WORLD   ///   CHESS PLAYER · LEGO BUILDER · CREATOR   ///   32+ LEGO BUILDS · 9-BOAT NAVAL FLEET · HOGWARTS CASTLE · MILLENNIUM FALCON · EIFFEL TOWER   ///   USCF 811 · LICHESS 1687   ///   5 PLAYABLE ARCADE GAMES';
+function paintTickerText(g, text, w, h) {
+  g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  const maxW = w - 48, x0 = 24;
+  const wrap = (size) => {
+    g.font = '700 ' + size + 'px "Geist Mono", monospace';
+    const lines = [''];
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+      const cur = lines[lines.length - 1];
+      const trial = cur ? cur + ' ' + word : word;
+      if (g.measureText(trial).width <= maxW || !cur) lines[lines.length - 1] = trial;
+      else lines.push(word);
+    }
+    return lines;
+  };
+  let size = 44, lines = wrap(size);
+  while (size > 16 && (lines.length > 2 || lines.some((l) => g.measureText(l).width > maxW))) { size -= 2; lines = wrap(size); }
+  if (lines.length > 2) { // unreachable for the board's real texts; stay inside the board regardless
+    lines = [lines[0], lines.slice(1).join(' ')];
+    while (lines[1].length > 4 && g.measureText(lines[1] + '…').width > maxW) lines[1] = lines[1].slice(0, -1);
+    lines[1] += '…';
+  }
+  if (lines.length === 1) g.fillText(lines[0], x0, h / 2 + 2);
+  else { g.fillText(lines[0], x0, h * 0.27 + 2); g.fillText(lines[1], x0, h * 0.73 + 2); }
 }
 const tickerTex = canvasTex(2048, 64, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); }, { nearest: true, repeat: [1, 1] });
 const tickerMask = document.createElement('canvas'); tickerMask.width = 2048; tickerMask.height = 64;
@@ -380,25 +396,13 @@ function drawTicker() {
   const g = tickerTex.userData.ctx, w = 2048, h = 64;
   g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
   if (typeof state !== 'undefined' && state.mode === 'hoop') {
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
-    g.font = '700 38px "Geist Mono", monospace';
-    g.fillText(`VIHAAN  ·  SCORE ${ball.score}  ·  SHOTS ${ball.shots}`, w / 2, h / 2);
+    paintTickerText(g, `VIHAAN  ·  SCORE ${ball.score}  ·  SHOTS ${ball.shots}`, w, h);
   } else if (npState.loaded && npState.isPlaying) {
-    // The song line (item 6): fitted by shrinking the dot font, then
-    // truncated with an ellipsis - the board NEVER scrolls.
-    let text = boardSongText();
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
-    let size = 44;
-    g.font = '700 ' + size + 'px "Geist Mono", monospace';
-    while (size > 15 && g.measureText(text).width > w - 48) { size -= 2; g.font = '700 ' + size + 'px "Geist Mono", monospace'; }
-    if (g.measureText(text).width > w - 48) {
-      while (text.length > 4 && g.measureText(text + '…').width > w - 48) text = text.slice(0, -1);
-      text += '…';
-    }
-    g.fillText(text, w / 2, h / 2 + 2);
+    // The song line: left-justified, wraps to 2 lines when long -
+    // the board NEVER scrolls and never ellipsizes a name away.
+    paintTickerText(g, boardSongText(), w, h);
   } else {
-    // The fixed home message, drawn from its still source strip.
-    g.drawImage(tickerSrc, 0, 0, w, h, 0, 0, w, h);
+    paintTickerText(g, TICKER_HOME_MSG, w, h);
   }
   g.globalCompositeOperation = 'multiply'; g.drawImage(tickerMask, 0, 0); g.globalCompositeOperation = 'source-over';
   tickerTex.needsUpdate = true;
@@ -572,15 +576,64 @@ plane(10, 8, matWallR, 8.6, 3.8, -5.85);
 const bayL = plane(2.6, 8, matWallR, 3.65, 3.8, -4.65); bayL.rotation.y = Math.PI / 2;
 const wallL = plane(24, 8, matWall, -11.6, 3.8, -1); wallL.rotation.y = Math.PI / 2;
 const wallR = plane(24, 8, matWallR, 13.6, 3.8, -1); wallR.rotation.y = -Math.PI / 2;
-// Two framed sky windows on the east wall brighten the play room without narrowing a path.
-const skyTex = canvasTex(512, 384, (ctx,w,h)=>{const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#83c9f2');grad.addColorStop(.68,'#d6efff');grad.addColorStop(1,'#f6d7a1');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);ctx.fillStyle='rgba(255,255,255,.85)';for(const [x,y,r] of [[85,100,30],[175,75,22],[370,125,36]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x+r*.7,y+8,r*.8,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#78a96a';ctx.fillRect(0,h*.82,w,h*.18);});
+/* Day/night sky surfaces (the east windows + the ceiling sunroof)
+   follow the site theme: home-theme.js keeps the choice in
+   document.documentElement.dataset.theme ('light' | 'dark') and fires
+   a 'themechange' event when it flips. Day = blue sky and sun shafts;
+   night = moonroof sky, shafts nearly off. Everything is static - only
+   the picture changes when the theme does. */
+const skyDayTex = canvasTex(512, 384, (ctx,w,h)=>{const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#83c9f2');grad.addColorStop(.68,'#d6efff');grad.addColorStop(1,'#f6d7a1');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);ctx.fillStyle='rgba(255,255,255,.85)';for(const [x,y,r] of [[85,100,30],[175,75,22],[370,125,36]]){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x+r*.7,y+8,r*.8,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#78a96a';ctx.fillRect(0,h*.82,w,h*.18);});
+const skyNightTex = canvasTex(512, 384, (ctx, w, h) => {
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#0a0f24'); grad.addColorStop(.62, '#1a2a4d'); grad.addColorStop(1, '#31456b');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 150; i++) { ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + Math.random() * 0.65).toFixed(2) + ')'; ctx.fillRect(Math.random() * w, Math.random() * h * 0.78, 1.8, 1.8); }
+  const mg = ctx.createRadialGradient(392, 84, 6, 392, 84, 60);
+  mg.addColorStop(0, 'rgba(244,241,222,0.95)'); mg.addColorStop(0.35, 'rgba(220,226,245,0.35)'); mg.addColorStop(1, 'rgba(220,226,245,0)');
+  ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(392, 84, 60, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f4f1de'; ctx.beginPath(); ctx.arc(392, 84, 30, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(190,198,220,0.5)'; ctx.beginPath(); ctx.arc(380, 74, 7, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(402, 94, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0d1526'; ctx.fillRect(0, h * .84, w, h * .16);
+});
+const shaftTex = canvasTex(256, 256, (ctx, w, h) => {
+  const gv = ctx.createLinearGradient(0, 0, 0, h);
+  gv.addColorStop(0, 'rgba(255,240,210,0.9)'); gv.addColorStop(1, 'rgba(255,240,210,0)');
+  ctx.fillStyle = gv; ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = 'destination-in';
+  const gh = ctx.createLinearGradient(0, 0, w, 0);
+  gh.addColorStop(0, 'rgba(0,0,0,0)'); gh.addColorStop(0.25, 'rgba(0,0,0,1)'); gh.addColorStop(0.75, 'rgba(0,0,0,1)'); gh.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gh; ctx.fillRect(0, 0, w, h);
+});
+const skySurfaces = [];
+function applySkyTheme() {
+  const night = document.documentElement.dataset.theme === 'dark';
+  for (const s of skySurfaces) {
+    s.mat.map = night ? skyNightTex : skyDayTex; s.mat.needsUpdate = true;
+    for (const sh of s.shafts) sh.material.opacity = night ? 0.016 : 0.05;
+    if (s.light) s.light.intensity = night ? 0.25 : 0.9;
+  }
+}
+document.addEventListener('themechange', applySkyTheme);
+new MutationObserver(applySkyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* Two REAL windows on the east wall (Dec 29, 2026, Nishant: "open them
+   up"). Before this pass the sky picture faced INTO the wall (rotation
+   +PI/2, single-sided), so from the room they read as empty frames.
+   Now: bigger openings, the sky facing the room, a glass sheen, cross
+   mullions, daylight shafts slanting in, and a warm light each. */
 for(const z of [1.8,-2.1]){
-  const frame=new THREE.Group();frame.position.set(13.48,5.15,z);scene.add(frame);
-  const glass=plane(1.9,1.65,new THREE.MeshBasicMaterial({map:skyTex}),0,0,0,frame);glass.rotation.y=Math.PI/2;
-  for(const y of [-.88,.88])box(.12,.11,2.08,std({color:0x70472d,roughness:.8}),0,y,0,frame);
-  for(const zz of [-1.02,1.02])box(.12,1.87,.11,std({color:0x70472d,roughness:.8}),0,0,zz,frame);
-  box(.13,1.68,.065,std({color:0x9a7047,roughness:.78}),0,0,0,frame);
-  const sunlight=new THREE.PointLight(0xffdda4,.7,5,2);sunlight.position.set(12.9,5.5,z);scene.add(sunlight);
+  const frame=new THREE.Group();frame.position.set(13.48,5.0,z);scene.add(frame);
+  const winMat=new THREE.MeshBasicMaterial({map:skyDayTex,side:THREE.DoubleSide});
+  const glass=plane(2.5,2.0,winMat,0,0,0,frame);glass.rotation.y=-Math.PI/2;glass.castShadow=false;
+  const sheen=plane(2.5,2.0,new THREE.MeshPhysicalMaterial({color:0xeaf6ff,transparent:true,opacity:0.08,roughness:0.04,metalness:0,clearcoat:1,side:THREE.DoubleSide,depthWrite:false}),-0.05,0,0,frame);sheen.rotation.y=-Math.PI/2;sheen.castShadow=false;
+  for(const y of [-1.06,1.06])box(.12,.11,2.7,std({color:0x70472d,roughness:.8}),0,y,0,frame);
+  for(const zz of [-1.32,1.32])box(.12,2.2,.11,std({color:0x70472d,roughness:.8}),0,0,zz,frame);
+  box(.13,2.05,.06,std({color:0x9a7047,roughness:.78}),0,0,0,frame);
+  box(.13,.06,2.55,std({color:0x9a7047,roughness:.78}),0,0,0,frame);
+  const sunlight=new THREE.PointLight(0xffdda4,.9,6,2);sunlight.position.set(12.8,5.2,z);scene.add(sunlight);
+  const shaftM=new THREE.MeshBasicMaterial({map:shaftTex,transparent:true,opacity:0.05,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+  const shaft=plane(3.8,2.1,shaftM,11.9,4.05,z);shaft.rotation.set(0,Math.PI/2,-0.38);shaft.castShadow=false;
+  skySurfaces.push({mat:winMat,shafts:[shaft],light:sunlight});
 }
 
 /* ---------- the tatami setting under the screens ---------- */
@@ -633,6 +686,7 @@ const progressPlaque=plane(1.75,.55,new THREE.MeshBasicMaterial({map:progressPla
 const plaqueGlow=new THREE.PointLight(0xffca72,.55,2.6,2);plaqueGlow.position.set(-4.6,1.4,-2.3);scene.add(plaqueGlow);
 
 const walkableMeshes = [floor];
+let mezzSlabMesh = null, galleryMesh = null;
 /* ---------- stairs ---------- */
 const RISE = 0.265, RUN = 0.6, STEPS = 14, X_BOTTOM = 0.0, Z0 = -2.7, Z1 = -0.45, BASE = 0.39;
 const STEP_TOP = (i) => BASE + i * RISE;   // tread height of step i (0 = bottom plinth)
@@ -2515,6 +2569,22 @@ function getWalkHeight(x, z) {
   }
   return z <= -3.3 && x >= 0.2 && x <= 2.8 ? 0.02 : 0;
 }
+/* Upper-level floors (Dec 29, 2026): the gallery along the shelves
+   and the mezzanine deck. Consulted ONLY while Vihaan is up there
+   (vihaanState.onUpper) - the ground floor keeps using getWalkHeight,
+   so the rooms under the deck behave exactly as before.
+   Returns -1 where there is no upper floor. */
+function upperHeight(x, z) {
+  if (onStairs(x, z)) return getWalkHeight(x, z);
+  if (x >= -10.6 && x <= -1.55 && z >= -3.36 && z <= -2.68) return 3.87; // the gallery
+  if (x >= -1.55 && x <= 13.65 && z >= -5.90 && z <= -1.50) return 3.95; // the mezzanine deck
+  if (x > 0.03 && x < 0.65 && z > -2.05 && z < -1.10) return 0;          // stair-foot exit apron
+  return -1;
+}
+function groundHeightAt(v, x, z) {
+  if (v.onUpper) { const uh = upperHeight(x, z); if (uh >= 0) return uh; }
+  return getWalkHeight(x, z);
+}
 function resetMovement(clearQueue = true) {
   for (const k of Object.keys(vihaanState.keys)) vihaanState.keys[k] = false;
   if(typeof ahaanState!=='undefined')for(const k of Object.keys(ahaanState.keys)) ahaanState.keys[k]=false;
@@ -2524,6 +2594,11 @@ function resetMovement(clearQueue = true) {
   if(typeof ahaanState!=='undefined') ahaanState.flightRiseHeld = false;
 }
 function guardedPositionFor(v, x, z) {
+  if (v === vihaanState && v.onUpper) {
+    // Upstairs he stays upstairs: only the gallery, the deck, the
+    // flight and the exit apron are floor up there (Dec 29, 2026).
+    return upperHeight(x, z) >= 0 ? { x, z } : { x: v.x, z: v.z };
+  }
   if (onStairs(v.x, v.z) && v.x < -0.12) {
     x = Math.max(-10.6, x); z = Math.max(-2.42, Math.min(-0.73, z));
   } else if (!onStairs(v.x, v.z) && x < -0.12 && x > STAIR_FLOOR_BOUNDS.minX && z > STAIR_FLOOR_BOUNDS.minZ && z < STAIR_FLOOR_BOUNDS.maxZ) {
@@ -2559,7 +2634,7 @@ function footDestination(side, lead = 0) {
       x = -(i + 0.5) * RUN; // Entire shoe fits the tread, including its toe.
     }
   }
-  return new THREE.Vector3(x, getWalkHeight(x, z), z);
+  return new THREE.Vector3(x, groundHeightAt(vihaanState, x, z), z);
 }
 function poseWalkingLeg(foot, ankleWorld=foot.position, group=personGroup, playerState=vihaanState) {
   const hip = new THREE.Vector3(0.04, 0.02, foot.side * 0.105);
@@ -2722,6 +2797,28 @@ function walkVihaanToStairsBottom() {
     vihaanState.isSitting = true;
     vihaanState.seat = 'stairs';
   });
+}
+
+/* Level 2 (Dec 29, 2026, Nishant: "give option to go to second level
+   - there is so much space there"): up the stairs he already has, then
+   along the new gallery to the big mezzanine deck. ⬇️ GROUND walks him
+   back the same way. */
+function goLevel2(fx, fz) {
+  const v = vihaanState;
+  const dest = (typeof fx === 'number') ? { x: fx, z: fz } : { x: 3.2, z: -2.3 };
+  if (v.onUpper) { v.queue = [dest]; return; }
+  v.queue = [];
+  walkVihaanTo(-9.2, -1.57, () => {
+    v.onUpper = true;
+    v.yaw = Math.PI / 2;
+    playChessSound('win');
+    v.queue.push({ x: -9.3, z: -2.95 }, { x: -5.0, z: -3.02 }, { x: -1.9, z: -3.02 }, dest);
+  });
+}
+function goGround() {
+  const v = vihaanState;
+  if (!v.onUpper) { walkVihaanToStairsBottom(); return; }
+  v.queue = [{ x: -1.9, z: -3.02 }, { x: -5.0, z: -3.02 }, { x: -9.3, z: -2.6, onReach: () => walkVihaanToStairsBottom() }];
 }
 
 function startBoardRun(){
@@ -2936,7 +3033,8 @@ function updateVihaanMovement(dt, t) {
   document.getElementById('btn-rise-vihaan').hidden=innerWidth>860||!v.flight;
   if(v.flight||ahaanState.flight){hintEl.innerHTML=twoPlayerMode?'Hold Space / ↑ VIHAAN · Hold R / ↑ AHAAN · Shift/Q toggles · arrows/WASD steer':innerWidth<=860?'Hold ↑ to fly higher · Shift toggles flight · arrows steer':'Hold Space to fly higher · Shift toggles flight · arrows steer';hintEl.classList.add('show','jetpack-hint');}
   else{hintEl.classList.remove('jetpack-hint');hintEl.innerHTML=twoPlayerMode?'VIHAAN: Arrows + Enter &nbsp;·&nbsp; AHAAN: WASD + E':'♟️ Play Chess with Bot &nbsp;·&nbsp; WASD / Arrows to Walk &nbsp;·&nbsp; Enter near the quad, skateboard, dog, or trophy';}
-  const vGroundY=getWalkHeight(v.x,v.z)+(quad.riding?.73:skateboard.riding?.34:BASE+0.015);
+  const vGroundY=groundHeightAt(v,v.x,v.z)+(quad.riding?.73:skateboard.riding?.34:BASE+0.015);
+  if (v.onUpper) { const uh = upperHeight(v.x, v.z); if (uh >= 0 && uh < 0.5) v.onUpper = false; } // back at the flight's foot (or the exit apron) he is a ground-floor kid again
   const vCeilingAltitude=Math.max(0,7.6-vGroundY-1.8);
   v.flightAltitude=THREE.MathUtils.damp(v.flightAltitude||0,v.flight?(v.flightRiseHeld?vCeilingAltitude:0.72):0,v.flightRiseHeld?2.1:(v.flight?3:1.2),dt);
   if(v.flight)v.flightAltitude=Math.min(v.flightAltitude,vCeilingAltitude);
@@ -3073,7 +3171,7 @@ const hoopHit = [];
 const pendants = [], pendantHit = [];
 (function mezz() {
   const zF = -1.4;
-  box(15.4, 0.4, 4.6, matSlab, 6.1, 3.75, zF - 2.3);
+  mezzSlabMesh = box(15.4, 0.4, 4.6, matSlab, 6.1, 3.75, zF - 2.3); walkableMeshes.push(mezzSlabMesh);
   box(15.4, 0.5, 0.12, matBlack, 6.1, 3.3, zF + 0.02);
   for (let i = 0; i < 30; i++) cyl(0.018, 0.018, 1.0, matMetal, -1.4 + i * 0.52, 4.45, zF + 0.05, undefined, 10);
   const r1 = cyl(0.025, 0.025, 15.4, matMetal, 6.1, 4.97, zF + 0.05, undefined, 12); r1.rotation.z = Math.PI / 2;
@@ -3123,6 +3221,49 @@ const pendants = [], pendantHit = [];
 })();
 
 
+
+/* ——— a glass SUNROOF in the World's ceiling (Dec 29, 2026, Nishant:
+   "also no sunroof") ——— framed panels + mullions set into the dark
+   ceiling, the sky showing through, and two soft daylight shafts
+   slanting down into the room. Static; at night (site theme) the sky
+   panel becomes a moonroof, like the home page's. */
+(function sunroof() {
+  const cx = 5.6, cz = -2.2, w = 5.6, d = 4.8, y = 7.6;
+  const frameM = std({ color: 0x2a2019, roughness: 0.6 });
+  const skyMat = new THREE.MeshBasicMaterial({ map: skyDayTex, side: THREE.DoubleSide });
+  const sky = plane(w - 0.3, d - 0.3, skyMat, cx, y - 0.02, cz); sky.rotation.x = Math.PI / 2; sky.castShadow = false;
+  const sheen = plane(w - 0.3, d - 0.3, new THREE.MeshPhysicalMaterial({ color: 0xdff2ff, transparent: true, opacity: 0.07, roughness: 0.05, metalness: 0, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }), cx, y - 0.16, cz);
+  sheen.rotation.x = Math.PI / 2; sheen.castShadow = false;
+  box(w, 0.16, 0.22, frameM, cx, y - 0.08, cz - d / 2 + 0.11);
+  box(w, 0.16, 0.22, frameM, cx, y - 0.08, cz + d / 2 - 0.11);
+  box(0.22, 0.16, d, frameM, cx - w / 2 + 0.11, y - 0.08, cz);
+  box(0.22, 0.16, d, frameM, cx + w / 2 - 0.11, y - 0.08, cz);
+  box(0.09, 0.1, d - 0.3, frameM, cx - w / 6, y - 0.07, cz);
+  box(0.09, 0.1, d - 0.3, frameM, cx + w / 6, y - 0.07, cz);
+  box(w - 0.3, 0.1, 0.09, frameM, cx, y - 0.07, cz);
+  const entry = { mat: skyMat, shafts: [] };
+  for (const [sx, sz] of [[4.4, -2.7], [6.9, -1.6]]) {
+    const m = new THREE.MeshBasicMaterial({ map: shaftTex, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const sh = plane(4.8, 3.2, m, sx, 5.0, sz); sh.rotation.set(0.10, 0.45, 0.30); sh.castShadow = false;
+    entry.shafts.push(sh);
+  }
+  skySurfaces.push(entry);
+  applySkyTheme();
+})();
+
+/* ——— the gallery (Dec 29, 2026): a wooden walkway along the shelves
+   joining the stair landing to the mezzanine deck, so the second level
+   is one connected floor. Posts below, a railing on the open side. ——— */
+(function gallery() {
+  const deckM = std({ color: 0xd9bc8f, roughness: 0.7 });
+  const postM = std({ color: 0x8a6b45, roughness: 0.85 });
+  galleryMesh = box(9.05, 0.09, 0.68, deckM, -6.05, 3.825, -3.02);
+  walkableMeshes.push(galleryMesh);
+  for (const px of [-9.9, -6.0, -2.1]) box(0.1, 3.82, 0.1, postM, px, 1.91, -3.32);
+  for (let i = 0; i < 17; i++) cyl(0.018, 0.018, 1.0, matMetal, -10.35 + i * 0.55, 4.37, -2.70, undefined, 8);
+  const r1 = cyl(0.025, 0.025, 9.0, matMetal, -6.05, 4.89, -2.70, undefined, 10); r1.rotation.z = Math.PI / 2;
+  const r2 = cyl(0.015, 0.015, 9.0, matMetal, -6.05, 4.42, -2.70, undefined, 8); r2.rotation.z = Math.PI / 2;
+})();
 
 /* ——— The old CRT builder + the seven canvas 'portfolio' screens were
    removed (Nishant, Dec 29, 2026): the whole CRT stack is gone from the
@@ -3539,6 +3680,7 @@ if(TV[0]){skateboard.parked={x:TV[0].group.position.x,y:TV[0].group.position.y+T
    actually playing; then it becomes kinetic type, line by line. */
 let playpauseTex = null; let playGlyphShowsPause = false; let paintBtnGlyphRef = null;
 const speakerHit = [];
+const speakerZoomHit = []; // cabinet + face: a click zooms into the music browser (Dec 29)
 const speakerButtons = {};
 let lyricTex = null;
 const lyricView = { sig: '', mode: 'poster', line: -1, word: -1, settle: 1 };
@@ -3617,17 +3759,20 @@ function paintKaraoke(g, meta) {
 
 function paintLyric(g) {
   const w = 1024, h = 1024;
-  const bg = g.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, '#17171c'); bg.addColorStop(0.55, '#0c0c10'); bg.addColorStop(1, '#060607');
-  g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  for (const sm of [[300, 330, 300, 0.10], [740, 560, 340, 0.08], [480, 800, 280, 0.06]]) {
+  g.setTransform(1.5, 0, 0, 1.5, 0, 0); // canvas is 1536px; paint in 1024 space
+  // Marshall rebuild (Dec 29, 2026, Nishant's direction change): the
+  // speaker is a black Marshall-style cabinet again, and this canvas is
+  // its front face - deep charcoal black with a warm glow behind the
+  // words, like a lit display behind dark glass.
+  g.fillStyle = '#0b0a08'; g.fillRect(0, 0, w, h);
+  for (const sm of [[512, 420, 430, 0.16], [512, 660, 340, 0.10]]) {
     const rg = g.createRadialGradient(sm[0], sm[1], 0, sm[0], sm[1], sm[2]);
-    rg.addColorStop(0, 'rgba(255,236,200,' + sm[3] + ')'); rg.addColorStop(1, 'rgba(255,236,200,0)');
+    rg.addColorStop(0, 'rgba(255,196,96,' + sm[3] + ')'); rg.addColorStop(1, 'rgba(255,196,96,0)');
     g.fillStyle = rg; g.fillRect(0, 0, w, h);
   }
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowBlur = 0;
   const meta = lyricMeta();
-  const hasSong = npState.loaded && !!npState.trackId;
+  const hasSong = npState.loaded && !!npState.name; // a track is present (its id may be missing - that must not summon the poster's words)
   const title = hasSong ? (meta ? meta.title : cleanSongName(npState.name)) : "CAN'T STOP THE FEELING!";
   const artist = hasSong ? (meta ? meta.artist : (npState.artists || '')) : 'JUSTIN TIMBERLAKE · TROLLS';
   // The song detail, big and bright (item 2) - readable from the room.
@@ -3648,6 +3793,19 @@ function paintLyric(g) {
   g.fillStyle = 'rgba(255,190,90,0.55)'; g.fillRect(w / 2 - 280, 192, 560, 3);
   if (lyricView.mode === 'karaoke' && meta) {
     paintKaraoke(g, meta);
+  } else if (hasSong) {
+    // A track IS playing but it has NO entry in the lyrics book (an
+    // instrumental, or any song played from outside the book - Dec 29
+    // fix, Nishant: "why lyrics not syncing"): show this track's own
+    // title and admit there are no words. NEVER another song's lyrics.
+    // Karaoke above only ever runs for an exact track-id match.
+    g.shadowColor = 'rgba(255,180,90,0.7)'; g.shadowBlur = 30; g.fillStyle = '#fff6e2';
+    g.font = '92px Georgia, "Times New Roman", serif';
+    g.fillText('\u{1F3B5}', w / 2, 420);
+    g.font = 'italic 600 54px Georgia, "Times New Roman", serif';
+    g.fillText("I don't have the words", w / 2, 556);
+    g.fillText('for this one in my book', w / 2, 636);
+    g.shadowBlur = 0;
   } else {
     g.font = 'italic 600 84px Georgia, "Times New Roman", serif';
     g.shadowColor = 'rgba(255,190,90,0.85)'; g.shadowBlur = 34; g.fillStyle = '#fff6e2';
@@ -3738,43 +3896,439 @@ async function speakerControl(action) {
   if (r) setTimeout(pollNowPlaying, 700);
 }
 
-function makeFish(color, size, y, z, speed, phase, range) {
-  const fg = new THREE.Group();
-  const fm = std({ color, roughness: 0.5 });
-  const body = add(new THREE.Mesh(new THREE.SphereGeometry(size, 18, 12), fm), fg);
-  body.scale.set(1.55, 0.72, 0.42);
-  body.castShadow = false;
-  const tailPivot = new THREE.Group();
-  tailPivot.position.set(-size * 1.25, 0, 0);
-  fg.add(tailPivot);
-  const tail = add(new THREE.Mesh(new THREE.ConeGeometry(size * 0.62, size * 1.05, 10), fm), tailPivot);
-  tail.rotation.z = Math.PI / 2; tail.position.x = -size * 0.45; tail.scale.z = 0.35;
-  tail.castShadow = false;
-  const fin = add(new THREE.Mesh(new THREE.ConeGeometry(size * 0.34, size * 0.7, 8), fm), fg);
-  fin.position.set(0, size * 0.7, 0); fin.scale.z = 0.3;
-  fin.castShadow = false;
-  const eyeM = basic({ color: 0x101010 });
-  sphere(size * 0.13, eyeM, size * 0.95, size * 0.18, size * 0.30, fg, 8, 6).castShadow = false;
-  sphere(size * 0.13, eyeM, size * 0.95, size * 0.18, -size * 0.30, fg, 8, 6).castShadow = false;
-  fg.position.set(5.65, y, z);
-  scene.add(fg);
-  aquariumFish.push({ g: fg, tailPivot, y, speed, phase, range });
-  return fg;
+/* ================= the speaker's music browser (Dec 29, 2026) =================
+   Click the Marshall and it opens up like the gaming kiosk: the camera
+   zooms in and this curated shelf appears. The albums are PRE-DECIDED
+   in SPEAKER_ALBUMS below, built only from the bridge's two allowlisted
+   playlists (Vihaan's Vinyl + Tournament Calm) - no search, no free
+   browsing of Spotify. To change the shelf, edit SPEAKER_ALBUMS.
+   A tap sends Harry the play request through the normal chat path, so
+   the Studio-device routing and the allowlist rules apply unchanged. */
+const SPEAKER_ALBUMS = [
+  { genre: '🎬 Movie Hits', tracks: [
+    { id: '1WkMMavIMc4JZ8cfMmxHkI', play: "CAN'T STOP THE FEELING!", by: 'Justin Timberlake', label: "Can't Stop the Feeling!", from: 'Trolls' },
+    { id: '1N3dZ7TTWO6VcD4Y3hHYLZ', play: 'Try Everything', by: 'Shakira', label: 'Try Everything', from: 'Zootopia' },
+    { id: '0RoA7ObU6phWpqhlC9zH4Z', play: 'A Million Dreams', by: 'The Greatest Showman Cast', label: 'A Million Dreams', from: 'The Greatest Showman' },
+    { id: '2stkLJ0JNcXkIRDNF3ld6c', play: "You've Got a Friend in Me", by: 'Randy Newman', label: "You've Got a Friend in Me", from: 'Toy Story' },
+  ] },
+  { genre: '😄 Happy Pop', tracks: [
+    { id: '60nZcImufyMA1MKQY3dcCH', play: 'Happy', by: 'Pharrell Williams', label: 'Happy', from: 'Despicable Me 2' },
+    { id: '6F5c58TMEs1byxUstkzVeM', play: 'Roar', by: 'Katy Perry', label: 'Roar', from: 'Pop star power' },
+    { id: '5Hroj5K7vLpIG4FNCRIjbP', play: 'Best Day Of My Life', by: 'American Authors', label: 'Best Day Of My Life', from: 'Feel-good pop' },
+    { id: '7l1qvxWjxcKpB9PCtBuTbU', play: 'Count on Me', by: 'Bruno Mars', label: 'Count on Me', from: 'Friends forever' },
+  ] },
+  { genre: '🏆 Tournament Calm', tracks: [
+    { id: '3weNRklVDqb4Rr5MhKBR3D', play: 'Nuvole Bianche', by: 'Ludovico Einaudi', label: 'Nuvole Bianche', from: 'Piano calm' },
+    { id: '1BncfTJAWxrsxyT9culBrj', play: 'Experience', by: 'Ludovico Einaudi', label: 'Experience', from: 'Piano + strings' },
+    { id: '5u5aVJKjSMJr4zesMPz7bL', play: 'Clair de Lune', by: 'Claude Debussy', label: 'Clair de Lune', from: 'Moonlight piano' },
+    { id: '5OPT7l9b5SMwfTQgLPoNl7', play: 'Gymnopédie No. 1', by: 'Erik Satie', label: 'Gymnopédie No. 1', from: 'Slow piano' },
+    { id: '1VNvsvEsUpuUCbHpVop1vo', play: 'Nocturne Op. 9 No. 2', by: 'Frédéric Chopin', label: 'Nocturne Op. 9 No. 2', from: 'Chopin piano' },
+    { id: '2UZZtkoLOg7IHxeTAdPFvd', play: 'Weightless Part 1', by: 'Marconi Union', label: 'Weightless', from: 'Deep calm' },
+    { id: '4ZknuVR2jOpMOcfwWpsuEr', play: 'An Ending (Ascent)', by: 'Brian Eno', label: 'An Ending (Ascent)', from: 'Space calm' },
+    { id: '6Xajr512QEGAZ20bqAWkyT', play: 'Near Light', by: 'Ólafur Arnalds', label: 'Near Light', from: 'Gentle strings' },
+    { id: '5626KdflSKfeDK7RJQfSrE', play: 'Says', by: 'Nils Frahm', label: 'Says', from: 'Piano waves' },
+    { id: '712Pm7DCa8lL8dGZ7LdXQS', play: 'Canon in D Major', by: 'Johann Pachelbel', label: 'Pachelbel Canon', from: 'Orchestra calm' },
+  ] },
+];
+function speakerPlayTrack(track) {
+  bridgeFetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Play ' + track.play + ' by ' + track.by, history: [], buildMode: false, page: 'world-speaker' }) })
+    .then(() => { setTimeout(pollNowPlaying, 900); setTimeout(pollNowPlaying, 2400); });
+}
+function updateSpeakerBrowserNow() {
+  const el = document.getElementById('spb-now');
+  if (!el) return;
+  if (npState.loaded && npState.name) {
+    const meta = lyricMeta();
+    el.textContent = '🔊 Now playing: ' + npState.name + (npState.artists ? ' — ' + npState.artists : '') + (meta ? ' · 🎤 words are in my book!' : ' · 🎵 no words in my book for this one');
+  } else {
+    el.textContent = 'Nothing playing right now — tap a song! 🎵';
+  }
+  document.querySelectorAll('#spb-albums .spb-row').forEach((row) => {
+    row.classList.toggle('playing', !!npState.trackId && row.dataset.trackId === npState.trackId);
+  });
+  const pp = document.getElementById('spb-play');
+  if (pp) pp.textContent = npState.isPlaying ? '⏸' : '▶️';
+}
+(function buildSpeakerBrowser() {
+  const wrap = document.getElementById('spb-albums');
+  if (!wrap) return;
+  for (const album of SPEAKER_ALBUMS) {
+    const h = document.createElement('div'); h.className = 'spb-genre'; h.textContent = album.genre; wrap.appendChild(h);
+    for (const track of album.tracks) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'spb-row'; b.dataset.trackId = track.id;
+      const main = document.createElement('span'); main.className = 'spb-row-main';
+      main.textContent = track.label + ((window.WORLD_LYRICS || {})[track.id] ? '  🎤' : '');
+      const sub = document.createElement('span'); sub.className = 'spb-row-sub';
+      sub.textContent = track.by + ' · ' + track.from;
+      const go = document.createElement('span'); go.className = 'spb-row-go'; go.textContent = '▶';
+      b.append(main, sub, go);
+      b.addEventListener('click', () => speakerPlayTrack(track));
+      wrap.appendChild(b);
+    }
+  }
+  document.getElementById('spb-close')?.addEventListener('click', () => setMode('home'));
+  document.getElementById('spb-prev')?.addEventListener('click', () => speakerControl('previous'));
+  document.getElementById('spb-next')?.addEventListener('click', () => speakerControl('next'));
+  document.getElementById('spb-play')?.addEventListener('click', () => speakerControl('playpause'));
+  setInterval(() => { if (state.mode === 'speaker') updateSpeakerBrowserNow(); }, 1500);
+})();
+
+/* ================= realistic fish + living tank (Dec 29, 2026) =================
+   Built from the realism checklist (the Dec 24 reel's twelve rendering
+   words + the Nov 27 Three.js analysis), scoped to the tank:
+   - BODY: true fish silhouettes - a ring-built body on a real profile
+     (pointed snout, deep flank, narrow peduncle), forked tail, dorsal /
+     anal / pectoral fins, glossy eyes; distinct species, not recolours.
+   - MOTION: spine undulation in the vertex shader (the wave travels
+     head-to-tail and grows toward the tail), tail-beat tied to speed,
+     banking into turns, curved wander paths at varied depths, and
+     dart-and-glide bursts. A cardinal-tetra school swims boids-lite.
+   - SURFACE: per-vertex gradient + pattern colours, clearcoat scale
+     sheen, fresnel sheen and a touch of iridescence (physical material).
+   - WATER/LIGHT: procedural caustics rippling over the gravel and a
+     matching shimmer across the fish, soft blob shadows on the gravel
+     (the scene shadow map is static by design, so fish shadows are
+     faked inside the tank), rising wobbling bubbles, swaying plants.
+   Everything stays INSIDE the tank - the fish remain the room's one
+   sanctioned motion (Nishant's explicit exception). */
+
+const aqTimeU = { value: 0 };
+const aquariumBubbles = [];
+const aqBlobGeo = new THREE.CircleGeometry(0.5, 20); aqBlobGeo.rotateX(-Math.PI / 2);
+const sstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
+
+const CAUSTIC_GLSL = `
+float aqCaustic(vec2 p, float t) {
+  vec2 i = p; float c = 1.0; const float inten = 0.005;
+  for (int n = 0; n < 3; n++) {
+    float tt = t * (1.0 - (3.5 / float(n + 1)));
+    i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
+    c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten)));
+  }
+  c /= 3.0; c = 1.17 - pow(c, 1.4);
+  return pow(abs(c), 7.0);
+}`;
+
+/* Vertex-shader swim: lateral spine wave driven by the aBend attribute
+   (0 at the nose, 1 at the peduncle, >1 out on the tail fin), plus an
+   optional caustic shimmer folded into the emissive term. */
+function applySwim(mat, U, causticAmt) {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uSwimT = U.uSwimT; sh.uniforms.uSwimAmp = U.uSwimAmp; sh.uniforms.uCausticT = U.uCausticT;
+    sh.vertexShader = ('attribute float aBend;\nuniform float uSwimT;\nuniform float uSwimAmp;\nvarying vec3 vAqWorld;\n' + sh.vertexShader)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        {
+          float bendW = pow(clamp(aBend, 0.0, 1.6), 1.35);
+          float sway = sin(uSwimT - aBend * 2.7) * uSwimAmp * bendW;
+          transformed.z += sway;
+          transformed.x -= abs(sway) * 0.18 * aBend;
+        }`)
+      .replace('#include <project_vertex>', `vAqWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        #include <project_vertex>`);
+    if (causticAmt > 0) {
+      sh.fragmentShader = ('uniform float uCausticT;\nvarying vec3 vAqWorld;\n' + CAUSTIC_GLSL + '\n' + sh.fragmentShader)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          {
+            float ca = clamp(aqCaustic(vAqWorld.xz * 5.0 + vec2(0.31, 0.77), uCausticT), 0.0, 1.2); // aqCaustic spikes astronomically at world scale - unclamped it blew every fish out to white (Dec 29 fix)
+            totalEmissiveRadiance += vec3(0.45, 0.72, 0.78) * ca * ${causticAmt.toFixed(3)};
+          }`);
+    } else {
+      sh.fragmentShader = 'varying vec3 vAqWorld;\n' + sh.fragmentShader;
+    }
+  };
+  mat.customProgramCacheKey = () => 'aqswim' + causticAmt;
+  return mat;
 }
 
-/* The fish are the room's one sanctioned motion (item 5): a gentle
-   shared swim - back and forth, turning at the ends, slight drift. */
+/* Gentle plant sway in the vertex shader (aBend = height fraction). */
+function applySway(mat, U) {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uSwayT = U.uSwayT; sh.uniforms.uSwayPh = U.uSwayPh;
+    sh.vertexShader = ('attribute float aBend;\nuniform float uSwayT;\nuniform float uSwayPh;\n' + sh.vertexShader)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        transformed.x += sin(uSwayT * 0.85 + uSwayPh + aBend * 1.7) * 0.05 * aBend * aBend;
+        transformed.z += cos(uSwayT * 0.62 + uSwayPh * 1.7 + aBend * 1.2) * 0.032 * aBend * aBend;`);
+  };
+  mat.customProgramCacheKey = () => 'aqsway';
+  return mat;
+}
+
+/* ---- body profile: [t along body, half-depth factor, half-width factor] ---- */
+const FISH_PROFILE = [[0, 0.04, 0.06], [0.05, 0.36, 0.30], [0.14, 0.68, 0.52], [0.26, 0.92, 0.70], [0.38, 1.0, 0.80], [0.52, 0.95, 0.76], [0.66, 0.78, 0.60], [0.78, 0.55, 0.42], [0.88, 0.33, 0.27], [0.95, 0.20, 0.18], [1, 0.13, 0.13]];
+function profileAt(t) {
+  for (let i = 1; i < FISH_PROFILE.length; i++) {
+    if (t <= FISH_PROFILE[i][0]) {
+      const p = FISH_PROFILE[i - 1], q = FISH_PROFILE[i], f = (t - p[0]) / Math.max(1e-5, q[0] - p[0]);
+      return [p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f];
+    }
+  }
+  return [0.13, 0.13];
+}
+
+function fishBodyGeometry(spec) {
+  const L = spec.len, HD = L * spec.depth / 2, HW = L * spec.width / 2;
+  const NR = 30, NS = 12;
+  const positions = [], colors = [], bends = [], idx = [];
+  const cTop = new THREE.Color(spec.top), cFlank = new THREE.Color(spec.flank), cBelly = new THREE.Color(spec.belly), tmp = new THREE.Color();
+  for (let r = 0; r <= NR; r++) {
+    const t = r / NR, [pd, pw] = profileAt(t);
+    const hd = Math.max(0.0016, pd * HD), hw = Math.max(0.0016, pw * HW);
+    const x = L * (0.5 - t);
+    for (let s = 0; s <= NS; s++) {
+      const a = (s / NS) * Math.PI * 2;
+      positions.push(x, Math.sin(a) * hd, Math.cos(a) * hw);
+      const f = 0.5 + 0.5 * Math.sin(a); // 1 = top, 0 = belly
+      if (f > 0.5) tmp.copy(cFlank).lerp(cTop, (f - 0.5) * 2); else tmp.copy(cBelly).lerp(cFlank, f * 2);
+      if (spec.colorAt) spec.colorAt(t, f, tmp);
+      colors.push(tmp.r, tmp.g, tmp.b);
+      bends.push(t);
+    }
+  }
+  for (let r = 0; r < NR; r++) for (let s = 0; s < NS; s++) {
+    const a = r * (NS + 1) + s, b = a + NS + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  g.setAttribute('aBend', new THREE.Float32BufferAttribute(bends, 1));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+function shapeGeoFrom(pts) {
+  const sh = new THREE.Shape();
+  sh.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]);
+  sh.closePath();
+  return new THREE.ShapeGeometry(sh, 4);
+}
+
+/* Merge simple geometries into one, stamping aBend + a flat colour per part. */
+function mergeGeos(list) {
+  let total = 0;
+  const parts = list.map((it) => {
+    let g = it.geo.index ? it.geo.toNonIndexed() : it.geo.clone();
+    if (it.matrix) g.applyMatrix4(it.matrix);
+    total += g.attributes.position.count;
+    return { g, it };
+  });
+  const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), col = new Float32Array(total * 3), bend = new Float32Array(total);
+  let o = 0;
+  for (const { g, it } of parts) {
+    const n = g.attributes.position.count;
+    pos.set(g.attributes.position.array, o * 3);
+    if (g.attributes.normal) nor.set(g.attributes.normal.array, o * 3);
+    const cc = new THREE.Color(it.color == null ? 0xffffff : it.color);
+    for (let i = 0; i < n; i++) {
+      const px = g.attributes.position.getX(i), py = g.attributes.position.getY(i);
+      bend[o + i] = typeof it.bend === 'function' ? it.bend(px, py) : (it.bend || 0);
+      col[(o + i) * 3] = cc.r; col[(o + i) * 3 + 1] = cc.g; col[(o + i) * 3 + 2] = cc.b;
+    }
+    o += n;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  out.setAttribute('aBend', new THREE.BufferAttribute(bend, 1));
+  return out;
+}
+
+function fishFinGeometry(spec) {
+  const L = spec.len, HD = L * spec.depth / 2, HW = L * spec.width / 2;
+  const X = (t) => L * (0.5 - t);
+  const bendFromX = (x) => 0.5 - x / L;
+  const parts = [];
+  // forked tail (fork 0 = rounded fan, 1 = deep swallow fork)
+  const tl = L * (spec.tailLen || 0.30), th = HD * (spec.tailH || 1.05), fork = spec.fork == null ? 0.45 : spec.fork;
+  parts.push({
+    geo: shapeGeoFrom([[-L / 2 + 0.012, HD * 0.10], [-L / 2 - tl * 0.45, th * 0.62], [-L / 2 - tl, th], [-L / 2 - tl * (1 - fork * 0.38), 0], [-L / 2 - tl, -th], [-L / 2 - tl * 0.45, -th * 0.62], [-L / 2 + 0.012, -HD * 0.10]]),
+    bend: (x) => 1 + Math.max(0, -L / 2 - x) / L * 0.55, color: spec.tailColor == null ? spec.fin : spec.tailColor,
+  });
+  const dPts = (spec.dorsal || [[0.30, 0.86], [0.40, 1.50], [0.55, 1.34], [0.66, 0.72]]).map(([t, k]) => [X(t), HD * k]);
+  parts.push({ geo: shapeGeoFrom(dPts), bend: (x) => bendFromX(x), color: spec.fin });
+  const aPts = (spec.anal || [[0.62, -0.70], [0.72, -1.18], [0.82, -0.60]]).map(([t, k]) => [X(t), HD * k]);
+  parts.push({ geo: shapeGeoFrom(aPts), bend: (x) => bendFromX(x), color: spec.fin });
+  // pectoral fans, swept back and tilted out of the flank
+  for (const sgn of [1, -1]) {
+    const pg = shapeGeoFrom([[0, 0], [-L * 0.16, -HD * 0.30], [-L * 0.05, -HD * 0.52], [L * 0.03, -HD * 0.18]]);
+    const m = new THREE.Matrix4().makeRotationY(sgn * 0.85);
+    m.premultiply(new THREE.Matrix4().makeRotationX(sgn * 0.45));
+    m.setPosition(X(0.30), -HD * 0.18, sgn * HW * 0.82);
+    parts.push({ geo: pg, matrix: m, bend: 0.16, color: spec.fin });
+  }
+  return mergeGeos(parts);
+}
+
+const bandPaint = (bands) => (t, f, out) => {
+  for (const [t0, t1, col, edge] of bands) {
+    if (t >= t0 && t <= t1) { if (edge != null && (t - t0 < 0.016 || t1 - t < 0.016)) out.set(edge); else out.set(col); }
+  }
+};
+const FISH_SPECIES = {
+  clown: { len: 0.30, depth: 0.34, width: 0.15, top: 0xd95400, flank: 0xff6d00, belly: 0xff9e45, fin: 0xff6d00, cruise: 0.13, yBand: [0.52, 0.74],
+    colorAt: bandPaint([[0.10, 0.22, 0xf7f3ea, 0x2a2a2e], [0.47, 0.60, 0xf7f3ea, 0x2a2a2e], [0.82, 0.90, 0xf7f3ea, 0x2a2a2e]]) },
+  tang: { len: 0.34, depth: 0.36, width: 0.13, top: 0x101f5e, flank: 0x0f3fe0, belly: 0x6f9bee, fin: 0x0f3fe0, tailColor: 0xffc400, cruise: 0.15, yBand: [0.50, 0.80],
+    colorAt: (t, f, out) => { if (f > 0.64) out.lerp(new THREE.Color(0x0d1330), (f - 0.64) / 0.36 * 0.75); } },
+  yellow: { len: 0.30, depth: 0.42, width: 0.11, top: 0xeaa800, flank: 0xffd400, belly: 0xffe14d, fin: 0xffd400, cruise: 0.12, yBand: [0.52, 0.80] },
+  angel: { len: 0.27, depth: 0.52, width: 0.09, top: 0x7d8590, flank: 0xbfc5cf, belly: 0xe6e9ee, fin: 0x8b95a1, cruise: 0.085, turn: 1.3, beat: 0.8, tailLen: 0.18, tailH: 0.7, fork: 0.15,
+    dorsal: [[0.24, 0.80], [0.34, 1.75], [0.52, 1.50], [0.64, 0.70]], anal: [[0.55, -0.65], [0.66, -1.60], [0.80, -0.55]], yBand: [0.50, 0.72],
+    colorAt: bandPaint([[0.16, 0.21, 0x5a6572], [0.36, 0.42, 0x5a6572], [0.56, 0.62, 0x5a6572], [0.78, 0.83, 0x5a6572]]) },
+  firefish: { len: 0.26, depth: 0.30, width: 0.11, top: 0xe8e0cc, flank: 0xf2ede2, belly: 0xfaf6ec, fin: 0xe8541e, tailColor: 0xe8541e, cruise: 0.10, yBand: [0.44, 0.58],
+    dorsal: [[0.16, 0.70], [0.20, 2.10], [0.26, 0.90], [0.50, 1.00], [0.62, 0.65]],
+    colorAt: (t, f, out) => { out.lerp(new THREE.Color(0xd63c14), sstep(0.45, 0.95, t) * 0.9); } },
+  anthias: { len: 0.24, depth: 0.33, width: 0.13, top: 0xc2187a, flank: 0xe84393, belly: 0xf7a8c4, fin: 0xd6336c, tailColor: 0xd6336c, fork: 0.62, cruise: 0.16, yBand: [0.56, 0.82] },
+  chromis: { len: 0.22, depth: 0.34, width: 0.13, top: 0x1f9e8a, flank: 0x35c4a8, belly: 0xbfeee2, fin: 0x35c4a8, sheen: 0x9fffe8, irid: 0.5, cruise: 0.17, yBand: [0.58, 0.84] },
+  tetra: { len: 0.13, depth: 0.30, width: 0.12, top: 0x9fb6c9, flank: 0xd7dee6, belly: 0xe8ecf0, fin: 0xcfd8e0, tailColor: 0xd92b20, cruise: 0.13,
+    colorAt: (t, f, out) => { if (Math.abs(f - 0.60) < 0.085) out.set(0x7fd4ff); if (t > 0.52 && f < 0.52) out.set(0xd92b20); } },
+};
+
+function pickAqTarget(yBand) {
+  const yb = yBand || [0.46, 0.84];
+  return new THREE.Vector3(rr(AQ.x0 + 0.32, AQ.x1 - 0.32), rr(yb[0], yb[1]), rr(AQ.zC - 0.20, AQ.zC + 0.20));
+}
+
+function makeRealFish(spec, sx, sy, sz) {
+  const g = new THREE.Group();
+  const inner = new THREE.Group();
+  g.add(inner);
+  const U = { uSwimT: { value: rr(0, 10) }, uSwimAmp: { value: 0.02 }, uCausticT: aqTimeU };
+  const bodyMat = applySwim(new THREE.MeshPhysicalMaterial({
+    vertexColors: true, roughness: 0.38, metalness: 0.05,
+    clearcoat: 0.55, clearcoatRoughness: 0.5,
+    sheen: 0.7, sheenRoughness: 0.45, sheenColor: new THREE.Color(spec.sheen == null ? 0xbfd9ff : spec.sheen),
+    iridescence: spec.irid == null ? 0.32 : spec.irid, iridescenceIOR: 1.28,
+  }), U, 0.15);
+  const body = new THREE.Mesh(fishBodyGeometry(spec), bodyMat);
+  body.castShadow = false; body.receiveShadow = false;
+  inner.add(body);
+  const finMat = applySwim(new THREE.MeshPhysicalMaterial({
+    vertexColors: true, roughness: 0.42, metalness: 0, transparent: true, opacity: 0.82,
+    side: THREE.DoubleSide, clearcoat: 0.3, sheen: 0.5, sheenColor: new THREE.Color(0xd8ecff),
+  }), U, 0.10);
+  const fins = new THREE.Mesh(fishFinGeometry(spec), finMat);
+  fins.castShadow = false; fins.receiveShadow = false;
+  inner.add(fins);
+  const eyeM = new THREE.MeshPhysicalMaterial({ color: 0x0a0a0c, roughness: 0.12, clearcoat: 1 });
+  const [epd, epw] = profileAt(0.13);
+  for (const sgn of [1, -1]) {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(spec.len * 0.022 + 0.0026, 10, 8), eyeM);
+    e.position.set(spec.len * 0.37, spec.len * spec.depth * 0.5 * epd * 0.30, sgn * spec.len * spec.width * 0.5 * epw * 0.97);
+    e.castShadow = false;
+    inner.add(e);
+  }
+  const blob = new THREE.Mesh(aqBlobGeo, new THREE.MeshBasicMaterial({ color: 0x06130f, transparent: true, opacity: 0.16, depthWrite: false }));
+  blob.position.set(sx, AQ.standTop + 0.074, sz);
+  blob.castShadow = false;
+  scene.add(blob);
+  g.position.set(sx, sy, sz);
+  scene.add(g);
+  const F = {
+    g, inner, U, spec, blob, pos: g.position,
+    yaw: rr(0, Math.PI * 2), pitch: 0, roll: 0, speed: spec.cruise * 0.7,
+    cruise: spec.cruise, phase: U.uSwimT.value,
+    target: pickAqTarget(spec.yBand), state: 'cruise', stateT: rr(2, 5), school: null, offset: null,
+  };
+  aquariumFish.push(F);
+  return F;
+}
+
+function spawnFish(name, x, y, z) { return makeRealFish(FISH_SPECIES[name], x, y, z); }
+
+/* The tetra school: one wandering anchor, members boids-lite around it. */
+const aqSchool = { pos: new THREE.Vector3(5.6, 0.66, -3.92), yaw: 0.6, speed: 0.12, cruise: 0.13, target: new THREE.Vector3(6.6, 0.62, -3.85), stateT: 4, members: [] };
+function spawnSchool() {
+  const offs = [[0, 0, 0], [0.13, 0.02, 0.04], [-0.12, 0.015, -0.03], [0.07, -0.035, -0.06], [-0.06, 0.04, 0.06], [0.02, -0.015, 0.10], [-0.02, -0.04, -0.09]];
+  for (const o of offs) {
+    const F = makeRealFish(FISH_SPECIES.tetra, aqSchool.pos.x + o[0], aqSchool.pos.y + o[1], aqSchool.pos.z + o[2]);
+    F.school = aqSchool; F.offset = new THREE.Vector3(o[0], o[1], o[2]);
+    aqSchool.members.push(F);
+  }
+}
+
+/* One swim step: steer toward f.target, advance, pose the body.
+   Works for solo fish (f.pos is the group position) and the school anchor. */
+function swimStep(f, dt) {
+  const p = f.pos;
+  const dx = f.target.x - p.x, dy = f.target.y - p.y, dz = f.target.z - p.z;
+  const dist = Math.hypot(dx, dy, dz);
+  f.stateT -= dt;
+  if (!f.school && (dist < 0.24 || f.stateT <= 0)) {
+    const r = Math.random();
+    if (r < 0.16) { f.state = 'dart'; f.stateT = rr(0.5, 0.9); }
+    else if (r < 0.38) { f.state = 'glide'; f.stateT = rr(1.2, 2.4); }
+    else { f.state = 'cruise'; f.stateT = rr(2.5, 5.0); }
+    f.target = pickAqTarget(f.spec ? f.spec.yBand : [0.55, 0.78]);
+  }
+  const wantYaw = Math.atan2(-dz, dx);
+  let dyaw = Math.atan2(Math.sin(wantYaw - f.yaw), Math.cos(wantYaw - f.yaw));
+  const turnRate = (f.spec && f.spec.turn) || 1.9;
+  const turn = clampN(dyaw, -turnRate * dt, turnRate * dt);
+  f.yaw += turn;
+  f.yaw = Math.atan2(Math.sin(f.yaw), Math.cos(f.yaw)); // keep yaw wrapped
+  const yawRate = dt > 0 ? turn / dt : 0;
+  const speedMul = f.state === 'dart' ? 2.3 : f.state === 'glide' ? 0.5 : 1;
+  f.speed += (f.cruise * speedMul - f.speed) * Math.min(1, dt * (f.state === 'dart' ? 3.5 : 1.6));
+  if (!(f.speed > 0.02)) f.speed = 0.02; // speed can never flip sign
+  p.x += Math.cos(f.yaw) * f.speed * dt;
+  p.z += -Math.sin(f.yaw) * f.speed * dt;
+  p.y += clampN(dy * 1.5, -1, 1) * f.speed * 0.55 * dt;
+  p.y = clampN(p.y, 0.43, 0.86);
+  const vy = clampN(dy * 1.5, -1, 1) * f.speed * 0.55;
+  const wantPitch = clampN(Math.atan2(vy, Math.max(0.05, f.speed)) * 0.55, -0.38, 0.38);
+  f.pitch += (wantPitch - (f.pitch || 0)) * Math.min(1, dt * 5);
+  const wantRoll = clampN(-yawRate * 0.16 * (f.speed / Math.max(0.05, f.cruise)), -0.45, 0.45);
+  f.roll += (wantRoll - (f.roll || 0)) * Math.min(1, dt * 4);
+  if (f.g) {
+    f.g.rotation.y = f.yaw;
+    f.inner.rotation.z = f.pitch;
+    f.inner.rotation.x = f.roll;
+    const freq = (1.1 + f.speed * 7.5) * ((f.spec && f.spec.beat) || 1);
+    f.phase += dt * freq * 2.2;
+    f.U.uSwimT.value = f.phase;
+    f.U.uSwimAmp.value = f.spec.len * 0.11 * (0.45 + 0.75 * (f.speed / (f.cruise * 1.6)));
+    f.blob.position.x = p.x; f.blob.position.z = p.z;
+    const hgt = clampN((p.y - 0.42) / 0.44, 0, 1);
+    f.blob.material.opacity = 0.20 - hgt * 0.10;
+    const bs = 1 + hgt * 0.35;
+    f.blob.scale.set(f.spec.len * 1.05 * bs, 1, f.spec.len * 0.40 * bs);
+  }
+}
+
+const aqSchoolStep = { pos: aqSchool.pos, yaw: aqSchool.yaw, target: aqSchool.target, stateT: aqSchool.stateT, state: 'cruise', speed: aqSchool.speed, cruise: aqSchool.cruise, spec: null, g: null };
 function updateAquarium(t, dt) {
-  for (const f of aquariumFish) {
-    const ph = t * f.speed + f.phase;
-    const vx = Math.cos(ph);
-    f.g.position.x = 5.65 + Math.sin(ph) * f.range;
-    f.g.position.y = f.y + Math.sin(t * 0.6 + f.phase * 2) * 0.028;
-    const targetYaw = vx >= 0 ? 0 : Math.PI;
-    let dy = targetYaw - f.g.rotation.y;
-    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-    f.g.rotation.y += dy * Math.min(1, dt * 4);
-    f.tailPivot.rotation.y = Math.sin(t * (6 + f.speed * 6) + f.phase) * 0.45;
+  dt = Math.min(0.05, Math.max(0, dt)); // a single bad frame must never poison the school (Dec 29 fix)
+  aqTimeU.value = t;
+  // school anchor wanders; members chase their offset around it
+  aqSchoolStep.yaw = aqSchool.yaw; aqSchoolStep.stateT = aqSchool.stateT;
+  swimStep(aqSchoolStep, dt);
+  aqSchool.yaw = aqSchoolStep.yaw; aqSchool.stateT = aqSchoolStep.stateT; aqSchool.speed = aqSchoolStep.speed;
+  const cy = Math.cos(aqSchool.yaw), sy = Math.sin(aqSchool.yaw);
+  for (const F of aqSchool.members) {
+    const o = F.offset;
+    F.target.set(
+      aqSchool.pos.x + o.x * cy + o.z * sy,
+      aqSchool.pos.y + o.y,
+      aqSchool.pos.z - o.x * sy + o.z * cy,
+    );
+    // separation: nudge the target away from any too-close neighbour
+    for (const O of aqSchool.members) {
+      if (O === F) continue;
+      const ddx = F.pos.x - O.pos.x, ddy = F.pos.y - O.pos.y, ddz = F.pos.z - O.pos.z;
+      const d2 = ddx * ddx + ddy * ddy + ddz * ddz;
+      if (d2 < 0.0064 && d2 > 1e-6) { const d = Math.sqrt(d2); F.target.x += ddx / d * 0.05; F.target.y += ddy / d * 0.05; F.target.z += ddz / d * 0.05; }
+    }
+    F.stateT = 99; // members never re-pick targets; the anchor leads
+    swimStep(F, dt);
+  }
+  for (const f of aquariumFish) { if (!f.school) swimStep(f, dt); }
+  for (const b of aquariumBubbles) {
+    b.position.y += b.userData.v * dt;
+    b.position.x = b.userData.x0 + Math.sin(t * 2.1 + b.userData.ph) * 0.012 * (0.4 + (b.position.y - 0.38) * 3.0);
+    if (b.position.y > 0.885) b.position.y = 0.39;
   }
 }
 
@@ -3787,6 +4341,29 @@ function buildAquariumAndSpeaker() {
   const waterH = AQ.top - AQ.standTop - 0.10;
   const water = box(len - 0.04, waterH, AQ.depth - 0.04, new THREE.MeshStandardMaterial({ color: 0x2f9e8f, transparent: true, opacity: 0.20, roughness: 0.15, metalness: 0 }), cx, AQ.standTop + 0.05 + waterH / 2, AQ.zC, aq);
   water.castShadow = false;
+  /* Procedural caustics rippling over the gravel (Dec 29 fish pass) -
+     the same pattern shimmers across the fish via applySwim. */
+  const causticMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: aqTimeU },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: ('uniform float uTime; varying vec2 vUv;\n' + CAUSTIC_GLSL + '\nvoid main(){ float c = clamp(aqCaustic(vUv * vec2(11.0, 1.65) + vec2(0.31, 0.77), uTime * 0.55), 0.0, 1.5); gl_FragColor = vec4(vec3(0.55, 0.80, 0.85) * c * 0.50, c * 0.55); }'),
+  });
+  const caust = new THREE.Mesh(new THREE.PlaneGeometry(len - 0.10, AQ.depth - 0.08), causticMat);
+  caust.rotation.x = -Math.PI / 2; caust.position.set(cx, AQ.standTop + 0.072, AQ.zC); caust.renderOrder = 2; caust.castShadow = false;
+  aq.add(caust);
+  /* Rising bubbles from two spots among the rocks and plants. */
+  const bubbleMat = new THREE.MeshPhysicalMaterial({ color: 0xeaf7ff, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.5, clearcoat: 1 });
+  const bubbleGeo = new THREE.SphereGeometry(1, 10, 8);
+  for (let i = 0; i < 16; i++) {
+    const src = i % 2 ? [6.88, -3.84] : [4.38, -3.80];
+    const b = new THREE.Mesh(bubbleGeo, bubbleMat);
+    b.scale.setScalar(rr(0.006, 0.014));
+    b.position.set(src[0] + rr(-0.03, 0.03), rr(0.39, 0.87), src[1] + rr(-0.03, 0.03));
+    b.userData = { v: rr(0.10, 0.19), x0: b.position.x, ph: rr(0, 6.28) };
+    b.castShadow = false;
+    aq.add(b); aquariumBubbles.push(b);
+  }
   const glassMat = new THREE.MeshStandardMaterial({ color: 0xcfe8e2, transparent: true, opacity: 0.13, roughness: 0.05, metalness: 0.1 });
   const gh = AQ.top - AQ.standTop, gy = AQ.standTop + gh / 2;
   const glassF = box(len, gh, 0.02, glassMat, cx, gy, AQ.zC + AQ.depth / 2, aq); glassF.castShadow = false;
@@ -3800,41 +4377,104 @@ function buildAquariumAndSpeaker() {
     rock.position.set(rx, AQ.standTop + 0.07 + rs * 0.4, rz);
     rock.rotation.set(rx * 2.1, rz * 1.3, rx);
   }
-  const plantM1 = std({ color: 0x2e8b57, roughness: 0.8 }), plantM2 = std({ color: 0x46b96a, roughness: 0.8 });
-  for (const [px, pz, ph, pm] of [[3.75, -4.1, 0.34, plantM1], [4.35, -3.78, 0.26, plantM2], [5.15, -4.12, 0.38, plantM1], [6.35, -3.76, 0.28, plantM2], [7.05, -4.12, 0.33, plantM1], [7.6, -3.8, 0.24, plantM2]]) {
-    for (let b = -1; b <= 1; b++) {
-      const blade = add(new THREE.Mesh(new THREE.ConeGeometry(0.035, ph, 6), pm), aq);
-      blade.position.set(px + b * 0.05, AQ.standTop + 0.07 + ph / 2, pz + (b % 2) * 0.03);
-      blade.rotation.z = b * 0.16;
-      blade.castShadow = false;
+  /* Swaying plant blades (tapered strips, vertex-shader sway). */
+  const bladeGeometry = (h, w) => {
+    const SEG = 4, pos = [], bend = [], idx = [];
+    for (let r = 0; r <= SEG; r++) {
+      const f = r / SEG, bw = w * (1 - f * 0.72);
+      pos.push(-bw, f * h, Math.sin(f * Math.PI) * 0.018, bw, f * h, Math.sin(f * Math.PI) * 0.018);
+      bend.push(f, f);
     }
-  }
-  makeFish(0xff8c1a, 0.105, 0.66, -3.86, 0.50, 0.0, 1.85);
-  makeFish(0xffd23e, 0.085, 0.55, -4.02, 0.62, 1.7, 2.00);
-  makeFish(0x3e9bff, 0.095, 0.76, -3.78, 0.44, 3.4, 1.70);
-  makeFish(0xff6fa5, 0.075, 0.60, -3.70, 0.70, 5.1, 2.05);
-  makeFish(0x9b6bff, 0.090, 0.70, -4.08, 0.55, 2.6, 1.90);
-  makeFish(0x2fd4c4, 0.070, 0.50, -3.92, 0.78, 4.2, 2.10);
-  makeFish(0xff5252, 0.100, 0.80, -3.98, 0.47, 0.9, 1.60);
+    for (let r = 0; r < SEG; r++) { const a = r * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('aBend', new THREE.Float32BufferAttribute(bend, 1));
+    g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  };
+  const plantCols = [0x1f7a46, 0x2f9e5f];
+  [[3.75, -4.1, 0.34], [4.35, -3.78, 0.26], [5.15, -4.12, 0.38], [6.35, -3.76, 0.28], [7.05, -4.12, 0.33], [7.6, -3.8, 0.24], [4.85, -4.14, 0.46], [5.75, -3.72, 0.44], [6.65, -4.14, 0.42]].forEach(([px, pz, ph], ci) => {
+    const pm = applySway(std({ color: plantCols[ci % 2], roughness: 0.75, side: THREE.DoubleSide }), { uSwayT: aqTimeU, uSwayPh: { value: ci * 1.7 } });
+    for (let b = -1; b <= 1; b++) {
+      const blade = new THREE.Mesh(bladeGeometry(ph * (1 - Math.abs(b) * 0.18), 0.030), pm);
+      blade.position.set(px + b * 0.055, AQ.standTop + 0.07, pz + (b % 2) * 0.03);
+      blade.rotation.y = b * 0.5 + ci * 1.1;
+      blade.castShadow = false;
+      aq.add(blade);
+    }
+  });
+  /* The new cast: distinct species at their own depths (Dec 29 fish pass). */
+  spawnFish('clown', 4.6, 0.64, -3.95);
+  spawnFish('clown', 5.15, 0.58, -3.80);
+  spawnFish('tang', 6.6, 0.68, -3.90);
+  spawnFish('yellow', 4.2, 0.72, -4.05);
+  spawnFish('angel', 7.2, 0.62, -3.95);
+  spawnFish('firefish', 5.6, 0.50, -4.08);
+  spawnFish('anthias', 6.1, 0.78, -3.78);
+  spawnFish('chromis', 4.9, 0.80, -3.88);
+  spawnSchool();
 
   /* ——— the lyric speaker, on top of the tank (items 2/4/8) ——— */
-  lyricTex = canvasTex(1024, 1024, (g) => { paintLyric(g); });
+  lyricTex = canvasTex(1536, 1536, (g) => { paintLyric(g); });
   const lyricSpeaker = new THREE.Group();
-  lyricSpeaker.position.set(5.62, AQ.top + 0.04, AQ.zC);
+  lyricSpeaker.position.set(5.78, AQ.top + 0.04, AQ.zC);
   scene.add(lyricSpeaker);
-  box(1.42, 0.09, 0.56, std({ color: 0x17181c, roughness: 0.55 }), 0, 0.057, 0, lyricSpeaker);
-  rbox(1.18, 1.18, 0.34, 0.03, std({ color: 0x0b0b0e, roughness: 0.42, metalness: 0.18 }), 0, 0.692, 0, lyricSpeaker);
-  const spkGlass = plane(1.06, 1.06, basic({ map: lyricTex, toneMapped: false }), 0, 0.692, 0.176, lyricSpeaker);
-  spkGlass.castShadow = false;
-  const spkGlow = new THREE.PointLight(0xffe2b0, 1.2, 3.4, 2); spkGlow.position.set(0, 0.72, 0.8); lyricSpeaker.add(spkGlow);
-  // The speaker's own transport buttons (item 8): drawn glyphs on
-  // glowing discs along the glass's lower edge, wired to the bridge.
+  box(1.98, 0.10, 0.62, std({ color: 0x17181c, roughness: 0.55 }), 0, 0.05, 0, lyricSpeaker);
+  /* The lyric speaker, rebuilt as a MARSHALL (Dec 29, 2026 - Nishant's
+     direction change: "just make it like Marshall black version and
+     bigger"). Matte black tolex cabinet, brass trim, knobs and badge,
+     the lyric display as its black front face, brass-ringed transport
+     buttons along the face's lower edge. It keeps the bigger size from
+     the glass pass - a feature on the tank, readable from the wide
+     view. (The transparent Cotodama build was dropped at his word; a
+     click on the cabinet zooms into the music browser.) */
+  const SB = { w: 1.72, h: 1.52, d: 0.46, cy: 0.86 };
+  const brassM = std({ color: 0xc9a24a, roughness: 0.32, metalness: 0.85 });
+  const tolexTex = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#17140f'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5200; i++) {
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(255,235,200,0.05)' : 'rgba(0,0,0,0.16)';
+      g.fillRect(Math.random() * w, Math.random() * h, 1.6, 1.6);
+    }
+  });
+  tolexTex.wrapS = tolexTex.wrapT = THREE.RepeatWrapping; tolexTex.repeat.set(2, 2);
+  const tolexM = std({ map: tolexTex, color: 0x9a927f, roughness: 0.94 });
+  const cabinet = rbox(SB.w, SB.h, SB.d, 0.035, tolexM, 0, SB.cy, 0, lyricSpeaker);
+  cabinet.castShadow = false;
+  speakerZoomHit.push(cabinet);
+  // the black lyric face, framed in brass
+  const spkFace = plane(1.36, 1.32, basic({ map: lyricTex, toneMapped: false }), 0, 0.94, SB.d / 2 + 0.006, lyricSpeaker);
+  spkFace.castShadow = false;
+  speakerZoomHit.push(spkFace);
+  box(1.44, 0.035, 0.02, brassM, 0, 0.94 + 0.66, SB.d / 2 + 0.004, lyricSpeaker).castShadow = false;
+  box(1.44, 0.035, 0.02, brassM, 0, 0.94 - 0.66, SB.d / 2 + 0.004, lyricSpeaker).castShadow = false;
+  box(0.035, 1.36, 0.02, brassM, -0.697, 0.94, SB.d / 2 + 0.004, lyricSpeaker).castShadow = false;
+  box(0.035, 1.36, 0.02, brassM, 0.697, 0.94, SB.d / 2 + 0.004, lyricSpeaker).castShadow = false;
+  // brass strip + script badge along the bottom of the cabinet
+  box(1.50, 0.075, 0.02, brassM, 0, 0.145, SB.d / 2 + 0.002, lyricSpeaker).castShadow = false;
+  const badgeTex = canvasTex(512, 96, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.font = 'italic 700 62px "Brush Script MT", "Segoe Script", cursive';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#2a1f08'; g.fillText('Vihaan', w / 2, h / 2 + 2);
+  });
+  const badge = plane(0.46, 0.086, basic({ map: badgeTex, transparent: true, toneMapped: false }), 0, 0.145, SB.d / 2 + 0.014, lyricSpeaker);
+  badge.castShadow = false;
+  // brass knobs along the top, like the real amp's control row
+  for (const kx of [-0.52, 0, 0.52]) {
+    const knob = cyl(0.048, 0.052, 0.04, brassM, kx, SB.cy + SB.h / 2 + 0.02, 0.08, lyricSpeaker, 20);
+    knob.castShadow = false;
+    box(0.008, 0.012, 0.03, std({ color: 0x111111, roughness: 0.5 }), kx, SB.cy + SB.h / 2 + 0.042, 0.08, lyricSpeaker).castShadow = false;
+  }
+  const spkGlow = new THREE.PointLight(0xffe2b0, 1.4, 3.8, 2); spkGlow.position.set(0, 0.95, 1.0); lyricSpeaker.add(spkGlow);
+  // The speaker's own transport buttons: brass-ringed discs along the
+  // face's lower edge, wired to the bridge (same control endpoint).
   const paintBtnGlyph = (g, kind, playing) => {
     g.clearRect(0, 0, 128, 128);
     g.beginPath(); g.arc(64, 64, 55, 0, Math.PI * 2);
-    g.fillStyle = 'rgba(14,12,10,0.88)'; g.fill();
-    g.lineWidth = 5; g.strokeStyle = 'rgba(255,190,90,0.95)'; g.stroke();
-    g.fillStyle = '#ffcf87';
+    g.fillStyle = 'rgba(14,12,10,0.92)'; g.fill();
+    g.lineWidth = 5; g.strokeStyle = 'rgba(216,178,92,0.98)'; g.stroke();
+    g.fillStyle = '#e8c87a';
     const tri = (cx2, dir) => { g.beginPath(); g.moveTo(cx2 - 12 * dir, 44); g.lineTo(cx2 - 12 * dir, 84); g.lineTo(cx2 + 17 * dir, 64); g.closePath(); g.fill(); };
     if (kind === 'next') { tri(56, 1); g.fillRect(80, 44, 8, 40); }
     else if (kind === 'previous') { tri(72, -1); g.fillRect(40, 44, 8, 40); }
@@ -3847,8 +4487,8 @@ function buildAquariumAndSpeaker() {
   const mkBtn = (kind, x) => {
     const tex = canvasTex(128, 128, (g) => { paintBtnGlyph(g, kind, false); });
     if (kind === 'playpause') playpauseTex = tex;
-    const m = new THREE.Mesh(new THREE.CircleGeometry(0.055, 28), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
-    m.position.set(x, 0.205, 0.184);
+    const m = new THREE.Mesh(new THREE.CircleGeometry(0.07, 28), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
+    m.position.set(x, 0.26, SB.d / 2 + 0.035);
     m.userData.speakerAction = kind;
     m.userData.pressT = 0;
     lyricSpeaker.add(m);
@@ -3856,7 +4496,7 @@ function buildAquariumAndSpeaker() {
     speakerButtons[kind] = m;
     return m;
   };
-  mkBtn('previous', -0.30); mkBtn('playpause', 0); mkBtn('next', 0.30);
+  mkBtn('previous', -0.46); mkBtn('playpause', 0); mkBtn('next', 0.46);
 }
 (function rightWall() {
   const z = -5.8;
@@ -4331,7 +4971,13 @@ function hoopCam() { return [V3(HOOP.x + 0.05, 1.65, 3.0), V3(HOOP.x, HOOP.rimY 
 function tvCam() { const tv = TV[state.tvIndex]; const c = tv.group.localToWorld(tv.screenPos.clone()); const n = V3(Math.sin(tv.group.rotation.y), 0, Math.cos(tv.group.rotation.y)); return [c.clone().addScaledVector(n, 0.5 + tv.w * 0.5), c]; }
 function chessCam() { return [V3(0.52, 1.15, -4.05), V3(1.40, 0.42, -5.0)]; }
 function flightCameraLift(player){const altitude=player.flightAltitude||0;return player.flight?altitude:Math.min(altitude,altitude*altitude*altitude);}
+function speakerCam() {
+  // Close on the Marshall's face (Dec 29, 2026): the speaker sits a
+  // little left of centre so the music browser sheet has the right side.
+  return [V3(5.30, 2.06, -0.92), V3(5.62, 1.88, -3.68)];
+}
 function targets() {
+  if (state.mode === 'speaker') return speakerCam();
   if (state.mode === 'arcade') return arcadeCam();
   if (state.mode === 'hoop') return hoopCam();
   if (state.mode === 'tv') return tvCam();
@@ -4345,7 +4991,10 @@ function targets() {
     return [tmpA.set(aimX+(mobile ? 0.8 : 2.4),(mobile?3.25:2.3)+flightLift,cz+(mobile?mobileDistance:9.3)),tmpB.set(aimX,mobile?1.45:1.85,cz-(mobile?1.6:1.4)).add(V3(0,flightLift,0))];
   }
   if(innerWidth < 700) return [tmpA.set(-0.4,3.0+flightLift,9.2),tmpB.set(-0.75,0.85+flightLift,-3.4)];
-  return [tmpA.copy(camBase).add(V3(0,flightLift,0)), tmpB.copy(camLook).add(V3(0,flightLift,0))];
+  const upH = vihaanState.onUpper ? Math.max(0, upperHeight(vihaanState.x, vihaanState.z)) : 0;
+  const upLift = upH > 1 ? upH * 0.80 : 0;
+  const upPan = upH > 1 ? (vihaanState.x - camLook.x) * 0.30 : 0;
+  return [tmpA.copy(camBase).add(V3(0, flightLift + upLift, upLift * 0.5)), tmpB.copy(camLook).add(V3(upPan, flightLift + upLift * 0.95, 0))];
 }
 const HINTS = {
   home: '♟️ Play Chess with Bot &nbsp;·&nbsp; WASD / Arrows to Walk &nbsp;·&nbsp; Enter near the quad, skateboard, dog, or trophy',
@@ -4353,7 +5002,8 @@ const HINTS = {
   hoop: 'Hold Space or drag up on the ball to shoot &nbsp;·&nbsp; nice shots score points &nbsp;·&nbsp; ESC leave',
   trophy: 'VIHAAN’S TROPHY &nbsp;·&nbsp; ESC or close the card to return',
   tv: '← → browse Vihaan\'s builds &nbsp;·&nbsp; click another CRT &nbsp;·&nbsp; ESC leave',
-  chess: 'Click a white piece to view moves &nbsp;·&nbsp; Play vs Robo-Pawn 🤖 &nbsp;·&nbsp; ESC or Stand Up to leave'
+  chess: 'Click a white piece to view moves &nbsp;·&nbsp; Play vs Robo-Pawn 🤖 &nbsp;·&nbsp; ESC or Stand Up to leave',
+  speaker: '🎵 Tap a song to play it on the big speaker &nbsp;·&nbsp; ESC to go back'
 };
 hintEl.innerHTML = HINTS.home; hintEl.classList.add('show');
 const tvcap = document.getElementById('tvcap');
@@ -4381,6 +5031,9 @@ function setMode(m, arg) {
   if (m !== 'home') window.scrollTo(0, 0);
   game.on = m === 'arcade';
   if (arcadeDock) { arcadeDock.hidden = m !== 'arcade'; arcadeDock.classList.toggle('show', m === 'arcade'); }
+  const spbEl = document.getElementById('speaker-browser');
+  if (spbEl) spbEl.hidden = m !== 'speaker';
+  if (m === 'speaker') updateSpeakerBrowserNow();
   if (game.on) { game.menuOpen = true; game.running = false; }
   ball.mesh.visible = m === 'hoop'||m==='home'; ball.held = true; ball.live = false;
   if(m==='hoop')ball.mesh.position.copy(vihaanShotHand());
@@ -4433,6 +5086,7 @@ function pick(e) {
   if (ray.intersectObjects(neonStringHit, false).length) return 'neonString';
   const controlHit=ray.intersectObjects(arcadeControls,false);if(controlHit.length){state.arcadeControl=controlHit[0].object.userData.arcadeAction;return 'arcadeControl';}
   const spkHit=ray.intersectObjects(speakerHit,false);if(spkHit.length){state.speakerAction=spkHit[0].object.userData.speakerAction;return 'speaker';}
+  if (ray.intersectObjects(speakerZoomHit, false).length) return 'speakerZoom';
   if (ray.intersectObjects(arcadeHit, false).length) return 'arcade';
   if (ray.intersectObjects(hoopHit, false).length) return 'hoop';
   if (ray.intersectObjects(dogHit, true).length) return 'dog';
@@ -4509,6 +5163,7 @@ canvas.addEventListener('pointerdown', (e) => {
       return;
     }
     if (h === 'speaker') { speakerControl(state.speakerAction); return; }
+    if (h === 'speakerZoom') { setMode('speaker'); return; }
     if (h) {
       setMode(h, h === 'tv' ? state.pickTV : undefined);
       return;
@@ -4524,6 +5179,11 @@ canvas.addEventListener('pointerdown', (e) => {
     if (hits.length) {
       const pt = hits[0].point;
       showGroundReticle(pt.x, pt.y, pt.z);
+      if (hits[0].object === mezzSlabMesh || hits[0].object === galleryMesh) {
+        if (vihaanState.onUpper) vihaanState.queue = [{ x: pt.x, z: pt.z }];
+        else goLevel2(pt.x, pt.z);
+        return;
+      }
       walkVihaanTo(pt.x, pt.z);
     }
     return;
@@ -4721,7 +5381,7 @@ let frame = 0, lastNow = t0, slowFrames = 0;
 const ease = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 function render(now) {
   resize();
-  const t = (now - t0) / 1000; const dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
+  const t = (now - t0) / 1000; const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000)); lastNow = now;
   mouse.x += (mouse.tx - mouse.x) * 0.06; mouse.y += (mouse.ty - mouse.y) * 0.06;
   const [cp, cl] = targets();
   if(twoPlayerMode&&state.mode==='home'){
@@ -4810,6 +5470,14 @@ document.getElementById('btn-action-stairs')?.addEventListener('click', (e) => {
   e.stopPropagation();
   walkVihaanToStairsTop();
 });
+document.getElementById('btn-action-level2')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  goLevel2();
+});
+document.getElementById('btn-action-ground')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  goGround();
+});
 document.getElementById('btn-action-board-run')?.addEventListener('click',e=>{e.stopPropagation();startBoardRun();});
 document.getElementById('btn-action-sit')?.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -4895,7 +5563,6 @@ window.__sblvl = {
   movementStep(n=1,dt=1/60) { for(let i=0;i<n;i++)updateVihaanMovement(dt, i*dt); return this.movementSnapshot(); },
   placeVihaan(x,z) { vihaanState.x=x;vihaanState.z=z;vihaanState.isSitting=false;vihaanState.seat='none';vihaanState.standY=null;vihaanState.queue=[];for(const f of vihaanRig.feet){f.position=null;f.swing=null;}updateVihaanMovement(1/60,0);return this.movementSnapshot(); },
   enter() { window.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); },
-  get tickerLoopW(){return tickerLoopW;},
   movementSnapshot() { return {x:vihaanState.x,y:vihaanState.y,z:vihaanState.z,yaw:vihaanState.yaw,walking:vihaanState.isWalking,queue:vihaanState.queue.length,feet:vihaanRig.feet.map(f=>({side:f.side,ankleReach:f.ankleReach,position:f.position?.toArray(),support:f.position?getWalkHeight(f.position.x,f.position.z):null,swing:!!f.swing,visible:f.walking.visible}))}; },
   bounds() { return characters.map(g => { const b = new THREE.Box3().setFromObject(g); return { min: b.min.toArray().map(v => +v.toFixed(3)), max: b.max.toArray().map(v => +v.toFixed(3)) }; }); },
   steps: Array.from({ length: STEPS }, (_, i) => ({ min: [X_BOTTOM - (i + 1) * RUN, 0, Z0], max: [X_BOTTOM - i * RUN, STEP_TOP(i), i < 3 ? Z1 + 0.55 - i * 0.12 : Z1] })),
