@@ -90,6 +90,16 @@
     <span class="go">▶</span>
   </a>
 
+  <a class="door" href="http://AIs-Mac-Studio.local:8378/puzzles">
+    <span class="dic">🧩</span>
+    <span>
+      <h2>Mistake Puzzles</h2>
+      <span class="hook">Your own oops moves, turned into puzzles. Find Stockfish's move!</span>
+      <div class="stat" id="puzzleStat">🏠 Works at home, on our own network.</div>
+    </span>
+    <span class="go">▶</span>
+  </a>
+
   <a class="door" href="http://AIs-Mac-Studio.local:8377/">
     <span class="dic">💬</span>
     <span>
@@ -262,6 +272,23 @@ document.getElementById('aSpell').textContent = sbAttempts.length + (sbAttempts.
 document.getElementById('aMath').textContent = mkAttempts.length + (mkAttempts.length === 1 ? ' test' : ' tests');
 
 if (window.VihaanActivity) { VihaanActivity.startSession('hub'); }
+</script>
+
+<script>
+  (function () {
+    var el = document.getElementById('puzzleStat');
+    if (!el || !window.fetch) return;
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    if (ctl) { setTimeout(function () { ctl.abort(); }, 2500); }
+    fetch('http://AIs-Mac-Studio.local:8378/api/puzzles/counts', ctl ? { signal: ctl.signal } : {})
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && typeof d.waiting === 'number') {
+          el.textContent = '\u{1F9E9} ' + d.waiting + ' waiting \u00B7 ' + d.solved + ' solved \u2B50';
+        }
+      })
+      .catch(function () { /* away from home: the door still works, counts just stay hidden */ });
+  })();
 </script>
 </body>
 </html>
