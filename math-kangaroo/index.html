@@ -75,6 +75,10 @@
     @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
   }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/practice-modern.css">
 </head>
 <body>
 <div class="wrap">
@@ -164,7 +168,7 @@ function renderStart(){
       d.appendChild(b);
     } else {
       const s = document.createElement('span');
-      s.style.cssText='background:#f1e8d8;color:#6d5c43;border:2px solid #e0d7c6;border-radius:999px;padding:9px 15px;font-weight:800;white-space:nowrap';
+      s.style.cssText='background:#f3efe6;color:#6f6a61;border:1.5px solid #e5e0d3;border-radius:999px;padding:9px 15px;font-weight:800;white-space:nowrap';
       s.textContent='🔒 Locked — score ' + Math.ceil(max/2) + '+ on the test above to unlock';
       d.appendChild(s);
     }
@@ -279,14 +283,14 @@ renderStart();
   if(window.VihaanActivity){ VihaanActivity.startSession('math'); }
   var TAG='display:inline-block;border-radius:999px;padding:4px 10px;font-size:.8rem;font-weight:800;white-space:nowrap;';
   function rung(icon,label,state,tags){
-    var bg = state==='here' ? 'background:#ffe9c9;border-color:#ef6c00;' : (state==='locked' ? 'background:#fbf7ee;color:#6d5c43;' : 'background:#fff;');
-    return '<div style="display:flex;align-items:center;gap:10px;border:2px solid #e0d7c6;border-radius:14px;padding:9px 13px;font-weight:700;' + bg + '"><span style="font-size:1.2rem">' + icon + '</span><span>' + label + '</span><span style="margin-left:auto;display:flex;gap:6px">' + tags + '</span></div>';
+    var bg = state==='here' ? 'background:#fdeeda;border-color:#d97706;' : (state==='locked' ? 'background:#faf7f0;color:#6f6a61;' : 'background:#fff;');
+    return '<div style="display:flex;align-items:center;gap:10px;border:1.5px solid #e5e0d3;border-radius:14px;padding:9px 13px;font-weight:700;' + bg + '"><span style="font-size:1.2rem">' + icon + '</span><span>' + label + '</span><span style="margin-left:auto;display:flex;gap:6px">' + tags + '</span></div>';
   }
-  function tagYou(){ return '<span style="' + TAG + 'background:#ef6c00;color:#fff">⭐ You are here</span>'; }
+  function tagYou(){ return '<span style="' + TAG + 'background:#d97706;color:#fff">⭐ You are here</span>'; }
   function tagAR(){ return '<span style="' + TAG + 'background:#e3f2fd;color:#1565c0;border:2px solid #90caf9">Arkansas Grade 3 level</span>'; }
   function tagUSA(){ return '<span style="' + TAG + 'background:#f3e5f5;color:#6a1b9a;border:2px solid #ce93d8">USA Grade 3 level</span>'; }
-  function tagSoon(){ return '<span style="' + TAG + 'background:#f1e8d8;color:#6d5c43;border:2px solid #e0d7c6">🔒 coming soon</span>'; }
-  function tagLock(){ return '<span style="' + TAG + 'background:#f1e8d8;color:#6d5c43;border:2px solid #e0d7c6">🔒 locked</span>'; }
+  function tagSoon(){ return '<span style="' + TAG + 'background:#f3efe6;color:#6f6a61;border:1.5px solid #e5e0d3">🔒 coming soon</span>'; }
+  function tagLock(){ return '<span style="' + TAG + 'background:#f3efe6;color:#6f6a61;border:1.5px solid #e5e0d3">🔒 locked</span>'; }
   function buildLadder(){
     var old=document.getElementById('mathLadderCard'); if(old) old.remove();
     var u=(typeof mathUnlocked==='function')?mathUnlocked():1;
@@ -300,7 +304,7 @@ renderStart();
       rung('🐣','Just starting — every champion begins here!','', '');
     var card=document.createElement('div');
     card.className='card'; card.id='mathLadderCard';
-    card.innerHTML='<h3 style="margin-top:0">🪜 My Math Climb</h3><div style="display:flex;flex-direction:column;gap:8px">' + rows + '</div><p style="color:#6d5c43;margin-bottom:0">Score <strong>half the marks or more</strong> on a test to unlock the next level!</p>';
+    card.innerHTML='<h3 style="margin-top:0">🪜 My Math Climb</h3><div style="display:flex;flex-direction:column;gap:8px">' + rows + '</div><p style="color:#6f6a61;margin-bottom:0">Score <strong>half the marks or more</strong> on a test to unlock the next level!</p>';
     var ac=document.getElementById('attemptsCard');
     if(ac && ac.parentNode){ ac.parentNode.insertBefore(card, ac); }
   }
