@@ -255,6 +255,23 @@
   @media(max-width:560px){.home-card{min-height:134px;padding:16px 10px}.home-card .door-icon{font-size:2.1rem}.home-card strong{font-size:1.05rem}}
   .os-page-wrap:has(#view-home.active) .sblvl-footer{display:none}
   @media(max-width:560px){.home-card{min-height:118px;padding:14px 10px}.home-card .door-icon{font-size:1.9rem}.home-card .desc{font-size:.8rem}}
+<style>
+  /* --- Premium views (Sally addendum 3, Dec 29, 2026): Days / Loop / Tournaments /
+     Story join the Home + Overview card system. Game Lab interior exempt by design. --- */
+  .os-subview:not(#view-gamelab) .panel{
+    border:1.5px solid var(--ch-line)!important;border-radius:22px!important;
+    box-shadow:var(--ch-shadow-lg)!important;padding:26px}
+  .week-card,.tl-card{padding:22px;border:1.5px solid var(--ch-line);border-radius:22px;box-shadow:var(--ch-shadow-lg)}
+  .grade-graph-panel{padding:22px;border-radius:22px;box-shadow:var(--ch-shadow-lg)}
+  #view-loop :is(.loop-game,.loop-watch,.loop-update){
+    padding:22px;border:1.5px solid var(--ch-line)!important;border-radius:22px!important;box-shadow:var(--ch-shadow-lg)}
+  #view-tournaments .result{
+    padding:18px 22px;border:1.5px solid var(--ch-line)!important;border-radius:22px!important;box-shadow:var(--ch-shadow-lg)}
+  #view-qa .chess-quote{
+    border:1.5px solid var(--ch-line)!important;border-radius:22px!important;box-shadow:var(--ch-shadow-lg);padding:26px}
+  @media(max-width:560px){
+    .os-subview:not(#view-gamelab) .panel{padding:18px}
+  }
 </style>
 </head>
 <body>
