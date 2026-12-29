@@ -8,7 +8,7 @@
 (() => {
   const root = document.documentElement;
   const valid = value => value === 'dark' || value === 'light';
-  let theme = 'dark';
+  let theme = 'light';
   try {
     const preview = new URLSearchParams(location.search).get('theme');
     const choice = valid(preview) ? preview : localStorage.getItem('vihaan-theme');
