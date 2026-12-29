@@ -1578,6 +1578,14 @@ body.machine #topnav,body.machine #layout{display:none}
 @media(max-width:420px){.chm-panel{padding-inline:8px}.chm-game-layout{gap:10px}.chm-left-panel{grid-template-columns:1fr}.chm-level-card,.chm-robot-bubble{grid-column:1}.chm-rb-text{font-size:12px}.chm-game-card h1{font-size:19px}.chm-captures{font-size:19px}}
 @media(prefers-reduced-motion:reduce){.chm-sq.last-move,.chm-sq.selected,.chm-turn,.chm-move-chip{animation:none!important;transition:none!important}}
 
+/* Floating Goku chat button — home page only (index.html), Dec 29, 2026.
+   Links to Vihaan's home-network chat on the Mac Studio. */
+.goku-chat-btn{position:fixed;right:20px;bottom:20px;z-index:900;width:60px;height:60px;border-radius:50%;overflow:hidden;display:block;background:#fff;border:3px solid var(--yellow);box-shadow:0 10px 24px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.35);transition:transform .18s ease,box-shadow .18s ease}
+.goku-chat-btn img{width:100%;height:100%;object-fit:cover;display:block}
+.goku-chat-btn:hover,.goku-chat-btn:focus-visible{transform:translateY(-3px) scale(1.05);box-shadow:0 14px 30px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.4)}
+.goku-chat-btn:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.goku-chat-btn{transition:none}}
+
 /* ——— Animation pass (Sally plan: UX-PLAN-ANIMATION.md, Dec 29, 2026) ——— */
 :root{--ease-spring:cubic-bezier(0.34,1.56,0.64,1);--ease-spring-soft:cubic-bezier(0.34,1.30,0.64,1);--ease-out:cubic-bezier(0.22,1,0.36,1)}
 /* Top nav: the liquid glass was already real (blur(20px) saturate(120%) on
