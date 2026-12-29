@@ -64,3 +64,86 @@ function mountTest(card,test,index){
 
 renderTimeline();
 buildPlayableTests();
+
+// Daily thinking time from December 2026 classical games.
+const dailyGrades = [
+  { date:'2026-12-05', games:8, W:4, D:2, L:2, moves:283, avg_s:15.5, median_s:10.0, grab_pct:15, grade:'C' },
+  { date:'2026-12-06', games:10, W:7, D:1, L:2, moves:214, avg_s:24.1, median_s:23.0, grab_pct:2, grade:'B' },
+  { date:'2026-12-07', games:3, W:1, D:0, L:2, moves:133, avg_s:24.3, median_s:21.0, grab_pct:5, grade:'B' },
+  { date:'2026-12-08', games:2, W:1, D:0, L:1, moves:62, avg_s:21.1, median_s:20.0, grab_pct:8, grade:'B' },
+  { date:'2026-12-09', games:2, W:0, D:0, L:2, moves:30, avg_s:27.0, median_s:23.5, grab_pct:0, grade:'B' },
+  { date:'2026-12-11', games:1, W:1, D:0, L:0, moves:35, avg_s:20.5, median_s:16.0, grab_pct:9, grade:'B' },
+  { date:'2026-12-12', games:5, W:1, D:0, L:4, moves:117, avg_s:24.7, median_s:23.0, grab_pct:0, grade:'B' },
+  { date:'2026-12-13', games:5, W:3, D:0, L:2, moves:147, avg_s:21.7, median_s:19.0, grab_pct:0, grade:'B' },
+  { date:'2026-12-14', games:3, W:1, D:1, L:1, moves:113, avg_s:20.2, median_s:14.0, grab_pct:7, grade:'C' },
+  { date:'2026-12-16', games:4, W:1, D:0, L:3, moves:198, avg_s:24.8, median_s:16.5, grab_pct:17, grade:'B' },
+  { date:'2026-12-17', games:2, W:2, D:0, L:0, moves:26, avg_s:25.3, median_s:21.5, grab_pct:0, grade:'B' },
+  { date:'2026-12-18', games:4, W:3, D:0, L:1, moves:70, avg_s:18.4, median_s:15.0, grab_pct:1, grade:'B' },
+  { date:'2026-12-19', games:5, W:4, D:0, L:1, moves:272, avg_s:17.4, median_s:10.0, grab_pct:24, grade:'C' },
+  { date:'2026-12-20', games:3, W:3, D:0, L:0, moves:91, avg_s:26.9, median_s:23.0, grab_pct:1, grade:'B' },
+  { date:'2026-12-21', games:13, W:8, D:2, L:3, moves:404, avg_s:24.1, median_s:18.0, grab_pct:7, grade:'B' },
+  { date:'2026-12-22', games:4, W:0, D:0, L:4, moves:86, avg_s:24.2, median_s:17.5, grab_pct:0, grade:'C' },
+  { date:'2026-12-23', games:8, W:3, D:0, L:5, moves:239, avg_s:18.5, median_s:11.0, grab_pct:24, grade:'C' },
+  { date:'2026-12-24', games:4, W:2, D:1, L:1, moves:105, avg_s:27.1, median_s:21.0, grab_pct:1, grade:'B' },
+  { date:'2026-12-25', games:4, W:1, D:2, L:1, moves:147, avg_s:22.9, median_s:17.0, grab_pct:4, grade:'B' },
+  { date:'2026-12-27', games:3, W:3, D:0, L:0, moves:94, avg_s:24.6, median_s:19.5, grab_pct:0, grade:'B' },
+  { date:'2026-12-28', games:5, W:3, D:0, L:2, moves:166, avg_s:25.6, median_s:21.0, grab_pct:1, grade:'B' }
+];
+
+function renderGradeGraph(){
+  const root=document.querySelector('#chess-grade-graph');
+  if(!root)return;
+  const detail=root.parentElement.querySelector('.grade-detail');
+  const strip=root.parentElement.querySelector('.grade-strip');
+  const colors={A:'#3ad17a',B:'#ffb020',C:'#ff5252'};
+  const y=seconds=>230-seconds*6;
+  let axes='',path='',points='',chips='',command='M';
+  const cards={};
+
+  for(let seconds=0;seconds<=35;seconds+=5){
+    const target=seconds===30?'A+ target · 30s':seconds===25?'A line · 25s':'';
+    axes+=`<text x="29" y="${y(seconds)+4}" text-anchor="end">${seconds}s</text>
+      <line x1="36" x2="644" y1="${y(seconds)}" y2="${y(seconds)}" stroke="${target?'#82eac0':'#304055'}" stroke-dasharray="${target?'6 4':'none'}"/>`;
+    if(target)axes+=`<text x="42" y="${y(seconds)-6}" fill="#82eac0">${target}</text>`;
+  }
+
+  for(let day=5;day<=28;day++){
+    const x=41+(day-5)*26;
+    if(day%2)axes+=`<text x="${x}" y="252" text-anchor="middle">Dec ${day}</text>`;
+    const row=dailyGrades.find(item=>Number(item.date.slice(-2))===day);
+    if(!row){
+      chips+=`<span class="grade-chip" aria-label="Dec ${day}, rest day">${day} ·</span>`;
+      command='M';
+      continue;
+    }
+    const {date,grade,games,W,D,L,median_s,grab_pct}=row;
+    const label=new Date(date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
+    const stats=[`Games: ${games} · W${W} D${D} L${L}`,`Thinking time (median): ${median_s.toFixed(1)}s per move`,`Grab moves: ${grab_pct}%`];
+    const color=colors[grade];
+    const attrs=`data-day="${day}" aria-label="${label}, grade ${grade}, ${stats.join(', ')}"`;
+    cards[day]=`<strong>${label} <span class="grade-chip" style="--grade:${color}">${grade}</span></strong>`+stats.map(s=>`<span>${s}</span>`).join('');
+    chips+=`<button type="button" class="grade-chip" style="--grade:${color}" ${attrs}>${day} ${grade}</button>`;
+    path+=`${command}${x} ${y(median_s)} `;
+    command='L';
+    points+=`<circle class="grade-point" cx="${x}" cy="${y(median_s)}" r="6" fill="${color}" tabindex="0" role="button" ${attrs}/>`;
+  }
+  root.innerHTML=`<svg class="grade-chart" viewBox="0 0 660 266" width="100%" aria-label="Median seconds per move, December 5–28, 2026">
+    ${axes}<path d="${path}" fill="none" stroke="#92bfff" stroke-width="2.5"/>${points}</svg>`;
+  strip.innerHTML=chips;
+  root.parentElement.querySelectorAll('[data-day]').forEach(node=>{
+    const show=()=>{detail.innerHTML=cards[node.dataset.day];};
+    node.addEventListener('click',show);
+    if(node.matches('circle')){
+      node.addEventListener('mouseenter',show);
+      node.addEventListener('focus',show);
+      node.addEventListener('keydown',event=>{
+        if(event.key==='Enter'||event.key===' '){
+          event.preventDefault();
+          show();
+        }
+      });
+    }
+  });
+}
+
+renderGradeGraph();

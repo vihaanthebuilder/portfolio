@@ -125,6 +125,14 @@
         <p class="chart-note">One game at a time. The light grades the move you practiced, not whether you won.</p>
         <h2 id="loop-title">🔁 Vihaan's Self-Improvement Loop</h2>
         <div id="course-correct" class="course-correct" aria-live="polite"></div>
+        <section class="grade-graph-panel" aria-label="Daily grade and thinking-time graph">
+          <h3>📈 My Thinking-Time Graph <span class="grade-new">NEW</span></h3>
+          <p>How long I think before I move — higher is better. 30s is the A+ line.</p>
+          <div id="chess-grade-graph"></div>
+          <div class="grade-detail" aria-live="polite">Tap a dot to see that day.</div>
+          <div class="grade-strip"></div>
+          <p>Grade = thinking, not winning. A: think 25s+ · B: one thing to fix · C: too fast or a lesson repeated.</p>
+        </section>
         <div id="chess-loop-timeline" class="chess-loop-timeline" aria-label="Chess game timeline, newest first"></div>
       </section>
     </div>
@@ -1307,6 +1315,20 @@
 </script>
 <style>
   .chess-loop-panel{padding:clamp(16px,3vw,30px)}
+  .grade-graph-panel{margin:18px 0;padding:14px;border:1px solid #354256;border-radius:14px;background:#101927;color:#f2f6ff;min-width:0}
+  .grade-graph-panel h3,.grade-graph-panel p{margin:0}
+  .grade-graph-panel p{font-size:13px;line-height:1.5;color:#c6d2e2;margin-top:6px}
+  .grade-new{background:#FF4D00;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;vertical-align:middle}
+  .grade-graph-panel #chess-grade-graph{overflow-x:auto}
+  .grade-chart{display:block;width:100%;min-width:610px;font-size:12px;fill:#c6d2e2}
+  .grade-point{cursor:pointer;stroke:transparent;stroke-width:12;paint-order:stroke}
+  .grade-point:focus-visible,.grade-chip:focus-visible{outline:2px solid white;outline-offset:2px}
+  .grade-detail{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:10px;background:#1c293b;border-radius:10px;font-size:14px}
+  .grade-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(40px,1fr));gap:5px;margin:12px 0}
+  .grade-chip{border:0;border-radius:7px;padding:7px 2px;background:#263244;color:#a9b6c9;font:inherit;font-size:13px;font-weight:800;text-align:center}
+  .grade-chip[style]{background:var(--grade);color:#101927}
+  .grade-strip button{cursor:pointer}
+  .grade-detail .grade-chip{padding:2px 7px}
   .course-correct{position:sticky;top:72px;z-index:5;display:flex;flex-direction:column;gap:6px;padding:16px;margin:14px 0 18px;border:2px solid #52d69a;border-radius:14px;background:rgba(12,35,28,.96);color:#eafff2;box-shadow:0 8px 18px rgba(0,0,0,.35)}
   .chess-loop-timeline{display:grid;gap:12px}
   .loop-game,.loop-update,.loop-watch{padding:14px 16px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(255,255,255,.045)}
