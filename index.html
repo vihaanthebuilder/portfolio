@@ -57,6 +57,11 @@ try{if(localStorage.getItem('vihaan-motion')==='on')document.documentElement.cla
   <link rel="stylesheet" href="sub-navs.css">
   <link rel="stylesheet" href="assets/home-vinyl.css">
   <link rel="stylesheet" href="assets/sidechat.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three-0.160.0.module.min.js"}}</script>
+<link rel="modulepreload" href="assets/vendor/three-0.160.0.module.min.js">
+<link rel="modulepreload" href="assets/lobby3d.js">
+<link rel="preload" as="script" href="assets/vendor/three-r149.min.js">
+<link rel="preload" as="script" href="assets/threeui-crt.js">
 </head>
 <body>
 
@@ -671,7 +676,6 @@ try{if(localStorage.getItem('vihaan-motion')==='on')document.documentElement.cla
 
 <canvas id="vhs-overlay" aria-hidden="true"></canvas>
 
-<script type="importmap">{"imports":{"three":"https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js"}}</script>
 <script type="module" src="assets/lobby3d.js"></script>
 <script src="assets/threeui-crt.js"></script>
 <script src="assets/vendor/three-r149.min.js"></script>
