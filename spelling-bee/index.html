@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Spelling Bee 🐝 — Vihaan's World</title>
+<link rel="icon" href="../favicon.svg">
 <style>
   :root{
     --ink:#263238; --paper:#fffdf7; --card:#ffffff; --accent:#ef6c00; --accent2:#2e7d32;
@@ -76,6 +77,10 @@
     @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
   }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/practice-modern.css">
 </head>
 <body>
 <div class="wrap">
@@ -93,6 +98,14 @@
       <p style="color:var(--muted);margin-bottom:0">Score <strong>8 out of 10</strong> in a round to unlock the next level. Locked levels stay locked until you earn them!</p>
     </div>
     <div id="levelList"></div>
+    <div class="card lvlcard" id="gapCard">
+      <div>
+        <h2>🎯 Gap Hunter — Make My Fix-It Round</h2>
+        <div class="sub" id="gapInfo"></div>
+        <div class="sub" id="gapStrip"></div>
+      </div>
+      <button class="btn-start" id="gapBtn">Make my round 🎯</button>
+    </div>
     <div class="card hidden" id="trickyCard">
       <div class="lvlcard">
         <div>
@@ -142,6 +155,7 @@
       <h2 class="center" id="resTitle">Round finished!</h2>
       <div class="bigscore" id="resScore">0 / 10</div>
       <p class="center" id="resMeta" style="color:var(--muted);font-weight:700"></p>
+      <p class="center" id="resTarget" style="font-weight:800"></p>
       <div class="nextbox" id="nextBox"></div>
       <div id="missedBox" class="missed"></div>
       <div class="center" style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
@@ -153,6 +167,8 @@
 </div>
 
 <script src="../assets/activity-log.js"></script>
+<script src="../assets/spelling-words.js"></script>
+<script src="../assets/spelling-patterns.js"></script>
 <script>
 /*CORE-START*/
 var UNLOCK_SCORE = 8; // score out of 10 needed to unlock the next level
@@ -161,52 +177,62 @@ var LEVELS = [
   { n: 2, name: 'Climber', icon: '🧗' },
   { n: 3, name: 'Word Star', icon: '⭐' }
 ];
+var PATTERN_LABELS = {
+  'double-letters': '👀 Double Letters',
+  'silent-letters': '🤫 Silent Letters',
+  'ie-ei': '🔀 ie / ei Mix-ups',
+  'ough-augh': '🌀 -ough / -augh',
+  'tion-sion': '🎵 -tion / -sion Endings',
+  'vowel-teams': '👯 Vowel Teams',
+  'homophones': '🔊 Sounds-the-Same Words',
+  'le-el': '🎢 -le / -el Endings'
+};
 var WORDS = {
   1: [
-    { w: 'friend', clue: 'A _____ is someone you like to play and share with.' },
-    { w: 'happy', clue: 'When you smile and feel good inside, you feel _____.' },
-    { w: 'garden', clue: 'Flowers and vegetables grow in a _____.' },
-    { w: 'water', clue: 'You drink this when you are thirsty. It fills rivers and lakes.' },
-    { w: 'animal', clue: 'A dog, a cat and an elephant are each a kind of _____.' },
-    { w: 'family', clue: 'Mom, Dad and kids together make a _____.' },
-    { w: 'school', clue: 'You go to this place to learn and see your teacher.' },
-    { w: 'morning', clue: 'The first part of the day, when the sun comes up, is the _____.' },
-    { w: 'monkey', clue: 'This animal loves bananas and swings in trees.' },
-    { w: 'rabbit', clue: 'This small animal has long ears and hops.' },
-    { w: 'summer', clue: 'The hot season when school is out is _____.' },
-    { w: 'winter', clue: 'The cold season with snow is _____.' }
+    { w: 'friend', clue: 'A _____ is someone you like to play and share with.', p: ['ie-ei', 'vowel-teams'] },
+    { w: 'happy', clue: 'When you smile and feel good inside, you feel _____.', p: ['double-letters'] },
+    { w: 'garden', clue: 'Flowers and vegetables grow in a _____.', p: [] },
+    { w: 'water', clue: 'You drink this when you are thirsty. It fills rivers and lakes.', p: [] },
+    { w: 'animal', clue: 'A dog, a cat and an elephant are each a kind of _____.', p: [] },
+    { w: 'family', clue: 'Mom, Dad and kids together make a _____.', p: [] },
+    { w: 'school', clue: 'You go to this place to learn and see your teacher.', p: ['double-letters', 'vowel-teams'] },
+    { w: 'morning', clue: 'The first part of the day, when the sun comes up, is the _____.', p: ['homophones'] },
+    { w: 'monkey', clue: 'This animal loves bananas and swings in trees.', p: [] },
+    { w: 'rabbit', clue: 'This small animal has long ears and hops.', p: ['double-letters'] },
+    { w: 'summer', clue: 'The hot season when school is out is _____.', p: ['double-letters'] },
+    { w: 'winter', clue: 'The cold season with snow is _____.', p: [] }
   ],
   2: [
-    { w: 'because', clue: 'I stayed home _____ I was sick. (This word gives a reason.)' },
-    { w: 'people', clue: 'Men, women and children together are called _____.' },
-    { w: 'picture', clue: 'A photo or a drawing is also called a _____.' },
-    { w: 'kitchen', clue: 'We cook food in this room of the house.' },
-    { w: 'chicken', clue: 'This bird gives us eggs and says cluck.' },
-    { w: 'blanket', clue: 'You pull this over you to stay warm in bed.' },
-    { w: 'dolphin', clue: 'This smart sea animal jumps out of the waves.' },
-    { w: 'pumpkin', clue: 'This big orange vegetable is carved at Halloween.' },
-    { w: 'rainbow', clue: 'After the rain, colors arc across the sky in a _____.' },
-    { w: 'weather', clue: 'Sun, rain and wind outside — all together, that is the _____.' },
-    { w: 'feather', clue: 'One soft, light thing that grows on a bird is a _____.' },
-    { w: 'library', clue: 'You borrow books from this quiet place.' },
-    { w: 'journey', clue: 'A long trip from one place to another is a _____.' },
-    { w: 'whisper', clue: 'To speak very, very softly is to _____.' },
-    { w: 'window', clue: 'You look outside through the glass _____ in a wall.' },
-    { w: 'planet', clue: 'Earth is one. Mars is another. Each is a _____.' }
+    { w: 'because', clue: 'I stayed home _____ I was sick. (This word gives a reason.)', p: ['vowel-teams'] },
+    { w: 'people', clue: 'Men, women and children together are called _____.', p: ['le-el'] },
+    { w: 'picture', clue: 'A photo or a drawing is also called a _____.', p: [] },
+    { w: 'kitchen', clue: 'We cook food in this room of the house.', p: [] },
+    { w: 'chicken', clue: 'This bird gives us eggs and says cluck.', p: [] },
+    { w: 'blanket', clue: 'You pull this over you to stay warm in bed.', p: [] },
+    { w: 'dolphin', clue: 'This smart sea animal jumps out of the waves.', p: [] },
+    { w: 'pumpkin', clue: 'This big orange vegetable is carved at Halloween.', p: [] },
+    { w: 'rainbow', clue: 'After the rain, colors arc across the sky in a _____.', p: ['vowel-teams'] },
+    { w: 'weather', clue: 'Sun, rain and wind outside — all together, that is the _____.', p: ['vowel-teams', 'homophones'] },
+    { w: 'feather', clue: 'One soft, light thing that grows on a bird is a _____.', p: ['vowel-teams'] },
+    { w: 'library', clue: 'You borrow books from this quiet place.', p: [] },
+    { w: 'journey', clue: 'A long trip from one place to another is a _____.', p: ['vowel-teams'] },
+    { w: 'whisper', clue: 'To speak very, very softly is to _____.', p: [] },
+    { w: 'window', clue: 'You look outside through the glass _____ in a wall.', p: ['vowel-teams'] },
+    { w: 'planet', clue: 'Earth is one. Mars is another. Each is a _____.', p: [] }
   ],
   3: [
-    { w: 'beautiful', clue: 'Something so pretty it makes you smile is _____.' },
-    { w: 'favorite', clue: 'The one you like the very most is your _____.' },
-    { w: 'treasure', clue: 'Pirates bury gold and jewels and call it _____.' },
-    { w: 'elephant', clue: 'The biggest land animal, with a long trunk, is the _____.' },
-    { w: 'snowflake', clue: 'Every tiny piece of falling snow is one _____ — no two are the same.' },
-    { w: 'mountain', clue: 'A very, very high hill of rock is a _____.' },
-    { w: 'adventure', clue: 'An exciting trip full of surprises is an _____.' },
-    { w: 'dinosaur', clue: 'The T-Rex was one of these giant reptiles from long ago.' },
-    { w: 'chocolate', clue: 'This sweet brown treat melts in your mouth.' },
-    { w: 'umbrella', clue: 'You hold this over your head to stay dry in the rain.' },
-    { w: 'Saturday', clue: 'The day after Friday is _____.' },
-    { w: 'question', clue: 'When you want to know something, you ask a _____.' }
+    { w: 'beautiful', clue: 'Something so pretty it makes you smile is _____.', p: ['vowel-teams'] },
+    { w: 'favorite', clue: 'The one you like the very most is your _____.', p: [] },
+    { w: 'treasure', clue: 'Pirates bury gold and jewels and call it _____.', p: ['vowel-teams'] },
+    { w: 'elephant', clue: 'The biggest land animal, with a long trunk, is the _____.', p: [] },
+    { w: 'snowflake', clue: 'Every tiny piece of falling snow is one _____ — no two are the same.', p: ['vowel-teams'] },
+    { w: 'mountain', clue: 'A very, very high hill of rock is a _____.', p: ['vowel-teams'] },
+    { w: 'adventure', clue: 'An exciting trip full of surprises is an _____.', p: [] },
+    { w: 'dinosaur', clue: 'The T-Rex was one of these giant reptiles from long ago.', p: ['vowel-teams'] },
+    { w: 'chocolate', clue: 'This sweet brown treat melts in your mouth.', p: [] },
+    { w: 'umbrella', clue: 'You hold this over your head to stay dry in the rain.', p: ['double-letters'] },
+    { w: 'Saturday', clue: 'The day after Friday is _____.', p: ['vowel-teams'] },
+    { w: 'question', clue: 'When you want to know something, you ask a _____.', p: ['tion-sion', 'vowel-teams'] }
   ]
 };
 function checkWord(input, word) {
@@ -223,6 +249,77 @@ function pickRound(pool, count, rand) {
   return a.slice(0, count);
 }
 function scoreOf(results) { return results.filter(Boolean).length; }
+
+function emptyStats() { return { words: {}, patterns: {} }; }
+function patternsOfWord(lower) {
+  for (var pool of Object.values(WORDS)) {
+    var item = pool.find(it => it.w.toLowerCase() === lower);
+    if (item) { return item.p; }
+  }
+  return typeof SPELLING_PATTERNS !== 'undefined' && SPELLING_PATTERNS[lower] || [];
+}
+function recordStats(stats, items, results) {
+  var next = { words: { ...stats.words }, patterns: { ...stats.patterns } };
+  function count(table, key, hit) {
+    var old = table[key] || { m: 0, h: 0 };
+    table[key] = { m: old.m + (hit ? 0 : 1), h: old.h + (hit ? 1 : 0) };
+  }
+  items.forEach(function (item, i) {
+    var word = item.w.toLowerCase();
+    count(next.words, word, results[i]);
+    patternsOfWord(word).forEach(tag => count(next.patterns, tag, results[i]));
+  });
+  return next;
+}
+function seedStatsFromAttempts(attempts) {
+  var missed = attempts.flatMap(a => a.missed || []);
+  return recordStats(emptyStats(), missed.map(w => ({ w })), missed.map(() => false));
+}
+
+function pickGapRound(pageWords, bankItems, stats, currentLevel, count, rand) {
+  rand = rand || Math.random;
+  var pool = pageWords[currentLevel];
+  var missed = Object.keys(stats.words).filter(w => stats.words[w].m > 0);
+  if (!missed.length) { return pickRound(pool, count, rand); }
+
+  var chosen = new Map();
+  function take(items, limit) {
+    for (var item of items) {
+      if (chosen.size >= count || !limit) { break; }
+      var key = item.w.toLowerCase();
+      if (!chosen.has(key)) { chosen.set(key, item); limit--; }
+    }
+  }
+  var byWord = new Map(Object.values(pageWords).flat().concat(bankItems).map(it => [it.w.toLowerCase(), it]));
+  // Shuffle before the stable sort to break ties randomly.
+  var ranked = pickRound(missed, missed.length, rand).sort((a, b) => stats.words[b].m - stats.words[a].m);
+  take(ranked.map(w => byWord.get(w)).filter(Boolean), 4);
+
+  var mates = [];
+  bankItems.forEach(function (item) {
+    var word = item.w.toLowerCase();
+    if (stats.words[word]) { return; }
+    var weight = patternsOfWord(word).reduce((sum, tag) => sum + (stats.patterns[tag]?.m || 0), 0);
+    if (weight) { mates.push({ item, weight }); }
+  });
+  function takeMates(limit) {
+    while (mates.length && limit-- && chosen.size < count) {
+      var ticket = rand() * mates.reduce((sum, mate) => sum + mate.weight, 0);
+      var index = mates.findIndex(mate => (ticket -= mate.weight) < 0);
+      take([mates.splice(index, 1)[0].item], 1);
+    }
+  }
+  takeMates(4);
+  var confidence = pickRound(pool, pool.length, rand);
+  take(confidence, 2);
+  takeMates(count);
+  take(confidence, count);
+  for (var level = currentLevel - 1; level >= 1 && chosen.size < count; level--) {
+    take(pickRound(pageWords[level], pageWords[level].length, rand), count);
+  }
+  if (chosen.size < count) { take(pickRound(bankItems, bankItems.length, rand), count); }
+  return pickRound(Array.from(chosen.values()), count, rand);
+}
 /*CORE-END*/
 
 var SB_KEY = 'sbAttemptsV1';
@@ -244,6 +341,44 @@ function loadProgress() {
 function saveProgress(p) { try { localStorage.setItem(PROG_KEY, JSON.stringify(p)); } catch (e) {} }
 function fmtTime(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+var STATS_KEY = 'sbStatsV1';
+function saveStats(s) { try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch (e) {} }
+function loadStats() {
+  try {
+    var saved = JSON.parse(localStorage.getItem(STATS_KEY));
+    if (saved) { return saved; }
+  } catch (e) {}
+  var seeded = seedStatsFromAttempts(loadAttempts());
+  saveStats(seeded);
+  return seeded;
+}
+
+var cachedBank;
+function bankItems() {
+  if (cachedBank) { return cachedBank; }
+  if (typeof spellingWords === 'undefined') { return []; }
+  var page = new Set(Object.values(WORDS).flat().map(it => it.w.toLowerCase()));
+  cachedBank = spellingWords.filter(entry => !page.has(entry.word.toLowerCase())).map(function (entry) {
+    var match = new RegExp('(?<![\\p{L}\\d_])' + entry.word + '(?![\\p{L}\\d_])', 'giu');
+    var clue = entry.sentence.replace(match, '_____');
+    return { w: entry.word, clue: clue === entry.sentence ? entry.definition : clue };
+  });
+  return cachedBank;
+}
+
+function renderGap(stats, attempts) {
+  var n = Object.values(stats.words).filter(word => word.m > 0).length;
+  var top = Object.keys(stats.patterns).filter(tag => stats.patterns[tag].m > 0)
+    .sort((a, b) => stats.patterns[b].m - stats.patterns[a].m)[0];
+  var trickiest = top ? 'Trickiest: ' + PATTERN_LABELS[top] + ' · ' : '';
+  $('gapInfo').textContent = n
+    ? 'Built from YOUR spelling patterns. ' + trickiest + n + ' missed word' + (n === 1 ? '' : 's') + ' to win back.'
+    : 'Play some rounds first — Gap Hunter watches which words trick you and builds a round to fix them.';
+  var best = attempts.reduce((best, a) => !best || a.score > best.score ? a : best, null);
+  $('gapStrip').textContent = (best ? '⭐ Your best round: ' + best.score + ' / ' + best.total + ' · ' : '') +
+    '🏆 Champion target: 10 / 10 — a perfect round!';
+}
 
 function renderLadder() {
   var p = loadProgress();
@@ -291,6 +426,7 @@ function renderStart() {
     }
     list.appendChild(d);
   });
+  renderGap(loadStats(), loadAttempts());
   // tricky words
   var missed = [];
   loadAttempts().forEach(function (a) { (a.missed || []).forEach(function (w) { if (missed.indexOf(w) < 0) { missed.push(w); } }); });
@@ -330,7 +466,9 @@ function show(id) {
 }
 function startRound(mode, level) {
   var words;
-  if (mode === 'tricky') {
+  if (mode === 'gap') {
+    words = pickGapRound(WORDS, bankItems(), loadStats(), Math.min(loadProgress().unlocked, 3), 10);
+  } else if (mode === 'tricky') {
     var missed = [];
     loadAttempts().forEach(function (a) { (a.missed || []).forEach(function (w) { if (missed.indexOf(w) < 0) { missed.push(w); } }); });
     var byWord = {};
@@ -393,8 +531,10 @@ function finishRound() {
   var secs = Math.round((Date.now() - cur.startedAt) / 1000);
   var score = scoreOf(cur.results);
   var total = cur.words.length;
-  var label = cur.mode === 'tricky' ? 'Tricky Words' : 'Level ' + cur.level + ' · ' + LEVELS[cur.level - 1].name;
-  saveAttempt({ date: new Date().toLocaleDateString(), label: label, level: cur.mode === 'level' ? cur.level : 0, score: score, total: total, secs: secs, missed: cur.missed.slice() });
+  saveStats(recordStats(loadStats(), cur.words, cur.results));
+  var missedPatterns = Array.from(new Set(cur.missed.flatMap(w => patternsOfWord(w.toLowerCase()))));
+  var label = cur.mode === 'gap' ? 'Gap Hunter Fix-It' : cur.mode === 'tricky' ? 'Tricky Words' : 'Level ' + cur.level + ' · ' + LEVELS[cur.level - 1].name;
+  saveAttempt({ date: new Date().toLocaleDateString(), label: label, level: cur.mode === 'level' ? cur.level : 0, score: score, total: total, secs: secs, missed: cur.missed.slice(), missedPatterns: missedPatterns });
   if (window.VihaanActivity) { VihaanActivity.logAttempt('spelling', label, score, total, secs, { missed: cur.missed.slice() }); }
   var p = loadProgress();
   var unlockedNow = false;
@@ -406,6 +546,9 @@ function finishRound() {
   $('resTitle').textContent = score === total ? '🏆 Perfect round!' : 'Round finished!';
   $('resScore').textContent = score + ' / ' + total;
   $('resMeta').textContent = label + ' · Time: ' + fmtTime(secs) + (cur.mode === 'level' && p.best[cur.level] ? ' · Best on this level: ' + p.best[cur.level] + ' / 10' : '');
+  var away = total - score;
+  $('resTarget').textContent = score === total ? '🏆 Perfect round — you hit the Champion target!' :
+    'Only ' + away + (away === 1 ? ' word' : ' words') + ' away from a perfect round — the Champion target is ' + total + ' / ' + total + '! 🎯';
   var nb = '';
   if (unlockedNow) { nb = '🎉 You unlocked Level ' + p.unlocked + ' · ' + LEVELS[p.unlocked - 1].name + '! Go see your new level!'; }
   else if (cur.mode === 'level' && cur.level < LEVELS.length && !qualifies(score)) { nb = 'Next challenge: score ' + UNLOCK_SCORE + ' or more on Level ' + cur.level + ' to unlock Level ' + (cur.level + 1) + '. You got ' + score + ' — try again!'; }
@@ -414,7 +557,10 @@ function finishRound() {
   else { nb = 'Next challenge: play a level round — score ' + UNLOCK_SCORE + '+ to climb!'; }
   $('nextBox').textContent = nb;
   if (cur.missed.length) {
-    $('missedBox').innerHTML = '<h3>Words to practice:</h3><ul class="missed">' + cur.missed.map(function (w) { return '<li><strong>' + esc(w) + '</strong> — ' + esc(w.split('').join('-')) + '</li>'; }).join('') + '</ul><p style="color:var(--muted)">These words are saved in your Tricky Words round on the levels page.</p>';
+    $('missedBox').innerHTML = '<h3>Words to practice:</h3><ul class="missed">' + cur.missed.map(function (w) {
+      var labels = patternsOfWord(w.toLowerCase()).map(tag => PATTERN_LABELS[tag]);
+      return '<li><strong>' + esc(w) + '</strong> — ' + esc(w.split('').join('-')) + (labels.length ? ' · ' + labels.join(' · ') : '') + '</li>';
+    }).join('') + '</ul><p style="color:var(--muted)">These words are saved in your Tricky Words round on the levels page.</p>';
   } else {
     $('missedBox').innerHTML = '<p class="center" style="font-weight:700;color:var(--good)">No tricky words — you spelled them all! 🐝</p>';
   }
@@ -425,6 +571,7 @@ function finishRound() {
   renderStart();
 }
 
+$('gapBtn').onclick = function () { startRound('gap', 0); };
 $('hearBtn').onclick = function () { if (cur) { speak(cur.words[cur.idx].w); } };
 $('checkBtn').onclick = checkCurrent;
 $('nextBtn').onclick = nextWord;

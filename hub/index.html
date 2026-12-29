@@ -53,6 +53,10 @@
     @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
   }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/practice-modern.css">
 </head>
 <body>
 <div class="wrap">
@@ -70,6 +74,16 @@
     </div>
   </div>
 
+  <a class="door" href="../leaderboard/">
+    <span class="dic">🏆</span>
+    <span>
+      <h2>Leaderboard</h2>
+      <span class="hook">Your best scores &amp; records — chess, math, spelling and more!</span>
+      <div class="stat">Your only rival: yesterday's Vihaan.</div>
+    </span>
+    <span class="go">▶</span>
+  </a>
+
   <a class="door" href="../spelling-bee/">
     <span class="dic">🐝</span>
     <span>
@@ -86,6 +100,16 @@
       <h2>Chess Lab</h2>
       <span class="hook">Check? Break? Worst piece? Think like a champion.</span>
       <div class="stat" id="chessStat">Your thinking room for every game.</div>
+    </span>
+    <span class="go">▶</span>
+  </a>
+
+  <a class="door" href="http://AIs-Mac-Studio.local:8378/puzzles">
+    <span class="dic">🧩</span>
+    <span>
+      <h2>Mistake Puzzles</h2>
+      <span class="hook">Your own oops moves, turned into puzzles. Find Stockfish's move!</span>
+      <div class="stat" id="puzzleStat">🏠 Works at home, on our own network.</div>
     </span>
     <span class="go">▶</span>
   </a>
@@ -116,6 +140,16 @@
       <h2>My Wrapped 2026</h2>
       <span class="hook">My whole year in one big story — chess, books and adventures!</span>
       <div class="stat">Tap to see your year!</div>
+    </span>
+    <span class="go">▶</span>
+  </a>
+
+  <a class="door" href="../watch/">
+    <span class="dic">📺</span>
+    <span>
+      <h2>Watch Cool Stuff</h2>
+      <span class="hook">Videos Papa and Goku picked just for you — chess tricks, Kangaroo maths, LEGO and space!</span>
+      <div class="stat">Tap a video and it plays right on the page!</div>
     </span>
     <span class="go">▶</span>
   </a>
@@ -262,6 +296,23 @@ document.getElementById('aSpell').textContent = sbAttempts.length + (sbAttempts.
 document.getElementById('aMath').textContent = mkAttempts.length + (mkAttempts.length === 1 ? ' test' : ' tests');
 
 if (window.VihaanActivity) { VihaanActivity.startSession('hub'); }
+</script>
+
+<script>
+  (function () {
+    var el = document.getElementById('puzzleStat');
+    if (!el || !window.fetch) return;
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    if (ctl) { setTimeout(function () { ctl.abort(); }, 2500); }
+    fetch('http://AIs-Mac-Studio.local:8378/api/puzzles/counts', ctl ? { signal: ctl.signal } : {})
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && typeof d.waiting === 'number') {
+          el.textContent = '\u{1F9E9} ' + d.waiting + ' waiting \u00B7 ' + d.solved + ' solved \u2B50';
+        }
+      })
+      .catch(function () { /* away from home: the door still works, counts just stay hidden */ });
+  })();
 </script>
 </body>
 </html>

@@ -1,0 +1,74 @@
+/* Practice Modern — shared reskin for the Practice Hub family
+   (Practice Hub, Spelling Bee, Math Kangaroo, Chess Lab).
+   Loaded AFTER each page's own <style>, so these rules win on equal specificity.
+   Geometry only where a token demands it (border weight, card radius) —
+   spacing, text sizes, layout, content and behaviour are untouched.
+   Only the skin changes: Geist type, flat warm-neutral background,
+   1.5px borders, soft two-layer shadows, amber accent. */
+
+:root{
+  --ink:#172237;
+  --paper:#fffdf8;
+  --accent:#d97706;
+  --soft:#fdeeda;
+  --line:#e5e0d3;
+  --chip:#f3efe6;
+  --muted:#6f6a61;
+}
+
+body{
+  font-family:"Geist",system-ui,sans-serif;
+  background:linear-gradient(180deg,#fbf9f5,#f3efe7);
+}
+
+.card{
+  border:1.5px solid var(--line);
+  border-radius:22px;
+  box-shadow:0 2px 6px rgba(87,57,17,.08),0 18px 38px rgba(87,57,17,.14);
+}
+
+/* Practice Hub doors */
+a.door{
+  border:1.5px solid var(--line);
+  box-shadow:0 2px 6px rgba(87,57,17,.08),0 18px 38px rgba(87,57,17,.14);
+}
+a.door:active{box-shadow:0 1px 3px rgba(87,57,17,.12),0 6px 14px rgba(87,57,17,.10)}
+
+/* Hub stat cells + next-challenge boxes (hub, spelling) */
+.streak .cell{background:#faf7f0;border:1.5px solid var(--line)}
+.nextbox{background:#faf7f0;border:1.5px solid var(--line)}
+
+/* Ladders (hub, spelling) */
+.rung{border:1.5px solid var(--line)}
+.rung.here{background:#fdeeda}
+.rung.locked{background:#faf7f0}
+
+/* Buttons — hard offset shadows become the soft two-layer family */
+.btn{box-shadow:0 2px 6px rgba(87,57,17,.08),0 10px 24px rgba(87,57,17,.10)}
+.btn.primary{box-shadow:0 2px 6px rgba(46,125,50,.16),0 10px 24px rgba(46,125,50,.14)}
+.btn-start{box-shadow:0 2px 6px rgba(87,57,17,.14),0 12px 26px rgba(87,57,17,.18)}
+.btn-start:active{box-shadow:0 1px 3px rgba(87,57,17,.16),0 5px 12px rgba(87,57,17,.12)}
+.hearbtn{box-shadow:0 2px 6px rgba(87,57,17,.14),0 12px 26px rgba(87,57,17,.18)}
+.hearbtn:active{box-shadow:0 1px 3px rgba(87,57,17,.16),0 5px 12px rgba(87,57,17,.12)}
+
+/* Spelling Bee */
+.lvlcard.locked{background:#faf7f0}
+.locktag{border:1.5px solid var(--line)}
+#spellInput{border:1.5px solid var(--line);background:#ffffff}
+
+/* Test HUD (spelling, math) */
+.timer{background:#172237}
+.progbar{background:#f3efe6}
+
+/* Math Kangaroo — literal muted text + options/dots/review cards */
+header.top p{color:var(--muted)}
+.testcard .sub,.meta{color:var(--muted)}
+.opt{background:#faf7f0;border:1.5px solid var(--line)}
+.opt.sel{background:#fdeeda}
+.dot{border:1.5px solid var(--line)}
+.rev{border:1.5px solid var(--line)}
+
+/* Chess Lab leftovers — its dark theme rules carry higher specificity
+   (html[data-theme="dark"] …) and keep winning in dark mode. */
+.step{background:#faf7f0}
+.soon{background:#faf7f0}

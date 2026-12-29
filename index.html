@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
 <script>function __threeuiStorageImage(...args){const image=new Image(...args);const property=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(image,"src",{configurable:true,get(){return property.get.call(this)},set(value){try{const url=new URL(value,document.baseURI);if(this.crossOrigin===null&&(url.href.startsWith("https://ublctyddhtbgaersvxxb.supabase.co/storage/v1/object/public/threeui-media/scene-images/")||url.origin===new URL(document.baseURI).origin))this.crossOrigin="anonymous"}catch{}property.set.call(this,value)}});return image;}</script>
+<script>
+/* Home-page motion is OFF by default (Nishant, Dec 29, 2026): the page is
+   static unless Vihaan turns it on with the ✨ Motion button in the top nav.
+   Only a saved 'on' adds .motion-on here, before first paint — no flash. */
+try{if(localStorage.getItem('vihaan-motion')==='on')document.documentElement.classList.add('motion-on')}catch(e){}
+</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script>
@@ -193,6 +199,7 @@
     </div>
     <div class="right">
       <button class="theme-toggle" id="theme-toggle" type="button" title="Day / night mode" aria-label="Switch between day and night mode"><span class="tt-ic" aria-hidden="true">☀️</span><span class="tt-tx">Light</span></button>
+      <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false" title="Turn the home page animations on or off">✨ Motion <span class="mt-state">Off</span></button>
       <button class="nft-trigger arcade" id="nft-card-btn" type="button" title="Open Vihaan's 3D Top Trumps Super Card">🃏 CARD</button>
       <button class="mobile-menu-btn arcade metal" id="mobile-nav-toggle" type="button" aria-label="Open Navigation Menu" aria-expanded="false" title="Explore Pages"><span class="m-ic">☰</span> <b>MENU</b></button>
       <button class="term arcade metal" id="termstatus" aria-pressed="false" title="Open Vihaan's machine-readable CRT index"><span class="led"></span><span class="prompt">vihaan@world</span><span class="txt">online</span><span class="cur"></span></button>
@@ -1397,9 +1404,65 @@ window.__sheet = {group, mat, uni, renderer, scene, camera, mesh,
   })();
 })();
 </script>
-  <a class="goku-chat-btn" href="http://AIs-Mac-Studio.local:8377/" title="Chat with Goku — works at home" aria-label="Chat with Goku — works at home">
+  <button type="button" class="goku-chat-btn" id="goku-chat-btn" title="Chat with Goku — works at home" aria-label="Chat with Goku — works at home" aria-haspopup="dialog" aria-expanded="false" aria-controls="goku-chat-panel">
     <img src="assets/goku-avatar.webp" alt="" width="60" height="60">
-  </a>
+  </button>
+  <div class="goku-chat-panel" id="goku-chat-panel" role="dialog" aria-modal="false" aria-label="Chat with Goku" hidden>
+    <div class="goku-panel-head">
+      <img src="assets/goku-avatar.webp" alt="" width="34" height="34">
+      <span class="goku-panel-title">Chat with Goku</span>
+      <button type="button" class="goku-panel-close" id="goku-panel-close" aria-label="Close chat options">✕</button>
+    </div>
+    <p class="goku-panel-q">How do you want to chat?</p>
+    <button type="button" class="goku-panel-opt" id="goku-opt-side">💬 Side chat<span class="goku-panel-opt-sub">Opens in a little window beside this page</span></button>
+    <button type="button" class="goku-panel-opt" id="goku-opt-expand">⛶ Expand<span class="goku-panel-opt-sub">Opens the chat on the whole page</span></button>
+    <p class="goku-panel-note">🏠 Chat only works at home, on our own network.</p>
+  </div>
+  <script>
+  /* Goku chat open modes (Dec 29, 2026): the floating button opens this
+     little panel — Side chat (popup window) or Expand (full page).
+     No iframe: an HTTPS page cannot embed the home-network HTTP chat
+     (tested in Chrome — mixed content blocks it both by name and by IP),
+     so the popup window IS the side chat. If a popup blocker stops the
+     window, we fall back to opening the chat full-page. */
+  (() => {
+    const CHAT_URL = 'http://AIs-Mac-Studio.local:8377/';
+    const btn = document.getElementById('goku-chat-btn');
+    const panel = document.getElementById('goku-chat-panel');
+    if (!btn || !panel) return;
+    const closeBtn = document.getElementById('goku-panel-close');
+    const sideBtn = document.getElementById('goku-opt-side');
+    const expandBtn = document.getElementById('goku-opt-expand');
+    let chatWin = null;
+    function setOpen(open) {
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) sideBtn.focus();
+    }
+    btn.addEventListener('click', () => setOpen(panel.hidden));
+    closeBtn.addEventListener('click', () => { setOpen(false); btn.focus(); });
+    document.addEventListener('click', event => {
+      if (!panel.hidden && !panel.contains(event.target) && event.target !== btn && !btn.contains(event.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); }
+    });
+    expandBtn.addEventListener('click', () => { window.location.href = CHAT_URL; });
+    sideBtn.addEventListener('click', () => {
+      const w = 400, h = 700;
+      const left = Math.max(0, (window.screen.availLeft || 0) + (window.screen.availWidth || window.innerWidth) - w - 16);
+      const top = Math.max(0, (window.screen.availTop || 0) + 16);
+      chatWin = window.open(CHAT_URL, 'gokuSideChat', `popup=yes,width=${w},height=${h},left=${left},top=${top}`);
+      if (chatWin) {
+        chatWin.focus();
+        setOpen(false);
+      } else {
+        /* Popup blocked — fall back to the full-page chat. */
+        window.location.href = CHAT_URL;
+      }
+    });
+  })();
+  </script>
   <script defer src="sub-navs.js"></script>
   <script defer src="assets/home-vinyl.js"></script>
 <script>
@@ -1420,30 +1483,54 @@ window.__sheet = {group, mat, uni, renderer, scene, camera, mesh,
 })();
 </script>
 <script>
-/* Animation pass (UX-PLAN-ANIMATION.md): hero title letter-by-letter reveal.
-   Splits the title's own text into per-letter spans at runtime — the markup
-   and the words never change, and under reduced motion (or no JS) the title
-   is simply the title. Spaces stay real spaces so the line wraps normally. */
+/* Animation pass (UX-PLAN-ANIMATION.md): hero title letter-by-letter reveal,
+   behind Vihaan's ✨ Motion toggle (Nishant, Dec 29, 2026). The title's own
+   text is split into per-letter spans at runtime — the markup and the words
+   never change, and spaces stay real spaces so the line wraps normally —
+   but ONLY while motion is on. Turning motion off settles the letters
+   instantly (CSS under html:not(.motion-on)); turning it back on replays
+   the reveal. Under reduced motion the title is simply the title. */
 (() => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const root = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const h1 = document.querySelector('.sblvl-hero-band .f-h0');
-  if (!h1) return;
-  let i = 0;
-  const split = node => {
-    [...node.childNodes].forEach(child => {
-      if (child.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        for (const ch of child.textContent) {
-          if (ch === ' ') { frag.appendChild(document.createTextNode(' ')); continue; }
-          const s = document.createElement('span');
-          s.className = 'ltr'; s.style.setProperty('--i', i++); s.textContent = ch;
-          frag.appendChild(s);
-        }
-        node.replaceChild(frag, child);
-      } else if (child.nodeType === 1) split(child);
-    });
+  let splitDone = false;
+  const splitTitle = () => {
+    if (splitDone || !h1) return;
+    splitDone = true;
+    let i = 0;
+    const split = node => {
+      [...node.childNodes].forEach(child => {
+        if (child.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          for (const ch of child.textContent) {
+            if (ch === ' ') { frag.appendChild(document.createTextNode(' ')); continue; }
+            const s = document.createElement('span');
+            s.className = 'ltr'; s.style.setProperty('--i', i++); s.textContent = ch;
+            frag.appendChild(s);
+          }
+          node.replaceChild(frag, child);
+        } else if (child.nodeType === 1) split(child);
+      });
+    };
+    split(h1);
   };
-  split(h1);
+  if (root.classList.contains('motion-on') && !reduce) splitTitle();
+  const btn = document.getElementById('motion-toggle');
+  if (!btn) return;
+  const paint = () => {
+    const on = root.classList.contains('motion-on');
+    btn.setAttribute('aria-pressed', String(on));
+    btn.querySelector('.mt-state').textContent = on ? 'On' : 'Off';
+  };
+  paint();
+  btn.addEventListener('click', () => {
+    const on = !root.classList.contains('motion-on');
+    root.classList.toggle('motion-on', on);
+    try { localStorage.setItem('vihaan-motion', on ? 'on' : 'off'); } catch (e) {}
+    if (on && !reduce) splitTitle();
+    paint();
+  });
 })();
 </script>
 </body>

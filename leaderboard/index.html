@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaderboard 🏆 — Vihaan's World</title>
+<style>
+  :root{
+    --ink:#263238; --paper:#fffdf7; --card:#ffffff; --accent:#ef6c00; --accent2:#2e7d32;
+    --soft:#ffe0b2; --line:#e0d7c6; --good:#2e7d32; --chip:#f1e8d8; --muted:#6d5c43;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Segoe UI",system-ui,sans-serif;
+       background:linear-gradient(180deg,#fff8e1,#ffeec9);color:var(--ink);min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+  header.top{text-align:center;padding:10px 0 4px}
+  header.top h1{margin:0;font-size:2.1rem;color:var(--accent)}
+  header.top p{margin:6px 0 0;color:var(--muted)}
+  .backlink{display:inline-block;margin:8px 0;color:var(--accent2);font-weight:700;text-decoration:none}
+  .card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:20px;
+        box-shadow:0 4px 0 var(--line);margin:16px 0}
+  .card h2{margin-top:0}
+  .card .why{color:var(--muted);margin-top:-6px}
+  .rec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .rec .rname{font-weight:800;font-size:1.05rem}
+  .rec .rbest{margin-left:auto;font-size:1.35rem;font-weight:900;color:var(--accent);white-space:nowrap}
+  .rec .rtarget{color:var(--muted);font-weight:700;white-space:nowrap}
+  .bar{height:16px;background:#fbf3df;border:2px solid var(--line);border-radius:999px;overflow:hidden;margin-top:5px}
+  .bar .fill{height:100%;background:linear-gradient(90deg,#ffb74d,var(--accent));border-radius:999px;min-width:0}
+  .bar.green .fill{background:linear-gradient(90deg,#81c784,var(--good))}
+  .bar.blue .fill{background:linear-gradient(90deg,#64b5f6,#1565c0)}
+  .empty{font-size:1.08rem;font-weight:700;background:#fff8ec;border:3px dashed var(--soft);
+         border-radius:16px;padding:14px 16px;text-align:center;margin-top:10px}
+  .race{margin-top:14px}
+  .race-row{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:800}
+  .race-row .who{flex:0 0 152px}
+  .race-row .bar{flex:1;margin-top:0}
+  .race-row .gain{flex:0 0 52px;text-align:right;color:var(--accent)}
+  .race-row.me{background:#ffe9c9;border:2px solid var(--accent);border-radius:12px;padding:4px 8px}
+  .race-row.me .who::after{content:" ⭐ YOU";color:var(--accent);font-size:.8rem;white-space:nowrap}
+  .statrow{display:flex;gap:14px;flex-wrap:wrap;text-align:center;margin-top:6px}
+  .statrow .cell{flex:1;min-width:130px;background:#fff8ec;border:3px solid var(--soft);border-radius:16px;padding:12px}
+  .statrow .num{font-size:1.9rem;font-weight:900;color:var(--accent)}
+  .statrow .lbl{font-weight:700;color:var(--muted);font-size:.95rem}
+  a.door{display:flex;gap:16px;align-items:center;text-decoration:none;color:var(--ink);
+         background:var(--card);border:3px solid var(--line);border-radius:22px;padding:20px;
+         box-shadow:0 5px 0 var(--line);margin:16px 0}
+  a.door:active{transform:translateY(2px);box-shadow:0 3px 0 var(--line)}
+  a.door .dic{font-size:3rem;flex:0 0 auto}
+  a.door h2{margin:0 0 2px;font-size:1.6rem}
+  a.door .hook{font-size:1.08rem}
+  a.door .go{margin-left:auto;font-size:1.8rem;color:var(--accent);flex:0 0 auto}
+  .momnote{color:var(--muted);font-size:.92rem;text-align:center;margin-top:22px}
+  @media (prefers-reduced-motion: no-preference){
+    .card,a.door{animation:pop .25s ease-out}
+    @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
+    .bar .fill{transition:width .8s ease-out}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="../hub/">← Back to Practice Hub</a>
+  <header class="top">
+    <h1>🏆 Leaderboard</h1>
+    <p>Your only rival: yesterday's Vihaan.</p>
+  </header>
+
+  <!-- ♟ CHESS -->
+  <div class="card">
+    <h2>♟️ Chess Records</h2>
+    <p class="why">My ratings and my biggest chess day ever. The bars show how close I am to each target!</p>
+
+    <div class="rec"><span class="rname">US Chess · Regular</span><span class="rbest">810</span><span class="rtarget">🎯 target 900</span></div>
+    <div class="bar"><div class="fill" style="width:90%"></div></div>
+
+    <div class="rec"><span class="rname">US Chess · Quick</span><span class="rbest">817</span><span class="rtarget">🎯 target 900</span></div>
+    <div class="bar"><div class="fill" style="width:91%"></div></div>
+
+    <div class="rec"><span class="rname">US Chess · Online-Regular</span><span class="rbest">782</span><span class="rtarget">🎯 target 900</span></div>
+    <div class="bar"><div class="fill" style="width:87%"></div></div>
+
+    <div class="rec"><span class="rname">Lichess · Classical</span><span class="rbest" id="liClassical">1611</span><span class="rtarget">🎯 next stop 1700</span></div>
+    <div class="bar blue"><div class="fill" id="liClassicalBar" style="width:95%"></div></div>
+
+    <div class="rec"><span class="rname">⭐ Best Tournament Performance</span><span class="rbest">1759</span><span class="rtarget">🎯 next stop 1800</span></div>
+    <div class="bar green"><div class="fill" style="width:98%"></div></div>
+    <p class="why" style="margin-top:6px">DMV Ice-Cold Scholastic · Dec 19, 2026 · 3 wins out of 4!</p>
+
+    <div class="race">
+      <h3 style="margin-bottom:2px">🏁 The Great Race — who climbed most in 2026?</h3>
+      <div class="race-row"><span class="who">🏁 Sanjay</span><div class="bar"><div class="fill" style="width:100%"></div></div><span class="gain">+469</span></div>
+      <div class="race-row me"><span class="who">♟️ Vihaan</span><div class="bar"><div class="fill" style="width:56%"></div></div><span class="gain">+264</span></div>
+      <div class="race-row"><span class="who">Kanishk</span><div class="bar"><div class="fill" style="width:28%"></div></div><span class="gain">+131</span></div>
+      <div class="race-row"><span class="who">Ishaan</span><div class="bar"><div class="fill" style="width:22%"></div></div><span class="gain">+101</span></div>
+    </div>
+  </div>
+
+  <!-- 🦘 MATH -->
+  <div class="card">
+    <h2>🦘 Math Records</h2>
+    <p class="why">My best Kangaroo scores. First place needs a giant score — that's the fun part!</p>
+    <div id="mathBody"></div>
+  </div>
+
+  <!-- 🐝 SPELLING -->
+  <div class="card">
+    <h2>🐝 Spelling Records</h2>
+    <p class="why">My best spelling rounds. A perfect round is 10 out of 10!</p>
+    <div id="spellBody"></div>
+  </div>
+
+  <!-- 🧩 MISTAKE PUZZLES (only shows when the Studio answers) -->
+  <div class="card" id="puzzleCard" style="display:none">
+    <h2>🧩 Mistake Puzzles</h2>
+    <p class="why">Puzzles made from my own chess mistakes — find the better move!</p>
+    <div class="rec"><span class="rname">Puzzles solved</span><span class="rbest" id="pzSolved">0</span><span class="rtarget" id="pzTarget"></span></div>
+    <div class="bar green"><div class="fill" id="pzBar" style="width:0%"></div></div>
+    <a class="door" href="http://AIs-Mac-Studio.local:8378/puzzles" style="margin-bottom:0">
+      <span class="dic">🧩</span>
+      <span>
+        <h2>Play Mistake Puzzles</h2>
+        <span class="hook" id="pzHook">Solve the positions where I went wrong!</span>
+      </span>
+      <span class="go">▶</span>
+    </a>
+    <p class="why" style="margin-top:8px">🏠 Works at home, on our own network.</p>
+  </div>
+
+  <!-- 🔥 PRACTICE -->
+  <div class="card">
+    <h2>🔥 Practice Power</h2>
+    <p class="why">Showing up is the superpower. These numbers grow every time I practise!</p>
+    <div class="statrow">
+      <div class="cell"><div class="num" id="streakNum">0</div><div class="lbl">🔥 day streak<br>🎯 target: 7 — a whole week!</div></div>
+      <div class="cell"><div class="num" id="weekMins">0</div><div class="lbl">⏱️ practice minutes this week<br>🎯 target: 150</div></div>
+      <div class="cell"><div class="num" id="totalAttempts">0</div><div class="lbl">🏁 rounds &amp; tests finished<br>🎯 every finish counts!</div></div>
+    </div>
+    <div class="rec"><span class="rname">🔥 Streak bar</span><span class="rbest" id="streakBest">0 / 7</span><span class="rtarget">days in a row</span></div>
+    <div class="bar"><div class="fill" id="streakBar" style="width:0%"></div></div>
+    <div class="rec"><span class="rname">⏱️ Week minutes bar</span><span class="rbest" id="weekBest">0 / 150</span><span class="rtarget">minutes</span></div>
+    <div class="bar blue"><div class="fill" id="weekBar" style="width:0%"></div></div>
+  </div>
+
+  <p class="momnote">For Papa &amp; Mama: records are saved on this device/browser.</p>
+</div>
+
+<script src="../assets/activity-log.js"></script>
+<script>
+function J(key, fb) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fb : v; } catch (e) { return fb; } }
+function pct(best, target) { if (!target) return 0; var p = Math.round(100 * best / target); return Math.max(0, Math.min(100, p)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function recRow(name, best, bestLabel, targetLabel, percent, barCls) {
+  return '<div class="rec"><span class="rname">' + esc(name) + '</span><span class="rbest">' + esc(bestLabel) +
+    '</span><span class="rtarget">🎯 target ' + esc(targetLabel) + '</span></div>' +
+    '<div class="bar ' + (barCls || '') + '"><div class="fill" style="width:' + percent + '%"></div></div>';
+}
+
+// ---- ♟ chess: Lichess Classical from the chess page's sync storage, else the baked 1611 ----
+(function () {
+  var sync = J('vihaan-chess-sync-v1', null);
+  var rating = (sync && typeof sync.lichess === 'number' && isFinite(sync.lichess)) ? sync.lichess : 1611;
+  document.getElementById('liClassical').textContent = rating;
+  document.getElementById('liClassicalBar').style.width = pct(rating, 1700) + '%';
+})();
+
+// ---- 🦘 math ----
+(function () {
+  var body = document.getElementById('mathBody');
+  var attempts = J('mkAttemptsV1', []);
+  if (!Array.isArray(attempts)) attempts = [];
+  if (!attempts.length) {
+    body.innerHTML = '<div class="empty">No scores yet — your first test is waiting! 🦘</div>';
+    return;
+  }
+  var bestByPaper = {};
+  attempts.forEach(function (a) {
+    if (!a || typeof a.score !== 'number') return;
+    var key = a.paper || 'Math test';
+    if (!bestByPaper[key] || a.score > bestByPaper[key].score) bestByPaper[key] = a;
+  });
+  var order = ['Test 1 · 2025 Paper', 'Test 2 · Ecolier Grade 3'];
+  var names = Object.keys(bestByPaper).sort(function (x, y) {
+    var ix = order.indexOf(x), iy = order.indexOf(y);
+    if (ix < 0) ix = 99; if (iy < 0) iy = 99;
+    return ix - iy || (x < y ? -1 : 1);
+  });
+  var html = '';
+  var overall = null;
+  names.forEach(function (name) {
+    var a = bestByPaper[name];
+    var max = (typeof a.max === 'number' && a.max > 0) ? a.max : 96;
+    var target = (name.indexOf('Test 1') === 0) ? 90 : Math.round(0.9 * max);
+    html += recRow(name, a.score, a.score + ' / ' + max, target + ' / ' + max, pct(a.score, target), 'green');
+    if (!overall || a.score / max > overall.score / overall.max) overall = { score: a.score, max: max };
+  });
+  if (overall) {
+    html += '<div class="rec"><span class="rname">⭐ Best score ever</span><span class="rbest">' +
+      overall.score + ' / ' + overall.max + '</span><span class="rtarget">🏁 tests finished: ' + attempts.length + '</span></div>';
+  }
+  body.innerHTML = html || '<div class="empty">No scores yet — your first test is waiting! 🦘</div>';
+})();
+
+// ---- 🐝 spelling ----
+(function () {
+  var body = document.getElementById('spellBody');
+  var attempts = J('sbAttemptsV1', []);
+  if (!Array.isArray(attempts)) attempts = [];
+  if (!attempts.length) {
+    body.innerHTML = '<div class="empty">Not started yet — your first round is waiting! 🐝</div>';
+    return;
+  }
+  var prog = J('sbProgressV1', { unlocked: 1, best: {} });
+  var unlocked = (prog && typeof prog.unlocked === 'number') ? prog.unlocked : 1;
+  var best = null;
+  attempts.forEach(function (a) {
+    if (!a || typeof a.score !== 'number') return;
+    if (!best || a.score > best.score) best = a;
+    if (a.level && a.score >= 8) unlocked = Math.max(unlocked, a.level + 1);
+  });
+  if (!best) {
+    body.innerHTML = '<div class="empty">Not started yet — your first round is waiting! 🐝</div>';
+    return;
+  }
+  var total = (typeof best.total === 'number' && best.total > 0) ? best.total : 10;
+  var html = recRow('⭐ Best round', best.score, best.score + ' / ' + total, '10 / 10 — a perfect round!', pct(best.score, 10), '');
+  html += '<div class="rec"><span class="rname">🧗 Highest level unlocked</span><span class="rbest">Level ' + unlocked +
+    '</span><span class="rtarget">🏁 rounds played: ' + attempts.length + '</span></div>';
+  // sbStatsV1 arrives with the Gap Hunter update — read it only if it is already here.
+  var stats = J('sbStatsV1', null);
+  if (stats && stats.words) {
+    var winBack = 0;
+    for (var w in stats.words) {
+      if (Object.prototype.hasOwnProperty.call(stats.words, w)) {
+        var s = stats.words[w];
+        if (s && (s.m || 0) > (s.h || 0)) winBack++;
+      }
+    }
+    if (winBack > 0) {
+      html += '<div class="rec"><span class="rname">🎯 Tricky words to win back</span><span class="rbest">' + winBack +
+        '</span><span class="rtarget">the Gap Hunter is on it!</span></div>';
+    }
+  }
+  body.innerHTML = html;
+})();
+
+// ---- 🔥 practice (same numbers the Practice Hub shows) ----
+(function () {
+  var log = window.VihaanActivity ? VihaanActivity.read() : [];
+  var sbAttempts = J('sbAttemptsV1', []);
+  var mkAttempts = J('mkAttemptsV1', []);
+  if (!Array.isArray(sbAttempts)) sbAttempts = [];
+  if (!Array.isArray(mkAttempts)) mkAttempts = [];
+  function dayStr(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  var daySet = {};
+  function noteDay(iso) { if (iso) { var d = new Date(iso); if (!isNaN(d)) { daySet[dayStr(d)] = true; } } }
+  log.forEach(function (e) { noteDay(e.date); });
+  sbAttempts.forEach(function (a) { noteDay(new Date(a.date).toString()); });
+  mkAttempts.forEach(function (a) { noteDay(new Date(a.date).toString()); });
+  var streak = 0;
+  var cursor = new Date();
+  if (!daySet[dayStr(cursor)]) { cursor.setDate(cursor.getDate() - 1); }
+  while (daySet[dayStr(cursor)]) { streak++; cursor.setDate(cursor.getDate() - 1); }
+  var weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+  var weekSecs = 0;
+  log.forEach(function (e) { if (e.kind === 'session' && new Date(e.date).getTime() >= weekAgo) { weekSecs += e.secs || 0; } });
+  var weekMins = Math.round(weekSecs / 60);
+  document.getElementById('streakNum').textContent = streak;
+  document.getElementById('weekMins').textContent = weekMins;
+  document.getElementById('totalAttempts').textContent = sbAttempts.length + mkAttempts.length;
+  document.getElementById('streakBest').textContent = streak + ' / 7';
+  document.getElementById('streakBar').style.width = pct(streak, 7) + '%';
+  document.getElementById('weekBest').textContent = weekMins + ' / 150';
+  document.getElementById('weekBar').style.width = pct(weekMins, 150) + '%';
+})();
+
+// ---- 🧩 mistake puzzles: only if the Studio answers; otherwise the card stays hidden ----
+(function () {
+  var card = document.getElementById('puzzleCard');
+  function show(data) {
+    if (!data || typeof data.solved !== 'number' || typeof data.waiting !== 'number') return;
+    var total = (typeof data.total === 'number') ? data.total : data.solved + data.waiting;
+    document.getElementById('pzSolved').textContent = data.solved;
+    document.getElementById('pzTarget').textContent = '🧩 ' + data.waiting + ' waiting · ' + total + ' puzzles in my bank';
+    document.getElementById('pzBar').style.width = (total > 0 ? pct(data.solved, total) : 0) + '%';
+    document.getElementById('pzHook').textContent = data.waiting > 0
+      ? data.waiting + ' puzzles are waiting for you — solve them all!'
+      : 'All caught up — new puzzles come from new games!';
+    card.style.display = '';
+  }
+  try {
+    if (window.AbortController) {
+      var ctl = new AbortController();
+      var timer = setTimeout(function () { ctl.abort(); }, 2500);
+      fetch('http://AIs-Mac-Studio.local:8378/api/puzzles/counts', { signal: ctl.signal })
+        .then(function (r) { clearTimeout(timer); return r.ok ? r.json() : null; })
+        .then(show)
+        .catch(function () { clearTimeout(timer); });
+    } else {
+      fetch('http://AIs-Mac-Studio.local:8378/api/puzzles/counts')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(show)
+        .catch(function () {});
+    }
+  } catch (e) { /* not at home — card stays hidden */ }
+})();
+
+if (window.VihaanActivity) { VihaanActivity.startSession('hub'); }
+</script>
+</body>
+</html>
