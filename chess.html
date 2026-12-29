@@ -231,7 +231,7 @@
   html[data-theme="light"]{--ch-shadow-lg:0 2px 6px #57391114,0 18px 38px #57391124}
   /* Cards-only flow (Nishant, Dec 28, 2026, 11:57 PM): no door deck —
      every section lives on one scrolling card page. */
-  .os-subview{display:block!important;animation:none;margin-top:30px;scroll-margin-top:16px}
+  .os-subview{display:none}.os-subview.active{display:block;margin-top:22px}
   #view-overview{margin-top:0}
   .home-cards{gap:16px}
   .home-card{min-height:190px;padding:26px 14px;border-width:1.5px;border-radius:22px;box-shadow:var(--ch-shadow-lg)}
@@ -298,6 +298,12 @@
   html[data-theme="light"] .grade-chip[style]{color:white}
   html[data-theme="light"] .grade-strip span{background:#eee8de;color:#586273}
   html[data-theme="light"] :is(.grade-point,.grade-chip):focus-visible{outline-color:#214ca6}
+
+  /* ===== Home grid + click-to-page views (Nishant, Dec 29, 2026, 12:15 AM) ===== */
+  .home-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:10px 18px;min-height:48px;border:1.5px solid var(--ch-line);border-radius:999px;background:var(--ch-card);color:var(--ch-ink);font:800 .95rem var(--sans);text-decoration:none;box-shadow:var(--ch-shadow)}
+  .home-back:hover{outline:2px solid var(--ch-ink);outline-offset:2px}
+  @media(min-width:1150px){.home-cards{grid-template-columns:repeat(5,1fr)}}
+  @media(max-width:560px){.home-card{min-height:134px;padding:16px 10px}.home-card .door-icon{font-size:2.1rem}.home-card strong{font-size:1.05rem}}
 </style>
 </head>
 <body>
@@ -316,14 +322,23 @@
       </div>
     </header>
 
+    <div class="os-subview active" id="view-home">
     <div class="home-cards">
+      <a href="#view-overview" class="home-card"><span class="door-icon">👤</span><strong>Player Profile</strong><span class="desc">Who I am — and my big chess dream.</span></a>
       <a href="gameroom.html" class="home-card"><span class="door-icon">♟</span><strong>Your Game Room</strong><span class="desc">Your wins. Your daily quest. Your road to State.</span></a>
       <a href="tactics.html" class="home-card"><span class="door-icon">🧩</span><strong>Find the Winning Move</strong><span class="desc">12 checkmates from Vihaan's real rated games.</span></a>
       <a href="road-to-state.html" class="home-card"><span class="door-icon">🏁</span><strong>Road to State</strong><span class="desc">Your confirmed tournament details and practice checklist.</span></a>
       <a href="#view-overview" class="home-card"><span class="door-icon">📊</span><strong>Rankings</strong><span class="desc">USCF 810 · Quick 817 · Online 782 · Lichess <span id="rank-lichess">1587</span></span></a>
+      <a href="#view-days" class="home-card"><span class="door-icon">📅</span><strong>My Chess Days</strong><span class="desc">Every day I played — and my thinking grades.</span></a>
+      <a href="#view-loop" class="home-card"><span class="door-icon">🔁</span><strong>My Loop</strong><span class="desc">The lessons I am fixing, one game at a time.</span></a>
+      <a href="#view-gamelab" class="home-card"><span class="door-icon">🧪</span><strong>The Lab</strong><span class="desc">Quests, grades &amp; tests to try.</span></a>
+      <a href="#view-tournaments" class="home-card"><span class="door-icon">🏆</span><strong>Tournaments</strong><span class="desc">My results, my trophies &amp; what's next.</span></a>
+      <a href="#view-qa" class="home-card"><span class="door-icon">🧩</span><strong>My Story</strong><span class="desc">Milestones &amp; questions, answered.</span></a>
+    </div>
     </div>
 
-    <div class="os-subview active" id="view-overview">
+    <div class="os-subview" id="view-overview">
+      <a class="home-back" href="#view-home">← ♟ Chess Home</a>
     <div class="ov-grid">
       <section class="ov-card wide">
         <div class="ov-head"><span class="ov-ic">♟️</span><h3>Player Profile</h3></div>
@@ -404,6 +419,7 @@
     </button>
     </div>
     <div class="os-subview" id="view-days">
+      <a class="home-back" href="#view-home">← ♟ Chess Home</a>
       <section class="panel">
         <h2>📅 My Chess Days</h2>
         <p>Every day I played chess in December — and how long I thought before each move. Grade = thinking, not winning.</p>
@@ -423,6 +439,7 @@
       </section>
     </div>
     <div class="os-subview" id="view-loop">
+      <a class="home-back" href="#view-home">← ♟ Chess Home</a>
       <section class="panel chess-loop-panel" aria-labelledby="loop-title">
         <p class="chart-note">One game at a time. The light grades the move you practiced, not whether you won.</p>
         <h2 id="loop-title">🔁 Vihaan's Self-Improvement Loop</h2>
@@ -431,6 +448,7 @@
       </section>
     </div>
     <div class="os-subview" id="view-tournaments">
+      <a class="home-back" href="#view-home">← ♟ Chess Home</a>
         <!-- Hall of Fame Chess Trophy Spotlight -->
         <div class="panel" style="margin-bottom:20px;background:linear-gradient(135deg,rgba(18,22,32,.95),rgba(30,24,12,.95));border:1.5px solid rgba(255,213,0,.45);box-shadow:0 12px 32px rgba(0,0,0,.5);padding:18px">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px">
@@ -510,6 +528,7 @@
         </div>
     </div>
     <div class="os-subview" id="view-gamelab">
+      <a class="home-back" href="#view-home">← ♟ Chess Home</a>
     <style>
       .lab-glass{background:linear-gradient(135deg,rgba(10,40,38,.92),rgba(8,30,34,.94));border:1.5px solid rgba(45,212,191,.45);box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12)}
       .lab-door{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;text-align:center;font-family:'Geist Mono',monospace;font-weight:700;font-size:14px;color:#a7f3ea;background:rgba(45,212,191,.10);border:2px solid rgba(45,212,191,.5);border-radius:10px;padding:10px 14px;margin:12px 0 4px;letter-spacing:.02em}
@@ -1227,12 +1246,13 @@
     </script>
     <script>
       document.getElementById('labExitChip').addEventListener('click', function(){
-        var home = document.getElementById('view-overview');
-        if (home) home.scrollIntoView({ behavior: 'smooth' });
+        var home = document.getElementById('view-home');
+        if (home) location.hash = 'view-home';
       });
     </script>
     </div>
     <div class="os-subview" id="view-qa">
+      <a class="home-back" href="#view-home">← ♟ Chess Home</a>
     <div class="chess-grid">
       <div class="panel">
         <h3>🧩 Puzzle Milestones</h3>
@@ -1266,20 +1286,33 @@
 <script src="sublevel-os.js"></script>
 <script>
 
-  (function initFlow(){
-    // Cards-only page (Nishant, Dec 28, 2026, 11:57 PM): the door/tab router
-    // is gone. Every section is visible in one scrolling page of cards;
-    // a hash simply anchors to its section (ids kept: view-overview,
-    // view-days, view-loop, view-tournaments, view-gamelab, view-qa).
-    function go(){
-      if (location.hash && location.hash.length > 1) {
-        var el = document.getElementById(location.hash.slice(1));
-        if (el) el.scrollIntoView();
+  (function chessRouter(){
+    // Home = a grid of cards and nothing else (Nishant, Dec 29, 2026,
+    // 12:15 AM): no scrolling page of sections. Each card opens its topic
+    // as its own page — exactly one .os-subview.active at a time. Hashes
+    // ARE the view ids, so deep links (Fresh Drops, Hub) keep working.
+    var VIEWS = ['view-home','view-overview','view-days','view-loop','view-tournaments','view-gamelab','view-qa'];
+    function activate(id, anchor){
+      VIEWS.forEach(function(v){
+        var el = document.getElementById(v);
+        if (el) el.classList.toggle('active', v === id);
+      });
+      if (anchor) { anchor.scrollIntoView(); } else { window.scrollTo(0, 0); }
+    }
+    function route(){
+      var h = (location.hash || '').slice(1);
+      if (!h) { activate('view-home'); return; }
+      if (VIEWS.indexOf(h) >= 0) { activate(h); return; }
+      var el = document.getElementById(h);
+      if (el && el.closest) {
+        var view = el.closest('.os-subview');
+        if (view && VIEWS.indexOf(view.id) >= 0) { activate(view.id, el); return; }
       }
+      activate('view-home');
     }
-    if (location.hash && location.hash.length > 1) {
-      window.addEventListener('load', go);
-    }
+    window.addEventListener('hashchange', route);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', route);
+    route();
   })();
 
   (function lichessLive(){
@@ -1527,7 +1560,7 @@
       var entry = document.getElementById('labDoorEntry');
       if (entry) entry.addEventListener('click', function(){
         var lab = document.getElementById('view-gamelab');
-        if (lab) lab.scrollIntoView({ behavior: 'smooth' });
+        if (lab) location.hash = 'view-gamelab';
       });
     }
     if (document.readyState === 'loading') {
