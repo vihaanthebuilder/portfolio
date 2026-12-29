@@ -1602,3 +1602,35 @@ body.machine #topnav,body.machine #layout{display:none}
   .sblvl-hero-band .f-h0 .ltr{opacity:1;transform:none;animation:none}
   .btn{transition:none}
 }
+
+/* ——— Goku chat open modes (Dec 29, 2026) ———
+   The floating button is now a <button> that opens a small mode panel:
+   Side chat (popup window) or Expand (full page). Panel wears the same
+   dark glass as the top nav pillbar. Button look is unchanged. */
+.goku-chat-btn{padding:0;cursor:pointer;-webkit-appearance:none;appearance:none;font:inherit}
+.goku-chat-panel{position:fixed;right:20px;bottom:92px;z-index:901;width:min(320px,calc(100vw - 32px));
+  background:rgba(17,17,18,.94);-webkit-backdrop-filter:blur(20px) saturate(120%);backdrop-filter:blur(20px) saturate(120%);
+  color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px;
+  box-shadow:0 20px 38px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14);
+  transform-origin:100% 100%;animation:goku-panel-in .28s var(--ease-spring-soft,cubic-bezier(0.34,1.30,0.64,1))}
+.goku-chat-panel[hidden]{display:none}
+@keyframes goku-panel-in{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.goku-panel-head{display:flex;align-items:center;gap:10px}
+.goku-panel-head img{border-radius:50%;border:2px solid var(--yellow);flex:0 0 auto}
+.goku-panel-title{font-family:'Baloo 2',var(--font);font-weight:800;font-size:1.05rem;flex:1}
+.goku-panel-close{width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:.95rem;line-height:1;cursor:pointer;flex:0 0 auto}
+.goku-panel-close:hover{background:rgba(255,255,255,.18)}
+.goku-panel-q{margin:12px 0 10px;font-size:.92rem;color:rgba(255,255,255,.85)}
+.goku-panel-opt{display:block;width:100%;text-align:left;margin:0 0 8px;padding:11px 13px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-weight:700;font-size:1rem;cursor:pointer;transition:background .15s ease,transform .15s ease}
+.goku-panel-opt:hover{background:rgba(255,255,255,.15);transform:translateY(-1px)}
+.goku-panel-opt-sub{display:block;margin-top:2px;font-size:.78rem;font-weight:600;color:rgba(255,255,255,.62)}
+.goku-panel-note{margin:10px 0 0;font-size:.8rem;color:rgba(255,255,255,.68)}
+.goku-panel-close:focus-visible,.goku-panel-opt:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+@media(max-width:560px){
+  .goku-chat-panel{left:16px;right:16px;width:auto;bottom:92px}
+}
+@media(prefers-reduced-motion:reduce){
+  .goku-chat-panel{animation:none}
+  .goku-panel-opt{transition:none}
+  .goku-panel-opt:hover{transform:none}
+}
