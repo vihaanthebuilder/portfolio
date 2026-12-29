@@ -686,7 +686,18 @@ const $ = id => document.getElementById(id);
 
 function fmtTime(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
 
-function loadAttempts(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||[] }catch(e){ return [] } }
+const RECORDED_ATTEMPTS = [
+  {date:"12/29/2026", paper:"Test 1 · 2025 Paper", score:61, max:96, secs:4470,
+   skills:["topology","rotation","comparison","counting","numberwall","tiles","removal","calendar"]}
+];
+function loadAttempts(){
+  let local = [];
+  try{ local = JSON.parse(localStorage.getItem(LS_KEY)) || []; }catch(e){}
+  const attempts = (Array.isArray(local) ? local : []).concat(RECORDED_ATTEMPTS);
+  return attempts.filter((a,i)=>attempts.findIndex(b=>
+    b.paper===a.paper && b.date===a.date && b.score===a.score
+  )===i);
+}
 function saveAttempt(a){ const arr=loadAttempts(); arr.unshift(a); localStorage.setItem(LS_KEY, JSON.stringify(arr.slice(0,30))); }
 
 function mathUnlocked(){ try{ var MP=JSON.parse(localStorage.getItem('mathProgressV1'))||{unlocked:1,best:{}}; var u=MP.unlocked||1; var best={}; loadAttempts().forEach(function(a){ if(!best[a.paper]||a.score>best[a.paper].score) best[a.paper]=a; }); TESTS.forEach(function(t,idx){ var a=best[t.name]; if(a && a.score>=Math.ceil(a.max/2)) u=Math.max(u, idx+2); }); return Math.min(u, TESTS.length); }catch(e){ return TESTS.length; } }
