@@ -358,19 +358,66 @@ let tickerLoopW = 4200;
 const tickerTex = canvasTex(2048, 64, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); }, { nearest: true, repeat: [1, 1] });
 const tickerMask = document.createElement('canvas'); tickerMask.width = 2048; tickerMask.height = 64;
 { const g = tickerMask.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 2048, 64); g.fillStyle = '#fff'; for (let y = 4; y < 64; y += 8) for (let x = 4; x < 2048; x += 8) { g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill(); } }
-function drawTicker(t) {
+/* Now-playing state, polled from the Studio bridge (items 4/6/8,
+   Nishant, Dec 29, 2026). Off-home the poll fails silently and this
+   stays empty: the board and the speaker keep their still faces. */
+let npState = { loaded: false, isPlaying: false, trackId: null, name: null, artists: null, progressMs: null, durationMs: null, fetchedAt: 0 };
+let npFailCount = 0;
+function lyricMeta() {
+  const L = window.WORLD_LYRICS || {};
+  return (npState.trackId && L[npState.trackId]) || null;
+}
+function cleanSongName(n) {
+  return (n || '').replace(/\s*\((?:from|feat)[^)]*\)\s*$/i, '').replace(/\s*-\s*From\s+"[^"]*"\s*$/i, '').trim();
+}
+function boardSongText() {
+  const meta = lyricMeta();
+  const name = (meta ? meta.title : cleanSongName(npState.name)).toUpperCase();
+  const artist = (meta ? meta.artist : (npState.artists || '')).toUpperCase();
+  return '♪ ' + name + (artist ? ' — ' + artist : '');
+}
+function drawTicker() {
   const g = tickerTex.userData.ctx, w = 2048, h = 64;
-  const off = 0; // STATIC — the LED ticker no longer scrolls (Nishant, Dec 29, 2026)
   g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
   if (typeof state !== 'undefined' && state.mode === 'hoop') {
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
     g.font = '700 38px "Geist Mono", monospace';
     g.fillText(`VIHAAN  ·  SCORE ${ball.score}  ·  SHOTS ${ball.shots}`, w / 2, h / 2);
+  } else if (npState.loaded && npState.isPlaying) {
+    // The song line (item 6): fitted by shrinking the dot font, then
+    // truncated with an ellipsis - the board NEVER scrolls.
+    let text = boardSongText();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+    let size = 44;
+    g.font = '700 ' + size + 'px "Geist Mono", monospace';
+    while (size > 15 && g.measureText(text).width > w - 48) { size -= 2; g.font = '700 ' + size + 'px "Geist Mono", monospace'; }
+    if (g.measureText(text).width > w - 48) {
+      while (text.length > 4 && g.measureText(text + '…').width > w - 48) text = text.slice(0, -1);
+      text += '…';
+    }
+    g.fillText(text, w / 2, h / 2 + 2);
   } else {
-    g.drawImage(tickerSrc, off, 0, w, h, 0, 0, w, h);
+    // The fixed home message, drawn from its still source strip.
+    g.drawImage(tickerSrc, 0, 0, w, h, 0, 0, w, h);
   }
   g.globalCompositeOperation = 'multiply'; g.drawImage(tickerMask, 0, 0); g.globalCompositeOperation = 'source-over';
   tickerTex.needsUpdate = true;
+}
+/* The LED board and the arcade marquee are redrawn ONLY when what they
+   show actually changes (item 1): no per-frame redraws, no scrolling,
+   no cycling. Playback, hoop score and arcade game changes are events,
+   not clocks - they swap the content once and it stays put. */
+let boardSig = '__boot__';
+function refreshBoards() {
+  const song = npState.loaded && npState.isPlaying ? boardSongText() : '';
+  const sig = (typeof state !== 'undefined' && state.mode === 'hoop')
+    ? 'hoop:' + ball.score + ':' + ball.shots
+    : song ? 'song:' + song
+    : 'home:' + ((typeof game !== 'undefined' && game.activeGame) || '');
+  if (sig === boardSig) return;
+  boardSig = sig;
+  drawMarquee(0);
+  drawTicker();
 }
 const phoneTex = canvasTex(64, 128, (g, w, h) => { g.fillStyle = '#0b0f1a'; g.fillRect(0, 0, w, h); }, { nearest: true });
 function drawPhone(t) {
@@ -801,9 +848,12 @@ let groundTargetMarker = null;
   const g = personGroup;
   g.position.set(-0.18, BASE + 0.015, -1.05);
   g.rotation.y = -0.28;
-  // Preserve the validated reach envelope; the child-like head and short torso
-  // carry the grade-school proportions without shrinking the leg IK rig.
-  g.scale.setScalar(1.06);
+  // Kid scale (Nishant, Dec 29, 2026): at 1.06 he stood adult-tall
+  // against the room. 0.80 makes him an 8-year-old - about 1.27 world
+  // units head-to-toe. The leg IK, pelvis height and step geometry all
+  // read personGroup.scale, and the few world-space constants that did
+  // not were converted to match (see updateFeet / footDestination).
+  g.scale.setScalar(0.80);
   scene.add(g);
 
   // Ground click target reticle
@@ -945,10 +995,10 @@ let groundTargetMarker = null;
     if (s === -1) { vihaanRig.leftLeg = legG; vihaanLeftLeg = legG; }
     else { vihaanRig.rightLeg = legG; vihaanRightLeg = legG; }
 
-    const hip = V3(0, 0, 0), knee = V3(0.29, -0.01, s * 0.015), ank = V3(0.34, -0.25, s * 0.015);
+    const hip = V3(0, 0, 0), knee = V3(0.30, -0.04, s * 0.015), ank = V3(0.365, -0.345, s * 0.015);
     limb(0.068, hip, knee, jeans, legG);
     sphere(0.066, jeans, knee.x, knee.y, knee.z, legG, 16, 12);
-    const shinMid = V3(0.315, -0.13, s * 0.015);
+    const shinMid = V3(0.335, -0.185, s * 0.015);
     limb(0.054, knee, shinMid, jeans, legG);
     // Keep the lower leg in denim; the white sock-like piece read as a detached boot.
     limb(0.048, shinMid, ank, jeans, legG);
@@ -960,7 +1010,7 @@ let groundTargetMarker = null;
     vihaanRig.feet.push({ side: s, sitting: legG, walking, thigh, shin, joint, position: null, swing: null });
     // High-top sneaker
     const shoeG = new THREE.Group();
-    shoeG.position.set(0.39, -0.28, s * 0.015);
+    shoeG.position.set(0.42, -0.375, s * 0.015);
     legG.add(shoeG);
     const shoeUpper = add(new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.13, 6, 16), redM), shoeG);
     shoeUpper.rotation.z = Math.PI / 2;
@@ -2479,6 +2529,9 @@ function guardedPositionFor(v, x, z) {
   } else if (!onStairs(v.x, v.z) && x < -0.12 && x > STAIR_FLOOR_BOUNDS.minX && z > STAIR_FLOOR_BOUNDS.minZ && z < STAIR_FLOOR_BOUNDS.maxZ) {
     return { x: v.x, z: v.z }; // Leave a whole-shoe margin at the sides and landing back.
   }
+  // Aquarium (Dec 29, 2026): the tank owns the back of the tatami bay -
+  // walkers stay on the floor in front of its glass.
+  if (x > 3.28 && x < 7.97 && z < -3.34) z = -3.34;
   return { x: Math.max(-14, Math.min(12, x)), z: Math.max(-8, Math.min(8, z)) };
 }
 function guardedPosition(x,z){return guardedPositionFor(vihaanState,x,z);}
@@ -2486,8 +2539,9 @@ function footDestination(side, lead = 0) {
   const v = vihaanState;
   const travelYaw = lead && (v.moveDX || v.moveDZ) ? Math.atan2(-v.moveDZ, v.moveDX) : v.yaw;
   const c = Math.cos(travelYaw), sn = Math.sin(travelYaw);
-  let x = v.x + c * lead + sn * side * 0.12;
-  let z = v.z - sn * lead + c * side * 0.12;
+  const lat = 0.1132 * personGroup.scale.y; // feet under the hips, at any scale
+  let x = v.x + c * lead + sn * side * lat;
+  let z = v.z - sn * lead + c * side * lat;
   const bodyOnFlight = onStairs(v.x, v.z);
   const enteringBottom = v.x >= -0.12 && x < 0.23 && x > -0.6 && z > -2.42 && z < -0.73;
   if (!bodyOnFlight && v.x < -0.12) {
@@ -2540,13 +2594,13 @@ function updateFeet(dt, moved) {
         0.2 * Math.abs(Math.atan2(Math.sin(v.yaw - f.yaw), Math.cos(v.yaw - f.yaw))));
       chosen = offsets[1] > offsets[0] ? 1 : 0;
     }
-    const f = feet[chosen], target = footDestination(f.side, moved > 0.0001 ? 0.30 : 0);
+    const f = feet[chosen], target = footDestination(f.side, moved > 0.0001 ? 0.23 : 0);
     const trailing = Math.hypot(f.position.x - target.x, f.position.z - target.z);
     const yawDifference = Math.abs(Math.atan2(Math.sin(v.yaw - f.yaw), Math.cos(v.yaw - f.yaw)));
-    if (!v.isSitting && (trailing > (moved > 0.0001 ? 0.29 : 0.07) || (moved <= 0.0001 && yawDifference > 0.12))) {
+    if (!v.isSitting && (trailing > (moved > 0.0001 ? 0.26 : 0.06) || (moved <= 0.0001 && yawDifference > 0.12))) {
       const height = Math.max(f.position.y, target.y, getWalkHeight(v.x, v.z));
       f.yaw = moved > 0.0001 && (v.moveDX || v.moveDZ) ? Math.atan2(-v.moveDZ, v.moveDX) : v.yaw;
-      f.swing = { from: f.position.clone(), to: target, t: 0, height, duration: onStairs(v.x, v.z) ? 0.30 : 0.24 };
+      f.swing = { from: f.position.clone(), to: target, t: 0, height, duration: onStairs(v.x, v.z) ? 0.32 : 0.22 };
       v.nextFoot = 1 - chosen;
     }
   }
@@ -2555,7 +2609,7 @@ function updateFeet(dt, moved) {
     // Lift vertically before crossing a riser, then lower onto the target tread.
     const travel = THREE.MathUtils.smoothstep(sw.t, 0.22, 0.78);
     f.position.lerpVectors(sw.from, sw.to, travel);
-    const clearance = sw.height + 0.14;
+    const clearance = sw.height + 0.10;
     f.position.y = sw.t < 0.22 ? THREE.MathUtils.lerp(sw.from.y, clearance, THREE.MathUtils.smoothstep(sw.t, 0, 0.22)) : sw.t > 0.78 ? THREE.MathUtils.lerp(clearance, sw.to.y, THREE.MathUtils.smoothstep(sw.t, 0.78, 1)) : clearance;
     if (sw.t === 1) { f.position.copy(sw.to); f.swing = null; }
   }
@@ -2572,9 +2626,20 @@ function updateFeet(dt, moved) {
     const vertical = Math.sqrt(Math.max(0.01, (0.65 * scale) ** 2 - horizontal ** 2));
     reachableY = Math.min(reachableY, f.position.y + 0.105 * scale + vertical - 0.02 * scale);
   }
-  const idealY = Math.min(support + 0.75, reachableY);
+  const idealY = Math.min(support + 0.7075 * scale, reachableY);
   v.standY = v.standY == null ? idealY : Math.min(reachableY, THREE.MathUtils.damp(v.standY, idealY, 16, dt));
-  const standY = v.standY;
+  // Gentle kid bob, locked to the feet: the pelvis rises a touch as the
+  // feet pass each other and settles again at each plant. Small, even,
+  // and driven by the steps themselves - never a free-running wobble.
+  let bobY = 0;
+  if (moved > 0.0001 && feet[0].position && feet[1].position) {
+    const fx = Math.cos(v.yaw), fz = -Math.sin(v.yaw);
+    const r0 = (feet[0].position.x - v.x) * fx + (feet[0].position.z - v.z) * fz;
+    const r1 = (feet[1].position.x - v.x) * fx + (feet[1].position.z - v.z) * fz;
+    const split = Math.min(1, Math.abs(r0 - r1) / 0.34);
+    bobY = 0.010 * (1 - split);
+  }
+  const standY = v.standY + bobY;
   const sitY = v.seat === 'table' ? 0.095 : (v.seat === 'quad' || v.seat === 'skateboard' ? getWalkHeight(v.x, v.z) + 0.73 : BASE + 0.015);
   vihaanRig.sitProgress = THREE.MathUtils.damp(vihaanRig.sitProgress, v.isSitting ? 1 : 0, 12, dt);
   const sp = vihaanRig.sitProgress;
@@ -2802,7 +2867,7 @@ function updateVihaanMovement(dt, t) {
   }
   const distance = Math.hypot(dx, dz), previousX = v.x, previousZ = v.z;
   const riding = quad.riding || skateboard.riding;
-  const maxSpeed = quad.riding ? (onStairs(v.x,v.z) ? 2.1 : 2.8) : skateboard.riding ? (skateboard.grinding ? 2.2 : 1.75) : (onStairs(v.x, v.z) ? 1.15 : Math.min(v.speed, 1.35));
+  const maxSpeed = quad.riding ? (onStairs(v.x,v.z) ? 2.1 : 2.8) : skateboard.riding ? (skateboard.grinding ? 2.2 : 1.75) : (onStairs(v.x, v.z) ? 1.15 : Math.min(v.speed, 1.35)) * (personGroup.scale.y / 1.06);
   const directionYaw = distance > 0.001 ? Math.atan2(-dz, dx) : v.yaw;
   const alignment = distance > 0.001 ? Math.max(0, Math.cos(directionYaw - v.yaw)) : 1;
   const wanted = distance > 0.001 ? (target ? Math.min(maxSpeed, Math.sqrt(6 * distance)) : maxSpeed) : 0;
@@ -2842,7 +2907,7 @@ function updateVihaanMovement(dt, t) {
     for (const f of (riding||v.flight||(v.flightAltitude||0)>.035) ? [] : vihaanRig.feet) {
       if (!f.position || f.swing) continue;
       const reach = Math.hypot(next.x - f.position.x, next.z - f.position.z);
-      const limit = onStairs(v.x, v.z) ? 0.67 : 0.58;
+      const limit = onStairs(v.x, v.z) ? 0.52 : 0.45;
       if (reach > limit) {
         let low = 0, high = allowed;
         for (let i = 0; i < 10; i++) {
@@ -2901,11 +2966,23 @@ function updateVihaanMovement(dt, t) {
     if(quad.riding)updateQuadPose(v.x,v.z,v.yaw);
     if(skateboard.riding){updateSkateboardPose(v.x,v.z,v.yaw);if(skateboard.grinding&&v.x>=-.02){skateboard.grinding=false;v.x=.28;v.z=-.47;v.velocity=Math.max(v.velocity,1.1);}}
   }
-  const sp = vihaanRig.sitProgress, gait = v.isWalking ? Math.sin(v.walkT) : 0;
-  for (const [arm, side] of [[vihaanRig.leftArm, 1], [vihaanRig.rightArm, -1]]) {
+  const sp = vihaanRig.sitProgress;
+  // Arms counter-swing the legs, measured from the feet themselves
+  // (Dec 29, 2026): each arm mirrors its own side's foot, fore-aft.
+  // The old free-running sine drifted out of phase with the actual
+  // footfalls - half the time an arm swung WITH its leg, which read
+  // as a limp. Measured from the feet, the swing cannot drift.
+  const fwdX = Math.cos(v.yaw), fwdZ = -Math.sin(v.yaw);
+  const footRel = (side) => {
+    const f = vihaanRig.feet.find(q => q.side === side);
+    if (!f || !f.position || airborne || riding) return 0;
+    return (f.position.x - v.x) * fwdX + (f.position.z - v.z) * fwdZ;
+  };
+  for (const [arm, footSide] of [[vihaanRig.leftArm, -1], [vihaanRig.rightArm, 1]]) {
     const petPose=petReachTimer.vihaan>0&&arm===vihaanRig.rightArm?-1.1:null;
     const shotPose=shootFollowThrough>0&&arm===vihaanRig.rightArm?-2.15:null;
-    arm.rotation.z = THREE.MathUtils.damp(arm.rotation.z, riding ? -0.34 : shotPose??petPose??(1 - sp) * (-0.7 + side * gait * 0.24), 12, dt);
+    const swing = THREE.MathUtils.clamp(footRel(footSide) * 1.25, -0.32, 0.32);
+    arm.rotation.z = THREE.MathUtils.damp(arm.rotation.z, riding ? -0.34 : shotPose??petPose??(1 - sp) * (-0.7 + swing), 12, dt);
   }
   shootFollowThrough=Math.max(0,shootFollowThrough-dt*1.5);
   vihaanRig.phone.visible = sp > 0.5 && !riding;
@@ -3453,6 +3530,348 @@ function updateSkateboardPose(x,z,yaw=vihaanState.yaw,grinding=skateboard.grindi
 }
 updateSkateboardPose(skateboard.parked.x,skateboard.parked.z,0,false);
 if(TV[0]){skateboard.parked={x:TV[0].group.position.x,y:TV[0].group.position.y+TV[0].h/2+.01,z:TV[0].group.position.z};skateboard.group.position.set(skateboard.parked.x,skateboard.parked.y,skateboard.parked.z);skateboard.lastPose.set(skateboard.parked.x,0,skateboard.parked.z);}
+
+/* ---------- aquarium + lyric speaker (items 2/4/5/8, Dec 29, 2026) ----------
+   A long, low tank wall-to-wall across the tatami bay; the COTODAMA-style
+   lyric speaker sits on top of it with a plain companion box. The fish are
+   the room's ONE allowed moving thing (Nishant's explicit exception).
+   The speaker's glass is a still poster until a song with timed lyrics is
+   actually playing; then it becomes kinetic type, line by line. */
+let playpauseTex = null; let playGlyphShowsPause = false; let paintBtnGlyphRef = null;
+const speakerHit = [];
+const speakerButtons = {};
+let lyricTex = null;
+const lyricView = { sig: '', mode: 'poster', line: -1, word: -1, settle: 1 };
+const AQ = { x0: 3.42, x1: 7.88, zC: -3.92, depth: 0.64, standTop: 0.30, top: 0.96 };
+const aquariumFish = [];
+
+function fitLine(g, text, cx, y, maxW, baseSize) {
+  let s = baseSize;
+  g.font = 'italic 600 ' + s + 'px Georgia, "Times New Roman", serif';
+  while (s > 24 && g.measureText(text).width > maxW) { s -= 3; g.font = 'italic 600 ' + s + 'px Georgia, "Times New Roman", serif'; }
+  let t = text;
+  if (g.measureText(t).width > maxW) { while (t.length > 4 && g.measureText(t + '…').width > maxW) t = t.slice(0, -1); t += '…'; }
+  g.fillText(t, cx, y);
+}
+
+function drawCurrentLine(g, text, wordIdx, settle) {
+  const words = text.split(/\s+/).filter(Boolean);
+  const n = words.length;
+  if (!n) return;
+  const cx = 512;
+  let size = 46, subLines = null;
+  for (const s of [76, 68, 60, 52, 46]) {
+    g.font = 'italic 700 ' + s + 'px Georgia, "Times New Roman", serif';
+    if (g.measureText(text).width <= 920) { size = s; subLines = [words.map((_, i) => i)]; break; }
+  }
+  if (!subLines) {
+    size = 52;
+    g.font = 'italic 700 ' + size + 'px Georgia, "Times New Roman", serif';
+    const linesIdx = [[]]; let cur = '';
+    words.forEach((w, i) => {
+      const trial = cur ? cur + ' ' + w : w;
+      if (g.measureText(trial).width > 920 && linesIdx[linesIdx.length - 1].length) { linesIdx.push([i]); cur = w; }
+      else { linesIdx[linesIdx.length - 1].push(i); cur = trial; }
+    });
+    subLines = linesIdx.slice(0, 2);
+    if (linesIdx.length > 2) subLines[1] = subLines[1].concat(linesIdx.slice(2).flat());
+  }
+  const lineH = size * 1.28;
+  const y0 = 548 - (subLines.length - 1) * lineH / 2;
+  const spaceW = g.measureText(' ').width;
+  g.textBaseline = 'middle';
+  subLines.forEach((idxs, li) => {
+    const total = idxs.reduce((a, wi) => a + g.measureText(words[wi]).width, 0) + spaceW * (idxs.length - 1);
+    let x = cx - total / 2;
+    const y = y0 + li * lineH;
+    for (const wi of idxs) {
+      const wtext = words[wi];
+      const ww = g.measureText(wtext).width;
+      let alpha, yOff = 0;
+      if (wi < wordIdx) alpha = 1;
+      else if (wi === wordIdx) { alpha = 0.45 + 0.55 * settle; yOff = (1 - settle) * 13; }
+      else alpha = 0.10;
+      g.save();
+      g.globalAlpha = alpha;
+      g.textAlign = 'left';
+      g.shadowColor = 'rgba(255,190,90,0.85)';
+      g.shadowBlur = wi <= wordIdx ? 24 : 0;
+      g.fillStyle = '#fff6e2';
+      g.fillText(wtext, x, y + yOff);
+      g.restore();
+      x += ww + spaceW;
+    }
+  });
+  g.globalAlpha = 1; g.shadowBlur = 0; g.textAlign = 'center';
+}
+
+function paintKaraoke(g, meta) {
+  const lines = meta.lines, i = lyricView.line;
+  const prev = i > 0 ? lines[i - 1][1] : '';
+  const next = (i + 1 >= 0 && i + 1 < lines.length) ? lines[i + 1][1] : '';
+  g.shadowBlur = 0;
+  if (prev) { g.fillStyle = 'rgba(255,246,226,0.36)'; fitLine(g, prev, 512, 318, 930, 42); }
+  if (next) { g.fillStyle = 'rgba(255,246,226,0.27)'; fitLine(g, next, 512, 776, 930, 42); }
+  if (i >= 0 && i < lines.length) drawCurrentLine(g, lines[i][1], lyricView.word, lyricView.settle);
+}
+
+function paintLyric(g) {
+  const w = 1024, h = 1024;
+  const bg = g.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#17171c'); bg.addColorStop(0.55, '#0c0c10'); bg.addColorStop(1, '#060607');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  for (const sm of [[300, 330, 300, 0.10], [740, 560, 340, 0.08], [480, 800, 280, 0.06]]) {
+    const rg = g.createRadialGradient(sm[0], sm[1], 0, sm[0], sm[1], sm[2]);
+    rg.addColorStop(0, 'rgba(255,236,200,' + sm[3] + ')'); rg.addColorStop(1, 'rgba(255,236,200,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, w, h);
+  }
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowBlur = 0;
+  const meta = lyricMeta();
+  const hasSong = npState.loaded && !!npState.trackId;
+  const title = hasSong ? (meta ? meta.title : cleanSongName(npState.name)) : "CAN'T STOP THE FEELING!";
+  const artist = hasSong ? (meta ? meta.artist : (npState.artists || '')) : 'JUSTIN TIMBERLAKE · TROLLS';
+  // The song detail, big and bright (item 2) - readable from the room.
+  let ts = 60;
+  g.font = '700 ' + ts + 'px "Geist", Arial, sans-serif';
+  while (ts > 28 && g.measureText('♪ ' + title).width > 950) { ts -= 4; g.font = '700 ' + ts + 'px "Geist", Arial, sans-serif'; }
+  g.shadowColor = 'rgba(255,180,80,0.55)'; g.shadowBlur = 16; g.fillStyle = '#ffdf9e';
+  g.fillText('♪ ' + title, w / 2, 92);
+  g.shadowBlur = 0;
+  if (artist) {
+    let as = 36;
+    const artistUp = artist.toUpperCase();
+    g.font = '600 ' + as + 'px "Geist Mono", monospace';
+    while (as > 18 && g.measureText(artistUp).width > 950) { as -= 2; g.font = '600 ' + as + 'px "Geist Mono", monospace'; }
+    g.fillStyle = 'rgba(255,255,255,0.96)';
+    g.fillText(artistUp, w / 2, 152);
+  }
+  g.fillStyle = 'rgba(255,190,90,0.55)'; g.fillRect(w / 2 - 280, 192, 560, 3);
+  if (lyricView.mode === 'karaoke' && meta) {
+    paintKaraoke(g, meta);
+  } else {
+    g.font = 'italic 600 84px Georgia, "Times New Roman", serif';
+    g.shadowColor = 'rgba(255,190,90,0.85)'; g.shadowBlur = 34; g.fillStyle = '#fff6e2';
+    g.fillText("I got this feelin'", w / 2, 356);
+    g.fillText('inside my bones', w / 2, 474);
+    g.font = 'italic 600 66px Georgia, "Times New Roman", serif'; g.shadowBlur = 26;
+    g.fillText('It goes electric, wavey', w / 2, 606);
+    g.fillText('when I turn it on', w / 2, 714);
+    g.shadowBlur = 0;
+  }
+  g.font = '600 25px "Geist Mono", monospace'; g.fillStyle = 'rgba(255,207,135,0.8)';
+  g.fillText('♪ LIVING WITH LYRICS ♪', w / 2, 884);
+}
+
+function updateLyricDisplay() {
+  if (!lyricTex) return;
+  const meta = lyricMeta();
+  let sig, mode = 'poster', line = -1, word = -1, settle = 1;
+  if (npState.loaded && meta) {
+    mode = 'karaoke';
+    const prog = (npState.progressMs || 0) + (npState.isPlaying ? (performance.now() - npState.fetchedAt) : 0);
+    const lines = meta.lines;
+    for (let k = 0; k < lines.length; k++) { if (prog >= lines[k][0] * 1000) line = k; else break; }
+    if (line >= 0) {
+      const start = lines[line][0] * 1000;
+      const end = (line + 1 < lines.length ? lines[line + 1][0] * 1000 : (npState.durationMs || start + 4000));
+      const words = lines[line][1].split(/\s+/).filter(Boolean);
+      const n = Math.max(1, words.length);
+      const frac = Math.min(0.999, Math.max(0, (prog - start) / Math.max(1, end - start)));
+      word = Math.min(n - 1, Math.floor(frac * n));
+      const wStart = start + (word / n) * (end - start);
+      settle = npState.isPlaying ? Math.min(1, Math.max(0, (prog - wStart) / 300)) : 1;
+    }
+    sig = ['k', npState.trackId, line, word, Math.round(settle * 4), npState.isPlaying ? 1 : 0].join(':');
+  } else if (npState.loaded) {
+    mode = 'song';
+    sig = 'song:' + npState.trackId;
+  } else {
+    sig = 'poster';
+  }
+  lyricView.mode = mode; lyricView.line = line; lyricView.word = word; lyricView.settle = settle;
+  if (sig !== lyricView.sig) {
+    lyricView.sig = sig;
+    paintLyric(lyricTex.userData.ctx);
+    lyricTex.needsUpdate = true;
+  }
+}
+
+/* Bridge link for playback state + the speaker's own buttons. Same
+   home-network path as the side panel; every failure is silent. */
+const BRIDGE_BASES = ['http://AIs-Mac-Studio.local:8377', 'http://192.168.4.57:8377'];
+let bridgeBase = null;
+async function bridgeFetch(path, opts = {}, timeout = 2500) {
+  const bases = bridgeBase ? [bridgeBase].concat(BRIDGE_BASES.filter(b => b !== bridgeBase)) : BRIDGE_BASES;
+  for (const b of bases) {
+    try {
+      const ctl = new AbortController();
+      const to = setTimeout(() => ctl.abort(), timeout);
+      const r = await fetch(b + path, Object.assign({}, opts, { signal: ctl.signal }));
+      clearTimeout(to);
+      if (r) { bridgeBase = b; return r; }
+    } catch (e) { /* not at home / not allowed - stay silent */ }
+  }
+  return null;
+}
+async function pollNowPlaying() {
+  const r = await bridgeFetch('/spotify/now-playing');
+  if (!r || !r.ok) {
+    npFailCount++;
+    if (npFailCount >= 3 && npState.loaded) npState = { loaded: false, isPlaying: false, trackId: null, name: null, artists: null, progressMs: null, durationMs: null, fetchedAt: 0 };
+    return;
+  }
+  try {
+    const d = await r.json();
+    npFailCount = 0;
+    npState = { loaded: !!d.loaded, isPlaying: !!d.isPlaying, trackId: d.trackId || null, name: d.name || null, artists: d.artists || null, progressMs: d.progressMs, durationMs: d.durationMs, fetchedAt: performance.now() };
+  } catch (e) { /* keep the last good state */ }
+}
+setInterval(() => { if (!document.hidden) pollNowPlaying(); }, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollNowPlaying(); });
+pollNowPlaying();
+
+async function speakerControl(action) {
+  const btn = speakerButtons[action];
+  if (btn) btn.userData.pressT = 1;
+  const act = action === 'playpause' ? (npState.isPlaying ? 'pause' : 'play') : action;
+  const r = await bridgeFetch('/api/spotify/control', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: act }) });
+  if (r) setTimeout(pollNowPlaying, 700);
+}
+
+function makeFish(color, size, y, z, speed, phase, range) {
+  const fg = new THREE.Group();
+  const fm = std({ color, roughness: 0.5 });
+  const body = add(new THREE.Mesh(new THREE.SphereGeometry(size, 18, 12), fm), fg);
+  body.scale.set(1.55, 0.72, 0.42);
+  body.castShadow = false;
+  const tailPivot = new THREE.Group();
+  tailPivot.position.set(-size * 1.25, 0, 0);
+  fg.add(tailPivot);
+  const tail = add(new THREE.Mesh(new THREE.ConeGeometry(size * 0.62, size * 1.05, 10), fm), tailPivot);
+  tail.rotation.z = Math.PI / 2; tail.position.x = -size * 0.45; tail.scale.z = 0.35;
+  tail.castShadow = false;
+  const fin = add(new THREE.Mesh(new THREE.ConeGeometry(size * 0.34, size * 0.7, 8), fm), fg);
+  fin.position.set(0, size * 0.7, 0); fin.scale.z = 0.3;
+  fin.castShadow = false;
+  const eyeM = basic({ color: 0x101010 });
+  sphere(size * 0.13, eyeM, size * 0.95, size * 0.18, size * 0.30, fg, 8, 6).castShadow = false;
+  sphere(size * 0.13, eyeM, size * 0.95, size * 0.18, -size * 0.30, fg, 8, 6).castShadow = false;
+  fg.position.set(5.65, y, z);
+  scene.add(fg);
+  aquariumFish.push({ g: fg, tailPivot, y, speed, phase, range });
+  return fg;
+}
+
+/* The fish are the room's one sanctioned motion (item 5): a gentle
+   shared swim - back and forth, turning at the ends, slight drift. */
+function updateAquarium(t, dt) {
+  for (const f of aquariumFish) {
+    const ph = t * f.speed + f.phase;
+    const vx = Math.cos(ph);
+    f.g.position.x = 5.65 + Math.sin(ph) * f.range;
+    f.g.position.y = f.y + Math.sin(t * 0.6 + f.phase * 2) * 0.028;
+    const targetYaw = vx >= 0 ? 0 : Math.PI;
+    let dy = targetYaw - f.g.rotation.y;
+    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    f.g.rotation.y += dy * Math.min(1, dt * 4);
+    f.tailPivot.rotation.y = Math.sin(t * (6 + f.speed * 6) + f.phase) * 0.45;
+  }
+}
+
+function buildAquariumAndSpeaker() {
+  /* ——— the aquarium: a long low tank across the tatami bay ——— */
+  const aq = new THREE.Group(); scene.add(aq);
+  const cx = (AQ.x0 + AQ.x1) / 2, len = AQ.x1 - AQ.x0;
+  box(len, AQ.standTop, AQ.depth + 0.06, std({ color: 0x14151a, roughness: 0.6 }), cx, AQ.standTop / 2, AQ.zC, aq);
+  box(len - 0.06, 0.07, AQ.depth - 0.06, std({ color: 0xb59a68, roughness: 1 }), cx, AQ.standTop + 0.035, AQ.zC, aq);
+  const waterH = AQ.top - AQ.standTop - 0.10;
+  const water = box(len - 0.04, waterH, AQ.depth - 0.04, new THREE.MeshStandardMaterial({ color: 0x2f9e8f, transparent: true, opacity: 0.20, roughness: 0.15, metalness: 0 }), cx, AQ.standTop + 0.05 + waterH / 2, AQ.zC, aq);
+  water.castShadow = false;
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0xcfe8e2, transparent: true, opacity: 0.13, roughness: 0.05, metalness: 0.1 });
+  const gh = AQ.top - AQ.standTop, gy = AQ.standTop + gh / 2;
+  const glassF = box(len, gh, 0.02, glassMat, cx, gy, AQ.zC + AQ.depth / 2, aq); glassF.castShadow = false;
+  const glassB = box(len, gh, 0.02, glassMat, cx, gy, AQ.zC - AQ.depth / 2, aq); glassB.castShadow = false;
+  const glassL = box(0.02, gh, AQ.depth, glassMat, AQ.x0, gy, AQ.zC, aq); glassL.castShadow = false;
+  const glassR = box(0.02, gh, AQ.depth, glassMat, AQ.x1, gy, AQ.zC, aq); glassR.castShadow = false;
+  box(len + 0.06, 0.045, AQ.depth + 0.06, std({ color: 0x0b0b0e, roughness: 0.45, metalness: 0.2 }), cx, AQ.top + 0.02, AQ.zC, aq);
+  const rockM = std({ color: 0x6f6a61, roughness: 0.95 });
+  for (const [rx, rz, rs] of [[3.9, -3.85, 0.13], [4.6, -4.05, 0.09], [6.9, -3.8, 0.15], [7.4, -4.08, 0.10], [5.9, -4.1, 0.08]]) {
+    const rock = add(new THREE.Mesh(new THREE.DodecahedronGeometry(rs, 0), rockM), aq);
+    rock.position.set(rx, AQ.standTop + 0.07 + rs * 0.4, rz);
+    rock.rotation.set(rx * 2.1, rz * 1.3, rx);
+  }
+  const plantM1 = std({ color: 0x2e8b57, roughness: 0.8 }), plantM2 = std({ color: 0x46b96a, roughness: 0.8 });
+  for (const [px, pz, ph, pm] of [[3.75, -4.1, 0.34, plantM1], [4.35, -3.78, 0.26, plantM2], [5.15, -4.12, 0.38, plantM1], [6.35, -3.76, 0.28, plantM2], [7.05, -4.12, 0.33, plantM1], [7.6, -3.8, 0.24, plantM2]]) {
+    for (let b = -1; b <= 1; b++) {
+      const blade = add(new THREE.Mesh(new THREE.ConeGeometry(0.035, ph, 6), pm), aq);
+      blade.position.set(px + b * 0.05, AQ.standTop + 0.07 + ph / 2, pz + (b % 2) * 0.03);
+      blade.rotation.z = b * 0.16;
+      blade.castShadow = false;
+    }
+  }
+  makeFish(0xff8c1a, 0.105, 0.66, -3.86, 0.50, 0.0, 1.85);
+  makeFish(0xffd23e, 0.085, 0.55, -4.02, 0.62, 1.7, 2.00);
+  makeFish(0x3e9bff, 0.095, 0.76, -3.78, 0.44, 3.4, 1.70);
+  makeFish(0xff6fa5, 0.075, 0.60, -3.70, 0.70, 5.1, 2.05);
+  makeFish(0x9b6bff, 0.090, 0.70, -4.08, 0.55, 2.6, 1.90);
+  makeFish(0x2fd4c4, 0.070, 0.50, -3.92, 0.78, 4.2, 2.10);
+  makeFish(0xff5252, 0.100, 0.80, -3.98, 0.47, 0.9, 1.60);
+
+  /* ——— the lyric speaker, on top of the tank (items 2/4/8) ——— */
+  lyricTex = canvasTex(1024, 1024, (g) => { paintLyric(g); });
+  const lyricSpeaker = new THREE.Group();
+  lyricSpeaker.position.set(5.62, AQ.top + 0.04, AQ.zC);
+  scene.add(lyricSpeaker);
+  box(1.42, 0.09, 0.56, std({ color: 0x17181c, roughness: 0.55 }), 0, 0.057, 0, lyricSpeaker);
+  rbox(1.18, 1.18, 0.34, 0.03, std({ color: 0x0b0b0e, roughness: 0.42, metalness: 0.18 }), 0, 0.692, 0, lyricSpeaker);
+  const spkGlass = plane(1.06, 1.06, basic({ map: lyricTex, toneMapped: false }), 0, 0.692, 0.176, lyricSpeaker);
+  spkGlass.castShadow = false;
+  const spkGlow = new THREE.PointLight(0xffe2b0, 1.2, 3.4, 2); spkGlow.position.set(0, 0.72, 0.8); lyricSpeaker.add(spkGlow);
+  // The speaker's own transport buttons (item 8): drawn glyphs on
+  // glowing discs along the glass's lower edge, wired to the bridge.
+  const paintBtnGlyph = (g, kind, playing) => {
+    g.clearRect(0, 0, 128, 128);
+    g.beginPath(); g.arc(64, 64, 55, 0, Math.PI * 2);
+    g.fillStyle = 'rgba(14,12,10,0.88)'; g.fill();
+    g.lineWidth = 5; g.strokeStyle = 'rgba(255,190,90,0.95)'; g.stroke();
+    g.fillStyle = '#ffcf87';
+    const tri = (cx2, dir) => { g.beginPath(); g.moveTo(cx2 - 12 * dir, 44); g.lineTo(cx2 - 12 * dir, 84); g.lineTo(cx2 + 17 * dir, 64); g.closePath(); g.fill(); };
+    if (kind === 'next') { tri(56, 1); g.fillRect(80, 44, 8, 40); }
+    else if (kind === 'previous') { tri(72, -1); g.fillRect(40, 44, 8, 40); }
+    // The middle button shows what a press will do: a pause while
+    // music plays, a play triangle while it is stopped (Dec 29 fix).
+    else if (playing) { g.fillRect(46, 42, 13, 44); g.fillRect(69, 42, 13, 44); }
+    else { tri(60, 1); }
+  };
+  paintBtnGlyphRef = paintBtnGlyph;
+  const mkBtn = (kind, x) => {
+    const tex = canvasTex(128, 128, (g) => { paintBtnGlyph(g, kind, false); });
+    if (kind === 'playpause') playpauseTex = tex;
+    const m = new THREE.Mesh(new THREE.CircleGeometry(0.055, 28), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
+    m.position.set(x, 0.205, 0.184);
+    m.userData.speakerAction = kind;
+    m.userData.pressT = 0;
+    lyricSpeaker.add(m);
+    speakerHit.push(m);
+    speakerButtons[kind] = m;
+    return m;
+  };
+  mkBtn('previous', -0.30); mkBtn('playpause', 0); mkBtn('next', 0.30);
+  /* ——— the plain companion speaker, completing the pair ——— */
+  const companion = new THREE.Group();
+  companion.position.set(4.02, AQ.top + 0.04, AQ.zC);
+  scene.add(companion);
+  box(1.42, 0.09, 0.56, std({ color: 0x17181c, roughness: 0.55 }), 0, 0.057, 0, companion);
+  rbox(1.18, 1.18, 0.34, 0.03, std({ color: 0x0b0b0e, roughness: 0.42, metalness: 0.18 }), 0, 0.692, 0, companion);
+  const grilleTex = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#0a0a0d'; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,0.13)';
+    for (let y = 10; y < h; y += 14) for (let x = 10; x < w; x += 14) { g.beginPath(); g.arc(x, y, 2.6, 0, Math.PI * 2); g.fill(); }
+  });
+  plane(1.02, 1.02, std({ map: grilleTex, roughness: 0.7 }), 0, 0.692, 0.176, companion);
+  const dot = sphere(0.016, basic({ color: 0xffb84d }), 0.42, 0.19, 0.178, companion, 10, 8);
+  dot.castShadow = false;
+}
 (function rightWall() {
   const z = -5.8;
   // Reduced brightness: toneMapped true, soft ambient glow, intensity 1.8 (was 7.0)
@@ -3498,43 +3917,8 @@ if(TV[0]){skateboard.parked={x:TV[0].group.position.x,y:TV[0].group.position.y+T
   neonSwitch.hitMesh = hitMesh;
   neonStringHit.push(hitMesh);
   updateNeonStringVisuals();
-  /* ——— COTODAMA-style lyric speaker (Nishant, Dec 29, 2026): the stack of
-     seven CRTs that stood on this tatami bay is gone. In its place, one
-     Night Black lyric speaker on a low plinth, showing a still moment of
-     Vihaan's Trolls song. The lyric glass is a poster, not a screen — it
-     never scrolls, fades or flickers. ——— */
-  const lyricTex = canvasTex(1024, 1024, (g, w, h) => {
-    const bg = g.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#17171c'); bg.addColorStop(0.55, '#0c0c10'); bg.addColorStop(1, '#060607');
-    g.fillStyle = bg; g.fillRect(0, 0, w, h);
-    for (const sm of [[300, 330, 300, 0.10], [740, 560, 340, 0.08], [480, 800, 280, 0.06]]) {
-      const rg = g.createRadialGradient(sm[0], sm[1], 0, sm[0], sm[1], sm[2]);
-      rg.addColorStop(0, 'rgba(255,236,200,' + sm[3] + ')'); rg.addColorStop(1, 'rgba(255,236,200,0)');
-      g.fillStyle = rg; g.fillRect(0, 0, w, h);
-    }
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '600 34px "Geist Mono", monospace'; g.fillStyle = '#ffcf87';
-    g.fillText('♪  C A N ’ T   S T O P   T H E   F E E L I N G !', w / 2, 118);
-    g.font = 'italic 600 84px Georgia, "Times New Roman", serif';
-    g.shadowColor = 'rgba(255,190,90,0.85)'; g.shadowBlur = 34; g.fillStyle = '#fff6e2';
-    g.fillText('I got this feelin’', w / 2, 330);
-    g.fillText('inside my bones', w / 2, 448);
-    g.font = 'italic 600 66px Georgia, "Times New Roman", serif'; g.shadowBlur = 26;
-    g.fillText('It goes electric, wavey', w / 2, 592);
-    g.fillText('when I turn it on', w / 2, 700);
-    g.shadowBlur = 0;
-    g.font = '600 26px "Geist Mono", monospace'; g.fillStyle = 'rgba(230,230,230,0.55)';
-    g.fillText('J U S T I N   T I M B E R L A K E   ·   T R O L L S', w / 2, 868);
-    g.font = '600 22px "Geist Mono", monospace'; g.fillStyle = 'rgba(255,207,135,0.6)';
-    g.fillText('♪ LIVING WITH LYRICS ♪', w / 2, 918);
-  });
-  const lyricSpeaker = new THREE.Group(); lyricSpeaker.position.set(5.42, 0, -2.78); scene.add(lyricSpeaker);
-  box(1.42, 0.09, 0.56, std({ color: 0x17181c, roughness: 0.55 }), 0, 0.057, 0, lyricSpeaker);
-  rbox(1.18, 1.18, 0.34, 0.03, std({ color: 0x0b0b0e, roughness: 0.42, metalness: 0.18 }), 0, 0.692, 0, lyricSpeaker);
-  const spkGlass = plane(1.06, 1.06, basic({ map: lyricTex, toneMapped: false }), 0, 0.692, 0.176, lyricSpeaker);
-  spkGlass.castShadow = false;
-  const spkGlow = new THREE.PointLight(0xffe2b0, 1.2, 3.4, 2); spkGlow.position.set(0, 0.72, 0.8); lyricSpeaker.add(spkGlow);
-  const tl = new THREE.PointLight(0xdfe8ff, 3, 6, 2); tl.position.set(5.2, 1.0, -1.7); scene.add(tl);
+  buildAquariumAndSpeaker();
+  const tl = new THREE.PointLight(0xdfe8ff, 3, 6, 2); tl.position.set(5.62, 2.3, -2.95); scene.add(tl);
   const pts = [[5.0, 4.6, -2.4], [5.5, 5.3, -2.5], [6.2, 4.8, -2.4], [6.0, 5.7, -2.6], [6.8, 5.2, -2.5], [7.3, 6.0, -2.6], [7.1, 4.9, -2.4]].map(p => V3(...p));
   const curve = new THREE.CatmullRomCurve3(pts);
   const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 96, 0.035, 10, false), matWhite); scene.add(tube);
@@ -4062,6 +4446,7 @@ function pick(e) {
   if (awardHit.length) { state.pickAward = awardHit[0].object.userData.award; return 'trophy'; }
   if (ray.intersectObjects(neonStringHit, false).length) return 'neonString';
   const controlHit=ray.intersectObjects(arcadeControls,false);if(controlHit.length){state.arcadeControl=controlHit[0].object.userData.arcadeAction;return 'arcadeControl';}
+  const spkHit=ray.intersectObjects(speakerHit,false);if(spkHit.length){state.speakerAction=spkHit[0].object.userData.speakerAction;return 'speaker';}
   if (ray.intersectObjects(arcadeHit, false).length) return 'arcade';
   if (ray.intersectObjects(hoopHit, false).length) return 'hoop';
   if (ray.intersectObjects(dogHit, true).length) return 'dog';
@@ -4137,6 +4522,7 @@ canvas.addEventListener('pointerdown', (e) => {
       walkVihaanToChessTable();
       return;
     }
+    if (h === 'speaker') { speakerControl(state.speakerAction); return; }
     if (h) {
       setMode(h, h === 'tv' ? state.pickTV : undefined);
       return;
@@ -4375,7 +4761,11 @@ function render(now) {
     updateVihaanMovement(dt, t);
   }
   gameStep(dt); gameDraw(game.on ? t : 0); // attract screen is a still poster until someone plays (Dec 29, 2026)
-  if (frame % 2 === 1) { drawMarquee(t); drawTicker(t); }
+  refreshBoards();
+  updateLyricDisplay();
+  updateAquarium(t, dt);
+  for (const bk in speakerButtons) { const bb = speakerButtons[bk]; bb.userData.pressT = Math.max(0, Math.min(1, (bb.userData.pressT || 0) - dt * 2.5)); const hov = state.hover === 'speaker' && state.speakerAction === bk ? 0.14 : 0; const bs = 1 + hov + 0.22 * bb.userData.pressT; bb.scale.set(bs, bs, 1); }
+  if (playpauseTex && playGlyphShowsPause !== !!npState.isPlaying) { playGlyphShowsPause = !!npState.isPlaying; const pg = playpauseTex.userData.ctx; if (pg) { paintBtnGlyphRef(pg, 'playpause', playGlyphShowsPause); playpauseTex.needsUpdate = true; } }
   // Pull string physics & comfortable warm neon lighting (reduced brightness & interactive toggle)
   stepNeonSwitch(dt);
   if (neon.plane && neonSwitch.flickerT <= 0) {
