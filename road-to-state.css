@@ -18,3 +18,21 @@ body.road-page{margin:0;background:radial-gradient(ellipse at 50% -20%,#242a37 0
 @media(max-width:1000px){.road-nav{margin-inline:16px;gap:12px}.road-nav .gr-nav-links{gap:10px;flex-wrap:wrap;justify-content:flex-end}.road-nav .gr-nav-links>a{font-size:12px}}
 @media(max-width:760px){.road-nav{margin:10px 12px;padding:10px 12px}.road-nav .gr-nav-links{display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;margin:0;padding:10px;border:1px solid var(--road-border);border-radius:8px;background:#181c24}.road-nav .gr-nav-links.is-open{display:flex;justify-content:flex-start}#road-menu{display:block;margin-left:auto}}
 @media(max-width:560px){.road-main{width:min(100% - 24px,860px);padding-top:18px}.road-hero{padding:28px 0 22px}.road-facts{grid-template-columns:1fr}.road-facts div{padding:10px 0}.road-check label{align-items:flex-start}.road-check input{margin-top:2px}.road-check a{font-size:.8rem}.road-card{border-radius:15px}}
+
+/* ===== Premium pass (Sally addendum 3, Dec 29, 2026): Road to State joins the card
+   system. Depth + radius + 1.5px borders in dark; full light theme (What's New paper)
+   via the shared vihaan-theme key. ===== */
+.road-nav{border-width:1.5px;border-radius:16px;box-shadow:0 2px 6px #0003,0 14px 30px #0005}
+.road-card{border-width:1.5px;border-radius:22px;padding:clamp(24px,4vw,34px);box-shadow:0 2px 6px #0003,0 18px 38px #0006}
+.road-check{border-width:1.5px;border-radius:14px}
+.road-page .theme-toggle{margin-left:10px;min-height:40px;padding:8px 16px;border:1.5px solid var(--road-border);background:transparent;color:inherit;font:inherit;font-weight:800;border-radius:999px;cursor:pointer;white-space:nowrap}
+html[data-theme="light"]{color-scheme:light;--road-bg:#f7f1e7;--road-panel:#fffdf8;--road-border:#d9d1c5;--road-ink:#172237;--road-muted:#667184;--road-gold:#9a6206}
+html[data-theme="light"] body.road-page{background:radial-gradient(ellipse at 50% -20%,rgba(246,207,114,.35) 0,transparent 55%),var(--road-bg)}
+html[data-theme="light"] .road-nav{background:#fffdf8}
+html[data-theme="light"] .road-wordmark{color:#172237}
+html[data-theme="light"] .road-nav .gr-nav-links>a{color:#4a5468}
+html[data-theme="light"] #road-menu{background:#fff8e1;color:#172237}
+html[data-theme="light"] .road-card{background:#fffdf8;box-shadow:0 2px 6px rgba(87,57,17,.08),0 18px 38px rgba(87,57,17,.14)}
+html[data-theme="light"] .road-lead{color:#2a3648}
+html[data-theme="light"] .road-check{background:#fff8e1}
+html[data-theme="light"] .road-check:has(input:checked){background:#fdf0c0;border-color:#d9a441}
