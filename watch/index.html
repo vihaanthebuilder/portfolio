@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watch 📺 — Vihaan's World</title>
+<style>
+  :root{
+    --ink:#263238; --paper:#fffdf7; --card:#ffffff; --accent:#ef6c00; --accent2:#2e7d32;
+    --soft:#ffe0b2; --line:#e0d7c6; --good:#2e7d32; --chip:#f1e8d8; --muted:#6d5c43;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Segoe UI",system-ui,sans-serif;
+       background:linear-gradient(180deg,#fff8e1,#ffeec9);color:var(--ink);min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+  header.top{text-align:center;padding:10px 0 4px}
+  header.top h1{margin:0;font-size:2.1rem;color:var(--accent)}
+  header.top p{margin:6px 0 0;color:var(--muted)}
+  .backlink{display:inline-block;margin:8px 0;color:var(--accent2);font-weight:700;text-decoration:none}
+  .card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:20px;
+        box-shadow:0 4px 0 var(--line);margin:16px 0}
+  .card h2{margin-top:0}
+  .picked{text-align:center;font-size:1.12rem;font-weight:700;background:#fff8ec;
+          border:3px solid var(--soft);border-radius:16px;padding:14px 18px;margin:16px 0}
+  /* ---- player ---- */
+  .playerbox{position:relative;width:100%;aspect-ratio:16/9;background:#263238;border-radius:14px;overflow:hidden}
+  .playerbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .playerempty{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;
+               color:#fff8e1;text-align:center;padding:16px}
+  .playerempty .big{font-size:3rem}
+  .playerempty .msg{font-size:1.15rem;font-weight:700}
+  .nowplaying{margin:12px 2px 0;font-weight:700;font-size:1.05rem;min-height:1.3em}
+  .nowplaying .why{color:var(--muted);font-weight:600}
+  /* ---- chips ---- */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+  .chip{font:inherit;font-weight:800;font-size:.98rem;border:3px solid var(--line);background:var(--card);
+        color:var(--ink);border-radius:999px;padding:7px 15px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+  .chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 0 #bf5700}
+  /* ---- video cards ---- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:14px}
+  .vid{text-align:left;font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--line);
+       border-radius:18px;padding:0 0 14px;overflow:hidden;cursor:pointer;box-shadow:0 4px 0 var(--line);width:100%}
+  .vid:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+  .vid.playing{border-color:var(--accent);box-shadow:0 4px 0 var(--accent)}
+  .thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;background:#000}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+               font-size:2.2rem;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.65)}
+  .thumb .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.78);color:#fff;
+              font-size:.82rem;font-weight:800;border-radius:8px;padding:2px 8px}
+  .thumb .cat{position:absolute;left:8px;top:8px;background:var(--chip);color:var(--muted);
+              font-size:.78rem;font-weight:800;border-radius:999px;padding:3px 10px;border:2px solid var(--line)}
+  .vid .body{display:block;padding:12px 14px 0}
+  .vid h3{margin:0 0 4px;font-size:1.08rem;line-height:1.3}
+  .vid .chan{color:var(--muted);font-weight:700;font-size:.95rem}
+  .vid .why{display:block;margin-top:8px;font-size:.98rem;line-height:1.4}
+  .empty-note{text-align:center;color:var(--muted);font-weight:700;padding:18px}
+  @media (prefers-reduced-motion: no-preference){
+    .card,.vid,.picked{animation:pop .25s ease-out}
+    @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="../">← Back to Vihaan's World</a>
+  <header class="top">
+    <h1>📺 Watch Cool Stuff</h1>
+    <p>Super videos about chess, maths, LEGO, space and more!</p>
+  </header>
+
+  <div class="picked">⭐ Every video on this shelf was picked by Papa and Goku — only the good stuff, just for you!</div>
+
+  <div class="card">
+    <div class="playerbox" id="playerBox">
+      <div class="playerempty" id="playerEmpty">
+        <span class="big">🍿</span>
+        <span class="msg">Pick a video below and it plays right here!</span>
+      </div>
+    </div>
+    <p class="nowplaying" id="nowPlaying"></p>
+  </div>
+
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <p class="empty-note" id="emptyNote" hidden>No videos in this pile yet — try another one! 🎈</p>
+</div>
+
+<script src="../assets/watch-list.js"></script>
+<script>
+var CATS = ["All", "Chess", "Fix My Game", "Maths", "Talks", "LEGO", "Space & Science", "Animals & Nature"];
+var CAT_ICONS = { "Chess": "♟️", "Fix My Game": "🛠️", "Maths": "🦘", "Talks": "🧩", "LEGO": "🧱", "Space & Science": "🚀", "Animals & Nature": "🦁" };
+var list = window.WATCH_LIST || [];
+var activeCat = "All";
+var playingId = null;
+
+var chipsEl = document.getElementById('chips');
+var gridEl = document.getElementById('grid');
+var emptyNote = document.getElementById('emptyNote');
+var playerBox = document.getElementById('playerBox');
+var playerEmpty = document.getElementById('playerEmpty');
+var nowPlaying = document.getElementById('nowPlaying');
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function renderChips() {
+  chipsEl.innerHTML = '';
+  CATS.forEach(function (cat) {
+    var n = cat === "All" ? list.length : list.filter(function (v) { return v.category === cat; }).length;
+    if (!n) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (cat === activeCat ? ' on' : '');
+    b.textContent = (CAT_ICONS[cat] ? CAT_ICONS[cat] + ' ' : '🎬 ') + cat + ' (' + n + ')';
+    b.addEventListener('click', function () { activeCat = cat; renderChips(); renderGrid(); });
+    chipsEl.appendChild(b);
+  });
+}
+
+function renderGrid() {
+  gridEl.innerHTML = '';
+  var shown = list.filter(function (v) { return activeCat === "All" || v.category === activeCat; });
+  emptyNote.hidden = shown.length > 0;
+  shown.forEach(function (v) {
+    var card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'vid' + (v.youtubeId === playingId ? ' playing' : '');
+    card.setAttribute('aria-label', 'Play: ' + v.title);
+    card.innerHTML =
+      '<span class="thumb">' +
+        '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + v.youtubeId + '/hqdefault.jpg">' +
+        '<span class="cat">' + esc(v.category) + '</span>' +
+        '<span class="play">▶️</span>' +
+        '<span class="dur">' + esc(v.duration) + '</span>' +
+      '</span>' +
+      '<span class="body">' +
+        '<h3>' + esc(v.title) + '</h3>' +
+        '<span class="chan">' + esc(v.channel) + '</span>' +
+        '<span class="why">' + esc(v.whyCool) + '</span>' +
+      '</span>';
+    card.addEventListener('click', function () { play(v); });
+    gridEl.appendChild(card);
+  });
+}
+
+function play(v) {
+  playingId = v.youtubeId;
+  playerEmpty.style.display = 'none';
+  var old = playerBox.querySelector('iframe');
+  if (old) old.remove();
+  var f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/' + v.youtubeId + '?rel=0&autoplay=1';
+  f.title = v.title;
+  f.setAttribute('allow', 'accelerometer; autoplay; encrypted-media; picture-in-picture');
+  f.setAttribute('allowfullscreen', '');
+  playerBox.appendChild(f);
+  nowPlaying.innerHTML = '▶️ Now playing: ' + esc(v.title) + ' <span class="why">— ' + esc(v.whyCool) + '</span>';
+  renderGrid();
+  playerBox.scrollIntoView({ block: 'start' });
+}
+
+renderChips();
+renderGrid();
+</script>
+</body>
+</html>

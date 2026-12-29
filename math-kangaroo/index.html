@@ -85,12 +85,13 @@
   <a class="backlink" href="../index.html">← Back to Vihaan's site</a>
   <header class="top">
     <h1>🦘 Math Kangaroo Practice</h1>
-    <p>Real old Ecolier papers for Grade 3 · 24 questions · 75 minutes · score out of 96</p>
+    <p>Practice papers and special tests made for Vihaan · each card shows its own timer and score</p>
   </header>
 
   <!-- START SCREEN -->
   <section id="startScreen">
     <div id="testList"></div>
+    <div class="card testcard"><div><h2>🎯 Gap Hunter — Make My Target Test</h2><div class="sub">A brand-new 10-question test, built just for you</div><div class="meta">It aims at the skills from your last test that need practice · 35 minutes · score out of 40</div></div><button class="btn-start" id="gapBtn">Build my test 🎯</button></div>
     <div class="card attempts" id="attemptsCard">
       <h3>⭐ My past attempts (saved on this device)</h3>
       <div id="attemptsBody"></div>
@@ -126,8 +127,10 @@
       <h2 class="center" id="resTitle">Test finished!</h2>
       <div class="bigscore" id="resScore">0 / 96</div>
       <p class="center" id="resMeta"></p>
+      <p class="center" id="resTarget"></p>
       <div class="center" style="margin-top:12px">
         <button class="btn primary" id="againBtn">Back to test list</button>
+        <button class="btn" id="gapBtn2">🎯 Gap Hunter — Make My Target Test</button>
       </div>
       <div class="review" id="review"></div>
     </div>
@@ -135,12 +138,547 @@
 </div>
 
 <script>
-const TESTS = [{"id": "t2025", "name": "Test 1 · 2025 Paper", "sub": "Math Kangaroo 2025 · Ecolier (Grades 3–4)", "qs": [{"q": "Nico and his little sister are playing with their shells and marbles. Each shell has a value of 6 and each marble has a value of 1. Which picture shows the value 16?", "fig": "fig25/q01.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 4}, {"q": "Kenny the Kangaroo hops from his school to the zoo. He hops like this: ↑ 2, ↖ 2, ↙ 1, ← 4 (see picture). From the zoo, Kenny hops like this: → 3, ↗ 2, ↑ 2. Which house does Kenny land at?", "fig": "fig25/q02.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 0}, {"q": "Mia builds a large cube out of small cubes. While she is building it, she takes a photo at five different times. Which of the five photos shown is the fourth?", "fig": "fig25/q03.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 0}, {"q": "Simona writes the numbers 2, 0, 2 and 5 in the boxes. In what order can she write the numbers so that the calculation produces the biggest result?", "fig": "fig25/q04.webp", "opts": ["0, 2, 2, 5", "0, 5, 2, 2", "2, 5, 2, 0", "5, 0, 2, 2", "5, 2, 0, 2"], "ans": 4}, {"q": "Markus pulls on both ends of each rope at the same time. Which rope forms a knot?", "fig": "fig25/q05.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 2}, {"q": "Larissa has a toy windmill that rotates in the wind (see picture on the right) and then stops. What does it look like now?", "fig": "fig25/q06.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 1}, {"q": "Alex steps on some lines on the ground (see picture on the right). What does the ground look like under his shoe?", "fig": "fig25/q07.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 3}, {"q": "If you add up the numbers on two opposite sides of a die, you always get 7. Which of the pictures can show such a die?", "fig": "fig25/q08.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 0}, {"q": "George has these three poles: Which windmill can he make with them?", "fig": "fig25/q09.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 1}, {"q": "Max draws a large circle in the sand. Lisa adds the letters A, B, C and D. Lisa and Max start at the same time from point A. Lisa goes clockwise around the circle, Max runs anti-clockwise around the circle (see picture). They meet for the first time at point B, then at C, at D and then again at point A. How many times has Max run around the circle by then?", "fig": "fig25/q10.webp", "opts": ["1 time", "2 times", "3 times", "4 times", "5 times"], "ans": 2}, {"q": "Anna, Bonnie and Caspar have some kangaroo cookies on their plates (see picture). There are 15 more cookies left. They distribute these in such a way that each child ends up with the same number of cookies on their plate. How many cookies does Anna get added to her plate?", "fig": "fig25/q11.webp", "opts": ["3", "4", "5", "6", "7"], "ans": 3}, {"q": "In the morning, the five friends Anna, Bob, Cristina, David and Eduard each have a fully charged cell-phone battery. By the evening, Bob has used up as much of his battery as Anna and Cristina combined. Bob's battery is empty. David hasn't used his cell-phone at all. The pictures show the battery levels of the five children. Which of these is the battery level of Eduard's cell phone?", "fig": "fig25/q12.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 1}, {"q": "Two pieces were cut out of a chessboard. Which are they? 1 2 3 4 5", "fig": "fig25/q13.webp", "opts": ["1 and 2", "1 and 5", "3 and 4", "3 and 5", "4 and 5"], "ans": 1}, {"q": "Rudi feeds six sheep in the petting zoo. The six sheep get a total of 210 g of food. Each of the five large sheep gets the same amount, the small one gets twice as much as a large sheep. How much food does the small sheep get?", "fig": "fig25/q14.webp", "opts": ["50 g", "55 g", "60 g", "65 g", "70 g"], "ans": 2}, {"q": "Tom wants to cut the pizza in half in such a way that each half has the same number of tomatoes. There are two ways to do this. Along which lines can he cut?", "fig": "fig25/q15.webp", "opts": ["1 or 3", "1 or 4", "2 or 3", "2 or 4", "3 or 4"], "ans": 3}, {"q": "Eva assembles these two identical parts into a figure. Which of these figures can she not build?", "fig": "fig25/q16.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 4}, {"q": "Six ladybirds each have either 1, 2, 3, 4, 5 or 6 spots. Marta takes four photos each of three different ladybirds. Each ladybird appears equally often in the four photos. You can see the first three photos on the right. How many spots do the three ladybirds in the fourth photo have in total?", "fig": "fig25/q17.webp", "opts": ["10", "11", "12", "13", "14"], "ans": 2}, {"q": "Maria writes the numbers 1, 2, 3, 4, 5, 6 and 7 exactly once onto the number wall. If Maria adds two numbers from the bottom row together, she gets the number that is written exactly in the middle above these two numbers. Which number must she write in the box with the star?", "fig": "fig25/q18.webp", "opts": ["1", "2", "3", "4", "5"], "ans": 3}, {"q": "Tim has laid out a pattern on the floor made of 11 identical tiles (see picture). How long and how wide is one of these tiles?", "fig": "fig25/q19.webp", "opts": ["8 cm × 40 cm", "10 cm × 40 cm", "12 cm × 40 cm", "8 cm × 44 cm", "10 cm × 50 cm"], "ans": 1}, {"q": "Jana writes down how much her toys weigh: 22 g 23 g 25 g 34 g 36 g She wants to divide all her toys into two boxes so that the boxes have the same weight. Which two toys do not go in the same box?", "fig": "fig25/q20.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 2}, {"q": "The picture on the right shows a bracelet with circular, square and triangular gemstones. Lisa removes three neighbouring stones, one of each shape. What bracelet can be created?", "fig": "fig25/q21.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 1}, {"q": "The calendar shown shows the days of the week in a month, but the numbers are missing. If you add the two numbers in the dark grey boxes together, you get 29. What day of the week is the 1st day of the month?", "fig": "fig25/q22.webp", "opts": ["Monday", "Tuesday", "Wednesday", "Thursday", "Sunday"], "ans": 3}, {"q": "Nele folds a piece of paper in half and then in half again (see picture). She cuts four pieces out of the paper. When she unfolds the paper, she sees this pattern. What did the paper look like before she unfolded it?", "fig": "fig25/q23.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 0}, {"q": "To compare the weights of the objects <span class=\"obj obj-sq\">■</span>, <span class=\"obj obj-st\">★</span> and <span class=\"obj obj-ci\">●</span>, Mona uses a beam balance. All objects of one type have the same weight and objects of different types have different weights. The objects can weigh either 1, 2, 3, 4 or 5 kg. How many kg does the <span class=\"obj obj-sq\">■</span> weigh?", "fig": "fig25/q24.webp", "opts": ["1 kg", "2 kg", "3 kg", "4 kg", "5 kg"], "ans": 2}]}, {"id": "tseta", "name": "Test 2 · Ecolier Grade 3", "sub": "Math Kangaroo · Ecolier Grade 3 test paper", "qs": [{"q": "A mushroom grows every day. Mary takes a picture of the mushroom each day from Monday to Friday. Which of these pictures was taken on Tuesday?", "fig": "figB/q01.png", "opts": ["A", "B", "C", "D", "E"], "ans": 4}, {"q": "Which piece completes the pattern?", "fig": "figB/q02.png", "opts": ["A", "B", "C", "D", "E"], "ans": 4}, {"q": "Tysger shades all the squares in the grid where the result is 20. Which shape does he get?", "fig": "figB/q03.png", "opts": ["A", "B", "C", "D", "E"], "ans": 0}, {"q": "Which of the following figures has the largest part shaded?", "fig": "figB/q04.png", "opts": ["A", "B", "C", "D", "E"], "ans": 0}, {"q": "You can make different figures by using these pieces. Which one of the figures below can you make with these pieces?", "fig": "figB/q05a.png", "fig2": "figB/q05.png", "opts": ["A", "B", "C", "D", "E"], "ans": 4}, {"q": "Elli draws the big square with chalk on the pavement. She starts jumping from number 1. Each time she jumps, she always jumps to a number that is 3 more than the number she is standing on. What is the largest number Elli can jump onto?", "fig": "figB/q06.png", "opts": ["11", "14", "18", "19", "24"], "ans": 3}, {"q": "Jorge glues these 6 stickers to the faces of a cube. The pictures shows the cube in two positions. Which sticker is on the opposite face to the duck?", "fig": "figB/q07.png", "opts": ["A", "B", "C", "D", "E"], "ans": 4}, {"q": "Casper has the following 7 pieces. He uses some of these pieces to fully cover this grid without overlap. He uses as many different pieces as possible. How many pieces does Casper use?", "fig": "figB/q08.png", "opts": ["3", "4", "5", "6", "7"], "ans": 2}, {"q": "Cindy colours each region on the pattern either red, blue or yellow. She colours regions that touch each other with different colours. She colours the outer ring (region) of the pattern red. How many regions does Cindy colour red?", "fig": "figB/q09.png", "opts": ["1", "2", "3", "4", "5"], "ans": 2}, {"q": "Loes looks at the pyramid from above. What does Loes see?", "fig": "figB/q10.png", "opts": ["A", "B", "C", "D", "E"], "ans": 2}, {"q": "Dennis ties a dog 1 metre from a corner of a 7 metres by 5 metres hut as shown in the picture using an 11 metres long leash. Dennis places 5 treats as shown. How many of the treats could the dog reach?", "fig": "figB/q11.png", "opts": ["1", "2", "3", "4", "5"], "ans": 3}, {"q": "Lonneke builds a fence using 1 metre long poles. The picture shows a 4 metres long fence. How many poles does Lonneke need to build a 10 metres long fence?", "fig": "figB/q12.png", "opts": ["22", "30", "33", "40", "42"], "ans": 4}, {"q": "Every time the kangaroo goes up 7 steps, the rabbit goes down 3 steps. On which step do they meet?", "fig": "figB/q13.png", "opts": ["53", "60", "63", "70", "73"], "ans": 3}, {"q": "The sum of three numbers is 50. Karin subtracts a secret number from each of these three numbers. She gets 24, 13 and 7 as the results. Which one of the following is one of the original three numbers?", "opts": ["9", "11", "13", "17", "23"], "ans": 0}, {"q": "Amelie wants to build a crown using 10 copies of this token. When two tokens share a side, the corresponding numbers match. Four tokens have already been placed. Which number goes in the triangle marked with an X?", "fig": "figB/q15.png", "opts": ["1", "2", "3", "4", "5"], "ans": 3}, {"q": "Farid has two types of sticks: short ones, measuring 1 cm and long ones, measuring 3 cm. With which of the combinations below can he make a square, without breaking or overlapping the sticks?", "fig": "figB/q16.png", "opts": ["5 short and 2 long", "3 short and 3 long", "6 short", "4 short and 2 long", "6 long"], "ans": 1}, {"q": "A standard dice has 7 as the sum of the dots on opposite faces. The dice is put on the first square as shown and then rolls towards the right. When the dice gets to the last square, what is the total number of dots on the three faces marked with the question marks?", "fig": "figB/q17.png", "opts": ["6", "7", "9", "11", "12"], "ans": 1}, {"q": "6 people each order one scoop of ice cream. They order 3 scoops of vanilla, 2 scoops of chocolate and 1 scoop of lemon. They top the ice creams with 3 cherries, 2 wafers and 1 chocolate chip. They use one topping on each scoop, such that no two ice creams are alike. Which of the following combinations is not possible?", "opts": ["chocolate with a cherry", "vanilla with cherry", "lemon with a wafer", "chocolate with a wafer", "vanilla with a chocolate chip"], "ans": 2}, {"q": "The Queen tries to find out the three names of Rumpelstiltskin's wife. She asks her: \"Are you called Adele Lilly Cleo?\" \"Are you called Adele Laura Cora?\" \"Are you called Abbey Laura Cleo?\" Each time exactly one name and its position was right. What is the name of Rumpelstiltskin's wife?", "opts": ["Abbey Lilly Cora", "Abbey Laura Cora", "Adele Laura Cleo", "Adele Lilly Cora", "Abbey Laura Cleo"], "ans": 0}, {"q": "The teacher writes the numbers from 1 to 8 on the board. The teacher then covers the numbers with triangles, squares and a circle. If you add the four numbers covered by the triangles, the sum is 10. If you add the three numbers covered by the squares, the sum is 20. Which number is covered by the circle?", "fig": "figB/q20.png", "opts": ["3", "4", "5", "6", "7"], "ans": 3}, {"q": "Jane has some pictures of parrots. She wants to colour only the head, tail and wings of each parrot either red, blue or green so that all three colours are used on each picture. She colours one parrot's head red, its wings green and its tail blue. How many more parrots can she colour so that all the parrots are coloured differently?", "opts": ["1", "2", "4", "5", "9"], "ans": 3}, {"q": "Several teams came to the summer Kangaroo camp. Each team has 5 or 6 members. There are 43 people in total. How many teams are at this camp?", "opts": ["4", "6", "7", "8", "9"], "ans": 3}, {"q": "Which key would it be impossible to cut into three different figures of five shaded squares?", "fig": "figB/q23.png", "opts": ["A", "B", "C", "D", "E"], "ans": 1}, {"q": "Ann replaces letters in the calculation KAN – ROO + GA with numbers from 1 to 9 and then calculates the result. The same letters are replaced by the same numbers and different letters by different numbers. What is the largest possible result she could get?", "opts": ["925", "933", "939", "942", "948"], "ans": 3}]}];
+const TESTS = [{"id": "t2025", "name": "Test 1 · 2025 Paper", "sub": "Math Kangaroo 2025 · Ecolier (Grades 3–4)", "qs": [{"q": "Nico and his little sister are playing with their shells and marbles. Each shell has a value of 6 and each marble has a value of 1. Which picture shows the value 16?", "fig": "fig25/q01.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 4, "sk": "pattern"}, {"q": "Kenny the Kangaroo hops from his school to the zoo. He hops like this: ↑ 2, ↖ 2, ↙ 1, ← 4 (see picture). From the zoo, Kenny hops like this: → 3, ↗ 2, ↑ 2. Which house does Kenny land at?", "fig": "fig25/q02.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 0, "sk": "rotation"}, {"q": "Mia builds a large cube out of small cubes. While she is building it, she takes a photo at five different times. Which of the five photos shown is the fourth?", "fig": "fig25/q03.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 0, "sk": "pattern"}, {"q": "Simona writes the numbers 2, 0, 2 and 5 in the boxes. In what order can she write the numbers so that the calculation produces the biggest result?", "fig": "fig25/q04.webp", "opts": ["0, 2, 2, 5", "0, 5, 2, 2", "2, 5, 2, 0", "5, 0, 2, 2", "5, 2, 0, 2"], "ans": 4, "sk": "arithmetic"}, {"q": "Markus pulls on both ends of each rope at the same time. Which rope forms a knot?", "fig": "fig25/q05.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 2, "sk": "topology", "why": "A rope only ties a knot if one end weaves over, under and THROUGH a loop. On the right rope, the end slips through the loop, so pulling both ends ties a knot. The trap: the other ropes look loopy, but their ends never go through a loop — they slide straight out. Follow ONE end of each rope slowly with your eyes."}, {"q": "Larissa has a toy windmill that rotates in the wind (see picture on the right) and then stops. What does it look like now?", "fig": "fig25/q06.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 1, "sk": "rotation", "why": "The windmill turned round like the hands of a clock. Pick ONE special blade — the one that looks different — and follow only that blade as the windmill turns. Where it lands tells you the whole picture. The trap: trying to follow all the blades at once mixes up left and right."}, {"q": "Alex steps on some lines on the ground (see picture on the right). What does the ground look like under his shoe?", "fig": "fig25/q07.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 3, "sk": "pattern"}, {"q": "If you add up the numbers on two opposite sides of a die, you always get 7. Which of the pictures can show such a die?", "fig": "fig25/q08.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 0, "sk": "logic"}, {"q": "George has these three poles: Which windmill can he make with them?", "fig": "fig25/q09.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 1, "sk": "pattern"}, {"q": "Max draws a large circle in the sand. Lisa adds the letters A, B, C and D. Lisa and Max start at the same time from point A. Lisa goes clockwise around the circle, Max runs anti-clockwise around the circle (see picture). They meet for the first time at point B, then at C, at D and then again at point A. How many times has Max run around the circle by then?", "fig": "fig25/q10.webp", "opts": ["1 time", "2 times", "3 times", "4 times", "5 times"], "ans": 2, "sk": "logic"}, {"q": "Anna, Bonnie and Caspar have some kangaroo cookies on their plates (see picture). There are 15 more cookies left. They distribute these in such a way that each child ends up with the same number of cookies on their plate. How many cookies does Anna get added to her plate?", "fig": "fig25/q11.webp", "opts": ["3", "4", "5", "6", "7"], "ans": 3, "sk": "arithmetic"}, {"q": "In the morning, the five friends Anna, Bob, Cristina, David and Eduard each have a fully charged cell-phone battery. By the evening, Bob has used up as much of his battery as Anna and Cristina combined. Bob's battery is empty. David hasn't used his cell-phone at all. The pictures show the battery levels of the five children. Which of these is the battery level of Eduard's cell phone?", "fig": "fig25/q12.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 1, "sk": "comparison", "why": "Bob's battery is empty, and Bob used up Anna's share and Cristina's share put together. So Anna's and Cristina's LEFTOVER batteries must add up to exactly one full battery. David's battery is still full because he used nothing at all. Pair up the leftover levels — the level that cannot be part of a pair that makes 1 full battery is Eduard's."}, {"q": "Two pieces were cut out of a chessboard. Which are they? 1 2 3 4 5", "fig": "fig25/q13.webp", "opts": ["1 and 2", "1 and 5", "3 and 4", "3 and 5", "4 and 5"], "ans": 1, "sk": "pattern"}, {"q": "Rudi feeds six sheep in the petting zoo. The six sheep get a total of 210 g of food. Each of the five large sheep gets the same amount, the small one gets twice as much as a large sheep. How much food does the small sheep get?", "fig": "fig25/q14.webp", "opts": ["50 g", "55 g", "60 g", "65 g", "70 g"], "ans": 2, "sk": "arithmetic"}, {"q": "Tom wants to cut the pizza in half in such a way that each half has the same number of tomatoes. There are two ways to do this. Along which lines can he cut?", "fig": "fig25/q15.webp", "opts": ["1 or 3", "1 or 4", "2 or 3", "2 or 4", "3 or 4"], "ans": 3, "sk": "pattern"}, {"q": "Eva assembles these two identical parts into a figure. Which of these figures can she not build?", "fig": "fig25/q16.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 4, "sk": "pattern"}, {"q": "Six ladybirds each have either 1, 2, 3, 4, 5 or 6 spots. Marta takes four photos each of three different ladybirds. Each ladybird appears equally often in the four photos. You can see the first three photos on the right. How many spots do the three ladybirds in the fourth photo have in total?", "fig": "fig25/q17.webp", "opts": ["10", "11", "12", "13", "14"], "ans": 2, "sk": "counting", "why": "Each ladybird appears in the SAME number of photos. Count how many times each ladybird appears in the first three photos. The fourth photo must top up the ladybirds that appeared fewer times, so in the end every ladybird has appeared equally often. Then add up the spots of just the ladybirds in the fourth photo. The trap: counting one ladybird twice — point at each ladybird as you count it."}, {"q": "Maria writes the numbers 1, 2, 3, 4, 5, 6 and 7 exactly once onto the number wall. If Maria adds two numbers from the bottom row together, she gets the number that is written exactly in the middle above these two numbers. Which number must she write in the box with the star?", "fig": "fig25/q18.webp", "opts": ["1", "2", "3", "4", "5"], "ans": 3, "sk": "numberwall", "why": "Every box in the wall is the sum of the two boxes directly under it, and the numbers 1 to 7 are each used exactly once. Work from the bottom row upwards, and use the top number to check your wall — the middle bottom number gets counted twice in the top sum. If a sum repeats a number you already used, swap two numbers and try again. Slow checking wins this one."}, {"q": "Tim has laid out a pattern on the floor made of 11 identical tiles (see picture). How long and how wide is one of these tiles?", "fig": "fig25/q19.webp", "opts": ["8 cm × 40 cm", "10 cm × 40 cm", "12 cm × 40 cm", "8 cm × 44 cm", "10 cm × 50 cm"], "ans": 1, "sk": "tiles", "why": "Do not guess from how big the picture looks — match the sides instead. In the picture, the long side of one tile is exactly as long as 4 short sides, and the whole pattern's size tells you the rest: one tile is 10 cm × 40 cm. The trap: picking the answer that just looks right instead of counting how many short sides fit along a long side."}, {"q": "Jana writes down how much her toys weigh: 22 g 23 g 25 g 34 g 36 g She wants to divide all her toys into two boxes so that the boxes have the same weight. Which two toys do not go in the same box?", "fig": "fig25/q20.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 2, "sk": "logic"}, {"q": "The picture on the right shows a bracelet with circular, square and triangular gemstones. Lisa removes three neighbouring stones, one of each shape. What bracelet can be created?", "fig": "fig25/q21.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 1, "sk": "removal", "why": "The stones repeat in a pattern around the bracelet. Lisa removes three neighbours — one circle, one square and one triangle — and the two ends join up. Count how many of each shape are left, then rebuild the repeating pattern starting from a stone you are sure about. The trap: forgetting that the ends join, so the pattern continues across the join."}, {"q": "The calendar shown shows the days of the week in a month, but the numbers are missing. If you add the two numbers in the dark grey boxes together, you get 29. What day of the week is the 1st day of the month?", "fig": "fig25/q22.webp", "opts": ["Monday", "Tuesday", "Wednesday", "Thursday", "Sunday"], "ans": 3, "sk": "calendar", "why": "Boxes in the same column of a calendar are always exactly 7 days apart — one week. The two dark-grey numbers add to 29 and sit one week apart, so they must be 11 and 18. From there, count backwards week by week to find which weekday holds the 1st. The trap: counting rows or days one by one instead of jumping in weeks of 7."}, {"q": "Nele folds a piece of paper in half and then in half again (see picture). She cuts four pieces out of the paper. When she unfolds the paper, she sees this pattern. What did the paper look like before she unfolded it?", "fig": "fig25/q23.webp", "opts": ["A", "B", "C", "D", "E"], "ans": 0, "sk": "pattern"}, {"q": "To compare the weights of the objects <span class=\"obj obj-sq\">■</span>, <span class=\"obj obj-st\">★</span> and <span class=\"obj obj-ci\">●</span>, Mona uses a beam balance. All objects of one type have the same weight and objects of different types have different weights. The objects can weigh either 1, 2, 3, 4 or 5 kg. How many kg does the <span class=\"obj obj-sq\">■</span> weigh?", "fig": "fig25/q24.webp", "opts": ["1 kg", "2 kg", "3 kg", "4 kg", "5 kg"], "ans": 2, "sk": "comparison"}], "target": 90}, {"id": "tseta", "name": "Test 2 · Ecolier Grade 3", "sub": "Math Kangaroo · Ecolier Grade 3 test paper", "qs": [{"q": "A mushroom grows every day. Mary takes a picture of the mushroom each day from Monday to Friday. Which of these pictures was taken on Tuesday?", "fig": "figB/q01.png", "opts": ["A", "B", "C", "D", "E"], "ans": 4, "sk": "pattern"}, {"q": "Which piece completes the pattern?", "fig": "figB/q02.png", "opts": ["A", "B", "C", "D", "E"], "ans": 4, "sk": "pattern"}, {"q": "Tysger shades all the squares in the grid where the result is 20. Which shape does he get?", "fig": "figB/q03.png", "opts": ["A", "B", "C", "D", "E"], "ans": 0, "sk": "arithmetic"}, {"q": "Which of the following figures has the largest part shaded?", "fig": "figB/q04.png", "opts": ["A", "B", "C", "D", "E"], "ans": 0, "sk": "pattern"}, {"q": "You can make different figures by using these pieces. Which one of the figures below can you make with these pieces?", "fig": "figB/q05a.png", "fig2": "figB/q05.png", "opts": ["A", "B", "C", "D", "E"], "ans": 4, "sk": "pattern"}, {"q": "Elli draws the big square with chalk on the pavement. She starts jumping from number 1. Each time she jumps, she always jumps to a number that is 3 more than the number she is standing on. What is the largest number Elli can jump onto?", "fig": "figB/q06.png", "opts": ["11", "14", "18", "19", "24"], "ans": 3, "sk": "arithmetic"}, {"q": "Jorge glues these 6 stickers to the faces of a cube. The pictures shows the cube in two positions. Which sticker is on the opposite face to the duck?", "fig": "figB/q07.png", "opts": ["A", "B", "C", "D", "E"], "ans": 4, "sk": "rotation"}, {"q": "Casper has the following 7 pieces. He uses some of these pieces to fully cover this grid without overlap. He uses as many different pieces as possible. How many pieces does Casper use?", "fig": "figB/q08.png", "opts": ["3", "4", "5", "6", "7"], "ans": 2, "sk": "pattern"}, {"q": "Cindy colours each region on the pattern either red, blue or yellow. She colours regions that touch each other with different colours. She colours the outer ring (region) of the pattern red. How many regions does Cindy colour red?", "fig": "figB/q09.png", "opts": ["1", "2", "3", "4", "5"], "ans": 2, "sk": "logic"}, {"q": "Loes looks at the pyramid from above. What does Loes see?", "fig": "figB/q10.png", "opts": ["A", "B", "C", "D", "E"], "ans": 2, "sk": "rotation"}, {"q": "Dennis ties a dog 1 metre from a corner of a 7 metres by 5 metres hut as shown in the picture using an 11 metres long leash. Dennis places 5 treats as shown. How many of the treats could the dog reach?", "fig": "figB/q11.png", "opts": ["1", "2", "3", "4", "5"], "ans": 3, "sk": "tiles"}, {"q": "Lonneke builds a fence using 1 metre long poles. The picture shows a 4 metres long fence. How many poles does Lonneke need to build a 10 metres long fence?", "fig": "figB/q12.png", "opts": ["22", "30", "33", "40", "42"], "ans": 4, "sk": "counting"}, {"q": "Every time the kangaroo goes up 7 steps, the rabbit goes down 3 steps. On which step do they meet?", "fig": "figB/q13.png", "opts": ["53", "60", "63", "70", "73"], "ans": 3, "sk": "arithmetic"}, {"q": "The sum of three numbers is 50. Karin subtracts a secret number from each of these three numbers. She gets 24, 13 and 7 as the results. Which one of the following is one of the original three numbers?", "opts": ["9", "11", "13", "17", "23"], "ans": 0, "sk": "arithmetic"}, {"q": "Amelie wants to build a crown using 10 copies of this token. When two tokens share a side, the corresponding numbers match. Four tokens have already been placed. Which number goes in the triangle marked with an X?", "fig": "figB/q15.png", "opts": ["1", "2", "3", "4", "5"], "ans": 3, "sk": "pattern"}, {"q": "Farid has two types of sticks: short ones, measuring 1 cm and long ones, measuring 3 cm. With which of the combinations below can he make a square, without breaking or overlapping the sticks?", "fig": "figB/q16.png", "opts": ["5 short and 2 long", "3 short and 3 long", "6 short", "4 short and 2 long", "6 long"], "ans": 1, "sk": "tiles"}, {"q": "A standard dice has 7 as the sum of the dots on opposite faces. The dice is put on the first square as shown and then rolls towards the right. When the dice gets to the last square, what is the total number of dots on the three faces marked with the question marks?", "fig": "figB/q17.png", "opts": ["6", "7", "9", "11", "12"], "ans": 1, "sk": "rotation"}, {"q": "6 people each order one scoop of ice cream. They order 3 scoops of vanilla, 2 scoops of chocolate and 1 scoop of lemon. They top the ice creams with 3 cherries, 2 wafers and 1 chocolate chip. They use one topping on each scoop, such that no two ice creams are alike. Which of the following combinations is not possible?", "opts": ["chocolate with a cherry", "vanilla with cherry", "lemon with a wafer", "chocolate with a wafer", "vanilla with a chocolate chip"], "ans": 2, "sk": "logic"}, {"q": "The Queen tries to find out the three names of Rumpelstiltskin's wife. She asks her: \"Are you called Adele Lilly Cleo?\" \"Are you called Adele Laura Cora?\" \"Are you called Abbey Laura Cleo?\" Each time exactly one name and its position was right. What is the name of Rumpelstiltskin's wife?", "opts": ["Abbey Lilly Cora", "Abbey Laura Cora", "Adele Laura Cleo", "Adele Lilly Cora", "Abbey Laura Cleo"], "ans": 0, "sk": "comparison"}, {"q": "The teacher writes the numbers from 1 to 8 on the board. The teacher then covers the numbers with triangles, squares and a circle. If you add the four numbers covered by the triangles, the sum is 10. If you add the three numbers covered by the squares, the sum is 20. Which number is covered by the circle?", "fig": "figB/q20.png", "opts": ["3", "4", "5", "6", "7"], "ans": 3, "sk": "arithmetic"}, {"q": "Jane has some pictures of parrots. She wants to colour only the head, tail and wings of each parrot either red, blue or green so that all three colours are used on each picture. She colours one parrot's head red, its wings green and its tail blue. How many more parrots can she colour so that all the parrots are coloured differently?", "opts": ["1", "2", "4", "5", "9"], "ans": 3, "sk": "counting"}, {"q": "Several teams came to the summer Kangaroo camp. Each team has 5 or 6 members. There are 43 people in total. How many teams are at this camp?", "opts": ["4", "6", "7", "8", "9"], "ans": 3, "sk": "arithmetic"}, {"q": "Which key would it be impossible to cut into three different figures of five shaded squares?", "fig": "figB/q23.png", "opts": ["A", "B", "C", "D", "E"], "ans": 1, "sk": "pattern"}, {"q": "Ann replaces letters in the calculation KAN – ROO + GA with numbers from 1 to 9 and then calculates the result. The same letters are replaced by the same numbers and different letters by different numbers. What is the largest possible result she could get?", "opts": ["925", "933", "939", "942", "948"], "ans": 3, "sk": "logic"}], "target": 90}];
 const LETTERS = ['A','B','C','D','E'];
-const TIME_LIMIT = 75*60;
+const NEW_TESTS = [
+ {
+  "id": "tgap",
+  "name": "Test 3 · Gap Filler",
+  "sub": "Made for Vihaan · practises the tricky patterns from Test 1",
+  "mins": 40,
+  "pts": [
+   3,
+   3,
+   3,
+   3,
+   4,
+   4,
+   4,
+   4,
+   5,
+   5,
+   5,
+   5
+  ],
+  "target": 43,
+  "open": true,
+  "qs": [
+   {
+    "q": "The pinwheel in the picture has four coloured blades: red at the top, blue on the right, green at the bottom and yellow on the left. The wind turns the pinwheel by a half turn. Which colour is at the top now?",
+    "figHTML": "<svg width=\"130\" height=\"130\" viewBox=\"0 0 120 120\"><path d=\"M60 60 L60 8 A52 52 0 0 1 112 60 Z\" fill=\"#e53935\"/><path d=\"M60 60 L112 60 A52 52 0 0 1 60 112 Z\" fill=\"#1e88e5\"/><path d=\"M60 60 L60 112 A52 52 0 0 1 8 60 Z\" fill=\"#43a047\"/><path d=\"M60 60 L8 60 A52 52 0 0 1 60 8 Z\" fill=\"#fdd835\"/><circle cx=\"60\" cy=\"60\" r=\"9\" fill=\"#ffffff\" stroke=\"#263238\" stroke-width=\"2\"/></svg>",
+    "opts": [
+     "Red",
+     "Blue",
+     "Green",
+     "Yellow",
+     "Purple"
+    ],
+    "ans": 2,
+    "sk": "rotation",
+    "why": "A half turn swaps the top and bottom blades. The green blade was at the bottom, so after half a turn it is at the top. When something turns, follow just one blade at a time."
+   },
+   {
+    "q": "Leo's flag has stripes from left to right: blue, white and red. There is a star in the top-left corner of the flag. Leo looks at the flag in a mirror. Where is the star in the mirror picture?",
+    "figHTML": "<svg width=\"150\" height=\"96\" viewBox=\"0 0 150 96\"><rect x=\"2\" y=\"2\" width=\"48\" height=\"92\" fill=\"#1e88e5\"/><rect x=\"50\" y=\"2\" width=\"48\" height=\"92\" fill=\"#ffffff\"/><rect x=\"98\" y=\"2\" width=\"48\" height=\"92\" fill=\"#e53935\"/><rect x=\"2\" y=\"2\" width=\"144\" height=\"92\" fill=\"none\" stroke=\"#263238\" stroke-width=\"3\"/><text x=\"26\" y=\"36\" font-size=\"24\" text-anchor=\"middle\" fill=\"#f9a825\">★</text></svg>",
+    "opts": [
+     "top-left corner",
+     "top-right corner",
+     "bottom-left corner",
+     "bottom-right corner",
+     "in the middle"
+    ],
+    "ans": 1,
+    "sk": "rotation",
+    "why": "A mirror swaps left and right, but it does not swap top and bottom. The star was at the top-left, so in the mirror it is at the top-right. Mirrors only flip sideways!"
+   },
+   {
+    "q": "Beads are being threaded in a pattern: 🔴 🔴 🟦 🔴 🔴 🟦 🔴 🔴 … What bead comes next?",
+    "opts": [
+     "🔴 a red circle",
+     "🟦 a blue square",
+     "🟢 a green circle",
+     "🔺 a red triangle",
+     "⭐ a yellow star"
+    ],
+    "ans": 1,
+    "sk": "pattern",
+    "why": "The pattern repeats every three beads: two red circles, then one blue square. Beads 7 and 8 start a new group with two red circles, so bead 9 is the blue square. Always look for the repeating group."
+   },
+   {
+    "q": "A ribbon is made of 3 big squares and 3 small squares that take turns: big, small, big, small, big, small. The whole ribbon is 54 cm long. Each big square is twice as wide as a small square. How wide is one small square?",
+    "opts": [
+     "4 cm",
+     "5 cm",
+     "6 cm",
+     "8 cm",
+     "9 cm"
+    ],
+    "ans": 2,
+    "sk": "tiles",
+    "why": "Count in small-square units. Each big square is worth 2 units, so the ribbon is 3 × 2 + 3 = 9 units long. 54 ÷ 9 = 6, so one small square is 6 cm wide (and a big one is 12 cm)."
+   },
+   {
+    "q": "A spinner arrow points to 12. First it turns a quarter turn clockwise, then a half turn, then a quarter turn anticlockwise. Which number does the arrow point to now?",
+    "figHTML": "<svg width=\"130\" height=\"130\" viewBox=\"0 0 120 120\"><circle cx=\"60\" cy=\"60\" r=\"54\" fill=\"#ffffff\" stroke=\"#263238\" stroke-width=\"3\"/><text x=\"60\" y=\"20\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\">12</text><text x=\"106\" y=\"65\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\">3</text><text x=\"60\" y=\"112\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\">6</text><text x=\"14\" y=\"65\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\">9</text><polygon points=\"60,24 52,44 68,44\" fill=\"#ef6c00\"/><rect x=\"57\" y=\"44\" width=\"6\" height=\"16\" fill=\"#ef6c00\"/></svg>",
+    "opts": [
+     "12",
+     "3",
+     "6",
+     "9",
+     "10"
+    ],
+    "ans": 2,
+    "sk": "rotation",
+    "why": "Add the turns together: a quarter turn clockwise, then a half turn, then a quarter turn anticlockwise — the two quarter turns cancel out, leaving just the half turn. Half a turn from 12 lands on 6."
+   },
+   {
+    "q": "A bracelet has these stones in a repeating pattern: 🔵 🔺 🟨 🔵 🔺 🟨 🔵 🔺 🟨 🔵 🔺. Arjun removes three neighbouring stones — one of each shape — and joins the ends. How many yellow squares 🟨 are on the bracelet now?",
+    "opts": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "ans": 1,
+    "sk": "removal",
+    "why": "Count the yellow squares first: the pattern 🔵 🔺 🟨 repeats, so a yellow square comes at stones 3, 6 and 9 — that is 3 squares. Arjun removes exactly one yellow square, so 3 − 1 = 2 are left."
+   },
+   {
+    "q": "Four jars hold different numbers of marbles. Ana has more marbles than Ben. Cara has fewer marbles than Ben. Dan has more marbles than Ana. Who has the fewest marbles?",
+    "opts": [
+     "Ana",
+     "Ben",
+     "Cara",
+     "Dan",
+     "They all have the same"
+    ],
+    "ans": 2,
+    "sk": "comparison",
+    "why": "Build a chain: Dan has more than Ana, Ana has more than Ben, and Ben has more than Cara. So the chain is Dan > Ana > Ben > Cara, and the end of the chain — Cara — has the fewest marbles."
+   },
+   {
+    "q": "Three kittens wear collars with bells: Milo has 3 bells, Nala has 5 bells and Oto has 6 bells. A photographer takes photos of the kittens. Photo 1 shows Milo and Nala. Photo 2 shows Nala and Oto. Photo 3 shows Milo, Nala and Oto. After one more photo, every kitten will have appeared in exactly the same number of photos. How many bells are in the fourth photo in total?",
+    "opts": [
+     "6",
+     "8",
+     "9",
+     "11",
+     "14"
+    ],
+    "ans": 2,
+    "sk": "counting",
+    "why": "Count how often each kitten appears: Milo 2 times, Nala 3 times, Oto 2 times. To make all the counts equal, the fourth photo must top up Milo and Oto, because Nala is already at 3. Their bells add to 3 + 6 = 9. Count kitten by kitten so nobody is counted twice."
+   },
+   {
+    "q": "The 5th of March is a Wednesday. Which day of the week is the 29th of March?",
+    "opts": [
+     "Friday",
+     "Saturday",
+     "Sunday",
+     "Tuesday",
+     "Wednesday"
+    ],
+    "ans": 1,
+    "sk": "calendar",
+    "why": "From the 5th to the 29th is 24 days. 24 days is exactly 3 weeks and 3 extra days. Three weeks after a Wednesday is a Wednesday again, and 3 more days make Saturday."
+   },
+   {
+    "q": "Maria writes the numbers 1, 2, 3, 4, 5, 6 and 7 exactly once onto this number wall. Each box in the top row is the sum of the two boxes directly under it. The first box of the bottom row holds 3. Which number must go in the box with the star?",
+    "figHTML": "<svg width=\"290\" height=\"170\" viewBox=\"0 0 290 170\"><rect x=\"10\" y=\"112\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"42\" y=\"142\" font-size=\"20\" text-anchor=\"middle\" fill=\"#263238\">3</text><rect x=\"80\" y=\"112\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"112\" y=\"142\" font-size=\"20\" text-anchor=\"middle\" fill=\"#263238\">?</text><rect x=\"150\" y=\"112\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"182\" y=\"142\" font-size=\"20\" text-anchor=\"middle\" fill=\"#263238\">?</text><rect x=\"220\" y=\"112\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"252\" y=\"142\" font-size=\"20\" text-anchor=\"middle\" fill=\"#263238\">?</text><rect x=\"45\" y=\"58\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"77\" y=\"88\" font-size=\"20\" text-anchor=\"middle\" fill=\"#263238\">?</text><rect x=\"115\" y=\"58\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"147\" y=\"90\" font-size=\"24\" text-anchor=\"middle\" fill=\"#ef6c00\">★</text><rect x=\"185\" y=\"58\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"217\" y=\"88\" font-size=\"20\" text-anchor=\"middle\" fill=\"#263238\">?</text></svg>",
+    "opts": [
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "ans": 2,
+    "sk": "numberwall",
+    "why": "There is only one way to fill this wall: the bottom row must be 3, 1, 5, 2 and the top row 4, 6, 7. The star sits on 1 + 5, so it must be 6. Work from the bottom up, and check that every number from 1 to 7 is used exactly once."
+   },
+   {
+    "q": "The picture shows a pattern made of 5 identical rectangular tiles: one tile lying flat on top, and four tiles standing upright underneath it. The whole pattern is 90 cm tall. How long and how wide is one tile?",
+    "figHTML": "<svg width=\"250\" height=\"292\" viewBox=\"0 0 250 292\"><rect x=\"10\" y=\"10\" width=\"216\" height=\"54\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><rect x=\"10\" y=\"64\" width=\"54\" height=\"216\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><rect x=\"64\" y=\"64\" width=\"54\" height=\"216\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><rect x=\"118\" y=\"64\" width=\"54\" height=\"216\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><rect x=\"172\" y=\"64\" width=\"54\" height=\"216\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><line x1=\"236\" y1=\"10\" x2=\"236\" y2=\"280\" stroke=\"#263238\" stroke-width=\"2\"/><text x=\"243\" y=\"150\" font-size=\"13\" text-anchor=\"middle\" transform=\"rotate(90 243 150)\">90 cm</text></svg>",
+    "opts": [
+     "60 cm × 30 cm",
+     "72 cm × 18 cm",
+     "60 cm × 15 cm",
+     "80 cm × 10 cm",
+     "72 cm × 24 cm"
+    ],
+    "ans": 1,
+    "sk": "tiles",
+    "why": "The flat tile's long side is exactly as wide as the 4 upright tiles together, so the long side is 4 short sides. The whole height is 1 short side + 1 long side = 5 short sides = 90 cm. So a short side is 90 ÷ 5 = 18 cm and the long side is 4 × 18 = 72 cm."
+   },
+   {
+    "q": "Mona compares the weights of a <span class=\"obj obj-st\">★</span>, a <span class=\"obj obj-ci\">●</span> and a <span class=\"obj obj-sq\">■</span> with a beam balance. All objects of one type have the same weight, and the three types have different weights. Each type weighs a whole number of kilograms from 1 to 6. Picture 1: ★ ★ ★ balances ● ■ ■. Picture 2: ■ ■ balances ★ ● ● ●. How many kilograms does the ■ weigh?",
+    "opts": [
+     "2 kg",
+     "3 kg",
+     "4 kg",
+     "5 kg",
+     "6 kg"
+    ],
+    "ans": 3,
+    "sk": "comparison",
+    "why": "From Picture 2, ■ ■ together weigh the same as ★ ● ● ●. Put that into Picture 1 and one ★ cancels out: ★ ★ weighs the same as ● ● ● ●, so one ★ weighs the same as two ●. Try ● = 2 kg: then ★ = 4 kg, and ■ ■ = 4 + 6 = 10 kg, so ■ = 5 kg. All three weights are different — it works!"
+   }
+  ]
+ },
+ {
+  "id": "tfix",
+  "name": "Fix-It Test · My Tricky 8",
+  "sub": "Twins of the 8 tricky questions from Test 1 — same skills, new stories",
+  "mins": 30,
+  "pts": [
+   3,
+   3,
+   4,
+   5,
+   5,
+   5,
+   5,
+   5
+  ],
+  "target": 32,
+  "open": true,
+  "qs": [
+   {
+    "q": "Five ribbons hang from a bar. They cross over each other like in the picture. Follow the ribbon that starts in the middle at the top — the green one. At which letter does it come out at the bottom?",
+    "figHTML": "<svg width=\"220\" height=\"300\" viewBox=\"0 0 220 300\"><polyline points=\"30,20 30,60 70,100 70,140 110,180 110,220 150,260\" fill=\"none\" stroke=\"#e53935\" stroke-width=\"5\" stroke-linecap=\"round\"/><polyline points=\"70,20 110,60 110,100 150,140 150,180 190,220 190,260\" fill=\"none\" stroke=\"#1e88e5\" stroke-width=\"5\" stroke-linecap=\"round\"/><polyline points=\"110,20 70,60 30,100 30,140 30,180 30,220 30,260\" fill=\"none\" stroke=\"#43a047\" stroke-width=\"5\" stroke-linecap=\"round\"/><polyline points=\"150,20 150,60 150,100 110,140 70,180 70,220 70,260\" fill=\"none\" stroke=\"#fb8c00\" stroke-width=\"5\" stroke-linecap=\"round\"/><polyline points=\"190,20 190,60 190,100 190,140 190,180 150,220 110,260\" fill=\"none\" stroke=\"#8e24aa\" stroke-width=\"5\" stroke-linecap=\"round\"/><text x=\"30\" y=\"288\" font-size=\"16\" text-anchor=\"middle\" font-weight=\"bold\">A</text><text x=\"70\" y=\"288\" font-size=\"16\" text-anchor=\"middle\" font-weight=\"bold\">B</text><text x=\"110\" y=\"288\" font-size=\"16\" text-anchor=\"middle\" font-weight=\"bold\">C</text><text x=\"150\" y=\"288\" font-size=\"16\" text-anchor=\"middle\" font-weight=\"bold\">D</text><text x=\"190\" y=\"288\" font-size=\"16\" text-anchor=\"middle\" font-weight=\"bold\">E</text></svg>",
+    "opts": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E"
+    ],
+    "ans": 0,
+    "sk": "topology",
+    "why": "Follow the green ribbon slowly, one crossing at a time: it swaps to the left, swaps to the left again, and then goes straight down to A. Remember the rope question in Test 1? The trap there was looking at the whole tangle at once. One ribbon at a time wins."
+   },
+   {
+    "q": "Ria's windmill has a star on the top blade, a moon on the right blade, a sun on the bottom blade and a heart on the left blade. The wind turns the windmill a quarter turn ANTICLOCKWISE — the opposite way to clock hands. Where is the star now?",
+    "figHTML": "<svg width=\"130\" height=\"130\" viewBox=\"0 0 120 120\"><path d=\"M60 60 L60 8 A52 52 0 0 1 112 60 Z\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><path d=\"M60 60 L112 60 A52 52 0 0 1 60 112 Z\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><path d=\"M60 60 L60 112 A52 52 0 0 1 8 60 Z\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><path d=\"M60 60 L8 60 A52 52 0 0 1 60 8 Z\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><text x=\"60\" y=\"38\" font-size=\"19\" text-anchor=\"middle\" fill=\"#e53935\">★</text><text x=\"86\" y=\"67\" font-size=\"17\" text-anchor=\"middle\" fill=\"#1e88e5\">☽</text><text x=\"60\" y=\"98\" font-size=\"17\" text-anchor=\"middle\" fill=\"#f9a825\">☀</text><text x=\"34\" y=\"67\" font-size=\"17\" text-anchor=\"middle\" fill=\"#e91e63\">♥</text><circle cx=\"60\" cy=\"60\" r=\"6\" fill=\"#ffffff\" stroke=\"#263238\" stroke-width=\"2\"/></svg>",
+    "opts": [
+     "At the top",
+     "On the right",
+     "At the bottom",
+     "On the left",
+     "In the middle"
+    ],
+    "ans": 3,
+    "sk": "rotation",
+    "why": "Anticlockwise is the opposite way to clock hands, so the top blade moves to the LEFT. The star started at the top, so now it is on the left. Last time the turning direction was the trap — say the direction out loud before you answer."
+   },
+   {
+    "q": "In the morning, five friends each have a full bottle of juice. By lunch, Sam has drunk as much juice as Mia and Leo put together — and Sam's bottle is completely empty. Ava has not drunk anything at all. The pictures show how much juice is LEFT in each bottle. Which bottle belongs to Noah?",
+    "figHTML": "<svg width=\"300\" height=\"130\" viewBox=\"0 0 300 130\"><rect x=\"10\" y=\"15\" width=\"40\" height=\"85\" rx=\"6\" fill=\"#ffffff\" stroke=\"#263238\" stroke-width=\"2\"/><rect x=\"13\" y=\"36\" width=\"34\" height=\"64\" fill=\"#ffb74d\"/><text x=\"30\" y=\"118\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\">A</text><rect x=\"68\" y=\"15\" width=\"40\" height=\"85\" rx=\"6\" fill=\"#ffffff\" stroke=\"#263238\" stroke-width=\"2\"/><rect x=\"71\" y=\"79\" width=\"34\" height=\"21\" fill=\"#ffb74d\"/><text x=\"88\" y=\"118\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\">B</text><rect x=\"126\" y=\"15\" width=\"40\" height=\"85\" rx=\"6\" fill=\"#ffffff\" stroke=\"#263238\" stroke-width=\"2\"/><rect x=\"129\" y=\"15\" width=\"34\" height=\"85\" fill=\"#ffb74d\"/><text x=\"146\" y=\"118\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\">C</text><rect x=\"184\" y=\"15\" width=\"40\" height=\"85\" rx=\"6\" fill=\"#ffffff\" stroke=\"#263238\" stroke-width=\"2\"/><rect x=\"187\" y=\"58\" width=\"34\" height=\"42\" fill=\"#ffb74d\"/><text x=\"204\" y=\"118\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\">D</text><rect x=\"242\" y=\"15\" width=\"40\" height=\"85\" rx=\"6\" fill=\"#ffffff\" stroke=\"#263238\" stroke-width=\"2\"/><text x=\"262\" y=\"118\" font-size=\"15\" text-anchor=\"middle\" font-weight=\"bold\">E</text></svg>",
+    "opts": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E"
+    ],
+    "ans": 3,
+    "sk": "comparison",
+    "why": "Sam's bottle is empty (E) and Ava's is still full (C). Mia and Leo together drank exactly one whole bottle, so their leftover levels must add up to one full bottle: 25% + 75% — bottles B and A. The only level left for Noah is the half-full bottle, D. This is the battery puzzle from Test 1 in a new story — pair the levels up first."
+   },
+   {
+    "q": "Three dogs wear collars with bells: Bella has 2 bells, Coco has 5 bells and Duke has 3 bells. A photographer takes 4 photos of the dogs. Photo 1 shows Bella and Coco. Photo 2 shows Bella and Duke. Photo 3 shows Bella, Coco and Duke. Each dog appears in the same number of photos. How many bells are in photo 4 in total?",
+    "opts": [
+     "5",
+     "7",
+     "8",
+     "9",
+     "10"
+    ],
+    "ans": 2,
+    "sk": "counting",
+    "why": "Count the photos: Bella is in 3, Coco is in 2 and Duke is in 2. To make all the counts equal, photo 4 must top up Coco and Duke. Their bells add to 5 + 3 = 8. Last time, with the ladybirds, the trap was counting one animal twice — point at each dog as you count."
+   },
+   {
+    "q": "Tomas writes the numbers 1, 2, 3, 4, 5, 6 and 7 exactly once onto this number wall. Each box in the top row is the sum of the two boxes directly under it. The second box of the bottom row holds 5. Which number must go in the box with the star?",
+    "figHTML": "<svg width=\"290\" height=\"170\" viewBox=\"0 0 290 170\"><rect x=\"10\" y=\"112\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"42\" y=\"142\" font-size=\"20\" text-anchor=\"middle\" fill=\"#263238\">?</text><rect x=\"80\" y=\"112\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"112\" y=\"142\" font-size=\"20\" text-anchor=\"middle\" fill=\"#263238\">5</text><rect x=\"150\" y=\"112\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"182\" y=\"142\" font-size=\"20\" text-anchor=\"middle\" fill=\"#263238\">?</text><rect x=\"220\" y=\"112\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"252\" y=\"142\" font-size=\"20\" text-anchor=\"middle\" fill=\"#263238\">?</text><rect x=\"45\" y=\"58\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"77\" y=\"90\" font-size=\"24\" text-anchor=\"middle\" fill=\"#ef6c00\">★</text><rect x=\"115\" y=\"58\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"147\" y=\"88\" font-size=\"20\" text-anchor=\"middle\" fill=\"#263238\">?</text><rect x=\"185\" y=\"58\" width=\"64\" height=\"46\" rx=\"8\" fill=\"#fff8ec\" stroke=\"#e0d7c6\" stroke-width=\"3\"/><text x=\"217\" y=\"88\" font-size=\"20\" text-anchor=\"middle\" fill=\"#263238\">?</text></svg>",
+    "opts": [
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "ans": 3,
+    "sk": "numberwall",
+    "why": "There is only one way to fill this wall: the bottom row must be 2, 5, 1, 3 and the top row 7, 6, 4. The star sits on 2 + 5, so it must be 7. In Test 1 the wall tricked you — the fix is to build it slowly from the bottom and check every sum."
+   },
+   {
+    "q": "The picture shows a pattern made of 5 identical rectangular tiles: four tiles standing upright in a row, and one tile lying flat on top of them. The whole pattern is 50 cm tall. How long and how wide is one tile?",
+    "figHTML": "<svg width=\"170\" height=\"190\" viewBox=\"0 0 170 190\"><rect x=\"10\" y=\"20\" width=\"120\" height=\"30\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><rect x=\"10\" y=\"50\" width=\"30\" height=\"120\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><rect x=\"40\" y=\"50\" width=\"30\" height=\"120\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><rect x=\"70\" y=\"50\" width=\"30\" height=\"120\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><rect x=\"100\" y=\"50\" width=\"30\" height=\"120\" fill=\"#ffe0b2\" stroke=\"#ef6c00\" stroke-width=\"2\"/><line x1=\"140\" y1=\"20\" x2=\"140\" y2=\"170\" stroke=\"#263238\" stroke-width=\"2\"/><text x=\"150\" y=\"95\" font-size=\"12\" text-anchor=\"middle\" transform=\"rotate(90 150 95)\">50 cm</text></svg>",
+    "opts": [
+     "8 cm × 42 cm",
+     "10 cm × 40 cm",
+     "12 cm × 36 cm",
+     "10 cm × 50 cm",
+     "20 cm × 30 cm"
+    ],
+    "ans": 1,
+    "sk": "tiles",
+    "why": "The flat tile's long side is exactly as wide as the 4 upright tiles together, so the long side is 4 short sides. The whole height is 1 long side + 1 short side = 5 short sides = 50 cm. So a short side is 10 cm and the long side is 40 cm. Last time the trap was guessing from the picture's size — match the sides instead."
+   },
+   {
+    "q": "A bracelet has these stones in a repeating pattern: 🔵 🔵 🔺 🟨 🔵 🔵 🔺 🟨 🔵 🔵 🔺 🟨. Lisa removes three neighbouring stones — one circle, one triangle and one square — and joins the ends. How many circles 🔵 are on the bracelet now?",
+    "opts": [
+     "3",
+     "4",
+     "5",
+     "6",
+     "7"
+    ],
+    "ans": 2,
+    "sk": "removal",
+    "why": "Count in pattern groups: each group of 4 stones has 2 circles, and the group repeats 3 times, so there are 6 circles. Lisa removes exactly one circle, so 6 − 1 = 5 are left. In Test 1 the bracelet trap was forgetting that the ends join up — the pattern keeps going across the join."
+   },
+   {
+    "q": "The calendar in the picture shows a month, but all the numbers are hidden. The two dark-grey boxes are in the same column, one exactly one week below the other. Their numbers add up to 29. On which day of the week is the 1st day of this month?",
+    "figHTML": "<svg width=\"322\" height=\"220\" viewBox=\"0 0 322 220\"><rect x=\"0\" y=\"0\" width=\"46\" height=\"30\" fill=\"#ffe0b2\" stroke=\"#e0d7c6\"/><text x=\"23\" y=\"20\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\">Mon</text><rect x=\"46\" y=\"0\" width=\"46\" height=\"30\" fill=\"#ffe0b2\" stroke=\"#e0d7c6\"/><text x=\"69\" y=\"20\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\">Tue</text><rect x=\"92\" y=\"0\" width=\"46\" height=\"30\" fill=\"#ffe0b2\" stroke=\"#e0d7c6\"/><text x=\"115\" y=\"20\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\">Wed</text><rect x=\"138\" y=\"0\" width=\"46\" height=\"30\" fill=\"#ffe0b2\" stroke=\"#e0d7c6\"/><text x=\"161\" y=\"20\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\">Thu</text><rect x=\"184\" y=\"0\" width=\"46\" height=\"30\" fill=\"#ffe0b2\" stroke=\"#e0d7c6\"/><text x=\"207\" y=\"20\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\">Fri</text><rect x=\"230\" y=\"0\" width=\"46\" height=\"30\" fill=\"#ffe0b2\" stroke=\"#e0d7c6\"/><text x=\"253\" y=\"20\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\">Sat</text><rect x=\"276\" y=\"0\" width=\"46\" height=\"30\" fill=\"#ffe0b2\" stroke=\"#e0d7c6\"/><text x=\"299\" y=\"20\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\">Sun</text><rect x=\"0\" y=\"30\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"46\" y=\"30\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"92\" y=\"30\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"138\" y=\"30\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"184\" y=\"30\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"230\" y=\"30\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"276\" y=\"30\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"0\" y=\"68\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"46\" y=\"68\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"92\" y=\"68\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"138\" y=\"68\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"184\" y=\"68\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"230\" y=\"68\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"276\" y=\"68\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"0\" y=\"106\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"46\" y=\"106\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"92\" y=\"106\" width=\"46\" height=\"38\" fill=\"#9e9e9e\" stroke=\"#e0d7c6\"/><rect x=\"138\" y=\"106\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"184\" y=\"106\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"230\" y=\"106\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"276\" y=\"106\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"0\" y=\"144\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"46\" y=\"144\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"92\" y=\"144\" width=\"46\" height=\"38\" fill=\"#9e9e9e\" stroke=\"#e0d7c6\"/><rect x=\"138\" y=\"144\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"184\" y=\"144\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"230\" y=\"144\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"276\" y=\"144\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"0\" y=\"182\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"46\" y=\"182\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"92\" y=\"182\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"138\" y=\"182\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"184\" y=\"182\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"230\" y=\"182\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/><rect x=\"276\" y=\"182\" width=\"46\" height=\"38\" fill=\"#ffffff\" stroke=\"#e0d7c6\"/></svg>",
+    "opts": [
+     "Monday",
+     "Tuesday",
+     "Thursday",
+     "Saturday",
+     "Sunday"
+    ],
+    "ans": 4,
+    "sk": "calendar",
+    "why": "Boxes in the same column are exactly 7 days apart, so the two hidden numbers differ by 7 and add to 29 — they must be 11 and 18. The 11th is a Wednesday, so the 4th is a Wednesday too, and counting back 3 more days puts the 1st on a Sunday. Last time the calendar trap was counting days one by one — jump in weeks of 7."
+   }
+  ]
+ }
+];
+
+TESTS.push(...NEW_TESTS);
+
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+function shuf(a){
+  a=a.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=R(0,i);
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function choices(answer, pool){
+  const others=shuf(pool.filter(x=>x!==answer)).slice(0,4);
+  return shuf([answer,...others]).map(String);
+}
+function nearby(answer){
+  return choices(answer, Array.from({length:5},(_,i)=>Math.max(1,answer-2)+i));
+}
+function diagram(w,h,body,size=w){
+  return `<svg viewBox="0 0 ${w} ${h}" width="${size}" style="max-width:100%">${body}</svg>`;
+}
+function wallTop(b){ return [b[0]+b[1],b[1]+b[2],b[2]+b[3]]; }
+function validWall(b){
+  const all=b.concat(wallTop(b));
+  return Math.max(...all)===7 && new Set(all).size===7;
+}
+const digits=[1,2,3,4,5,6,7];
+function wallSolutions(first){
+  const solutions=[];
+  for(const a of digits) for(const b of digits) for(const c of digits){
+    const bottom=[first,a,b,c];
+    if(validWall(bottom)) solutions.push(bottom);
+  }
+  return solutions;
+}
+function makeWall(){
+  for(let i=0;i<5000;i++){
+    const bottom=shuf(digits).slice(0,4);
+    if(!validWall(bottom)) continue;
+    const starIndex=R(0,2);
+    const values=wallSolutions(bottom[0]).map(b=>wallTop(b)[starIndex]);
+    if(new Set(values).size===1) return {bottom,starIndex};
+  }
+  // A verified unique wall if random sampling runs out.
+  return {bottom:wallSolutions(3)[0],starIndex:R(0,2)};
+}
+
+const TEMPLATES=[
+  {skill:'rotation',tier:3,gen(){
+    const cols=shuf(['Red','Blue','Green','Yellow']);
+    const hex={Red:'#e53935',Blue:'#1e88e5',Green:'#43a047',Yellow:'#fdd835'};
+    const paths=['M60 60 L60 8 A52 52 0 0 1 112 60 Z','M60 60 L112 60 A52 52 0 0 1 60 112 Z',
+      'M60 60 L60 112 A52 52 0 0 1 8 60 Z','M60 60 L8 60 A52 52 0 0 1 60 8 Z'];
+    const figHTML=diagram(120,120,paths.map((d,i)=>`<path d="${d}" fill="${hex[cols[i]]}"/>`).join('')+
+      '<circle cx="60" cy="60" r="9" fill="white"/>',130);
+    const turn=pick([{label:'a quarter turn clockwise',steps:1},{label:'a quarter turn anticlockwise',steps:3},{label:'a half turn',steps:2}]);
+    const steps=turn.steps, positions=['top','right','bottom','left'], askPos=pick(positions);
+    const ai=positions.indexOf(askPos), answer=cols[(ai-steps+4)%4], opts=shuf([...cols,'Purple']);
+    return {sk:this.skill, figHTML, opts, ans:opts.indexOf(String(answer)),
+      q:`The pinwheel in the picture turns ${turn.label}. Which colour is at the ${askPos} now?`,
+      why:`Turning ${turn.label} moves every blade ${steps===2?'to the opposite side':steps===1?'one side clockwise':'one side anticlockwise'}. The blade at the ${askPos} now is the one that started at the ${['top','right','bottom','left'][(ai-steps+4)%4]} — the ${answer}.`};
+  }},
+  {skill:'removal',tier:3,gen(){
+    const names={'🔵':'blue circles','🔺':'red triangles','🟨':'yellow squares','⭐':'stars','🟢':'green circles','🟪':'purple squares','🍎':'apples','🍐':'pears','🍊':'oranges'};
+    const [s0,s1,s2]=pick([['🔵','🔺','🟨'],['⭐','🟢','🟪'],['🍎','🍐','🍊']]);
+    const group=[s0,s0,s1,s2], reps=R(2,3), full=Array(reps).fill(group).flat();
+    const name=names[s0], nameSingular=name.slice(0,-1), totalCount=2*reps, answer=totalCount-1;
+    const opts=nearby(answer);
+    return {sk:this.skill, opts, ans:opts.indexOf(String(answer)),
+      q:`A bracelet has this pattern of stones: ${full.join(' ')}. Mia removes three neighbouring stones — one of each shape — and joins the ends. How many ${name} are on the bracelet now?`,
+      why:`First count: the pattern group ${group.join(' ')} repeats ${reps} times, so there are ${totalCount} ${name}. Mia removes exactly one ${nameSingular}, so ${totalCount} − 1 = ${answer} are left.`};
+  }},
+  {skill:'arithmeticA',tier:3,gen(){
+    const cap=R(4,9), full=R(3,8), extra=R(0,cap-1), total=full*cap+extra;
+    const [thing0,thing1]=pick([['pencils','box'],['stickers','page'],['marbles','bag'],['crayons','pot']]);
+    const answer=full;
+    const opts=nearby(answer);
+    return {sk:this.skill, opts, ans:opts.indexOf(String(answer)),
+      q:`A teacher has ${total} ${thing0}. She packs ${cap} ${thing0} into each ${thing1}. How many full ${thing1}s does she pack?`,
+      why:`${full} × ${cap} = ${full*cap}, and ${extra} are left over — so she fills exactly ${full} ${thing1}s.`};
+  }},
+  {skill:'topology',tier:4,gen(){
+    const swaps=Array.from({length:6},()=>R(1,4)), start=pick([2,3,4]);
+    let answer,countSwapsInvolving=0;
+    const lines=['#e53935','#1e88e5','#43a047','#fb8c00','#8e24aa'].map((color,i)=>{
+      let pos=i+1;
+      const points=[`${30+40*i},20`];
+      swaps.forEach((p,j)=>{
+        const move=pos===p?1:pos===p+1?-1:0;
+        if(move && i+1===start) countSwapsInvolving++;
+        pos+=move;
+        points.push(`${30+40*(pos-1)},${60+40*j}`);
+      });
+      if(i+1===start) answer=LETTERS[pos-1];
+      return `<polyline points="${points.join(' ')}" stroke="${color}" stroke-width="5" fill="none" stroke-linecap="round"/><text x="${30+40*i}" y="285" text-anchor="middle">${LETTERS[i]}</text>`;
+    });
+    const figHTML=diagram(220,300,lines.join('')), opts=LETTERS.slice();
+    return {sk:this.skill, figHTML, opts, ans:opts.indexOf(String(answer)),
+      q:`Five ribbons hang from a bar and cross over each other like in the picture. Follow the ribbon that starts at position ${start} at the top (counting from the left). At which letter does it come out at the bottom?`,
+      why:`Follow just that one ribbon slowly, one crossing at a time, with your finger. It swaps sides ${countSwapsInvolving} times and comes out at ${answer}. Looking at the whole tangle at once is the trap — one ribbon at a time wins.`};
+  }},
+  {skill:'comparison',tier:4,gen(){
+    const [empty,full,pair1,pair2,target]=shuf(['Sam','Mia','Leo','Ava','Noah','Zoe']);
+    const levels=shuf([0,100,...shuf([25,75]),50]), opts=LETTERS.slice(), answer=opts[levels.indexOf(50)];
+    const figHTML=diagram(300,130,levels.map((level,i)=>{
+      const x=10+i*58,h=Math.round(85*level/100);
+      return `<rect x="${x}" y="15" width="40" height="85" fill="#fff" stroke="#263238" stroke-width="2" rx="6"/>
+        ${h?`<rect x="${x+3}" y="${100-h}" width="34" height="${h}" fill="#ffb74d"/>`:''}
+        <text x="${x+20}" y="118" text-anchor="middle">${opts[i]}</text>`;
+    }).join(''));
+    return {sk:this.skill, figHTML, opts, ans:opts.indexOf(String(answer)),
+      q:`In the morning, five friends each have a full bottle of juice. By lunch, ${empty} has drunk as much juice as ${pair1} and ${pair2} put together — and ${empty}'s bottle is completely empty. ${full} has not drunk anything at all. The pictures show how much juice is LEFT in each bottle. Which bottle belongs to ${target}?`,
+      why:`${empty} is empty and ${full} is full. ${pair1} and ${pair2} together drank exactly one whole bottle, so their leftover levels must add up to one full bottle: 25% + 75%. The only level left for ${target} is the half-full bottle — ${answer}.`};
+  }},
+  {skill:'calendar',tier:4,gen(){
+    const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    let o,c,r,A,B;
+    const value=offset=>r*7+c-offset+1;
+    do{
+      o=R(0,6); c=R(0,6); r=R(1,2);
+      A=value(o); B=A+7;
+    }while(A<1 || B>31);
+    const S=A+B, answer=days[o], opts=choices(answer,days);
+    const matches=days.filter((_,i)=>value(i)>=1 && value(i)+7<=31 && 2*value(i)+7===S);
+    if(matches.length!==1 || matches[0]!==answer) throw Error('Invalid calendar');
+    const figHTML=diagram(322,226,days.map((day,i)=>{
+      const x=i*46;
+      let cells=`<rect x="${x}" width="46" height="30" fill="#ffe0b2" stroke="#e0d7c6"/><text x="${x+23}" y="20" text-anchor="middle">${day.slice(0,3)}</text>`;
+      for(let j=0;j<5;j++){
+        const grey=i===c && (j===r || j===r+1);
+        cells+=`<rect x="${x}" y="${30+38*j}" width="46" height="38" fill="${grey?'#9e9e9e':'white'}" stroke="#e0d7c6"/>`;
+      }
+      return cells;
+    }).join(''));
+    return {sk:this.skill, figHTML, opts, ans:opts.indexOf(String(answer)),
+      q:`The calendar shows a month, but all the numbers are hidden. The two dark-grey boxes are in the same column, one week apart. Their numbers add up to ${S}. On which day of the week is the 1st day of this month?`,
+      why:`Boxes in the same column are exactly 7 days apart. The two numbers add to ${S}, so they are ${A} and ${B}. Counting back week by week from ${A} lands the 1st on a ${answer}.`};
+  }},
+  {skill:'arithmeticB',tier:4,gen(){
+    const a=R(2,6), b=R(4,9), c=R(1,9), d=R(1,a*b-1), total=a*b+c-d;
+    const [name,thing]=pick([['Ana','marbles'],['Ravi','stickers'],['Kim','shells'],['Tara','buttons']]);
+    const answer=total;
+    const opts=nearby(answer);
+    return {sk:this.skill, opts, ans:opts.indexOf(String(answer)),
+      q:`${name} has ${a} packs of ${b} ${thing} and ${c} loose ${thing}. ${name} gives ${d} ${thing} to a friend. How many ${thing} does ${name} have now?`,
+      why:`${a} × ${b} = ${a*b} in the packs, plus ${c} loose makes ${a*b+c}. Take away ${d} gives ${total}.`};
+  }},
+  {skill:'counting',tier:5,gen(){
+    const names=shuf(['Bella','Coco','Duke','Pip','Max','Luna']).slice(0,3), [n0,n1,n2]=names;
+    const bells=shuf([2,3,4,5,6]).slice(0,3), [b0,b1,b2]=bells;
+    const deficits=shuf(pick([[1,1,0],[1,0,1],[0,1,1],[1,0,0],[0,1,0],[0,0,1]]));
+    const c=3, [cnt0,cnt1,cnt2]=deficits.map(d=>c-d);
+    const missed=deficits.map(d=>d?R(1,3):0);
+    const photos=[1,2,3].map(p=>names.filter((_,i)=>missed[i]!==p).join(' and '));
+    const fourth=names.filter((_,i)=>deficits[i]).join(' and ');
+    const answer=bells.reduce((sum,b,i)=>sum+b*deficits[i],0);
+    const opts=nearby(answer);
+    return {sk:this.skill, opts, ans:opts.indexOf(String(answer)),
+      q:`Three dogs wear collars with bells: ${n0} has ${b0} bells, ${n1} has ${b1} bells and ${n2} has ${b2} bells. A photographer takes 4 photos of the dogs. Photo 1 shows ${photos[0]}. Photo 2 shows ${photos[1]}. Photo 3 shows ${photos[2]}. Each dog appears in the same number of photos. How many bells are in photo 4 in total?`,
+      why:`Count the photos: ${n0} is in ${cnt0}, ${n1} in ${cnt1} and ${n2} in ${cnt2}. Each dog must end up in ${c} photos, so photo 4 must top up ${fourth}. Their bells add to ${answer}. Count dog by dog — never count the same dog twice.`};
+  }},
+  {skill:'numberwall',tier:5,gen(){
+    const {bottom,starIndex}=makeWall(), row2=wallTop(bottom);
+    const answer=row2[starIndex], opts=choices(answer,digits);
+    function box(x,y,label){
+      return `<rect x="${x}" y="${y}" width="64" height="46" fill="#fff8ec" stroke="#e0d7c6" stroke-width="3" rx="8"/>
+        <text x="${x+32}" y="${y+30}" text-anchor="middle" font-size="${label==='★'?22:20}" fill="${label==='★'?'#ef6c00':'#263238'}">${label}</text>`;
+    }
+    const figHTML=diagram(290,170,bottom.map((v,i)=>box(10+70*i,112,i?'?':v)).join('')+
+      row2.map((_,i)=>box(45+70*i,58,i===starIndex?'★':'?')).join(''));
+    return {sk:this.skill, figHTML, opts, ans:opts.indexOf(String(answer)),
+      q:`Maria writes the numbers 1, 2, 3, 4, 5, 6 and 7 exactly once onto this number wall. Each box in the top row is the sum of the two boxes directly under it. The first box of the bottom row holds ${bottom[0]}. Which number must go in the box with the star?`,
+      why:`There is only one way to fill the wall with ${bottom[0]} at the start: the bottom row must be ${bottom.join(', ')} and the top row ${row2.join(', ')}. So the star box is ${answer}. Work from the bottom up and check every sum.`};
+  }},
+  {skill:'tiles',tier:5,gen(){
+    const k=pick([3,4]), W=R(6,16), L=k*W, total=L+W, s=Number((200/L).toFixed(2));
+    const size=(w,l)=>`${w} cm × ${l} cm`;
+    const answer=size(W,L), opts=shuf([answer,size(L,W),...[2,-1,1].map(d=>size(W+d,L-d))]);
+    const tile=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff8ec" stroke="#795548" stroke-width="2"/>`;
+    let tiles=tile(10,10,L*s,W*s);
+    for(let i=0;i<k;i++) tiles+=tile(10+i*W*s,10+W*s,W*s,L*s);
+    const figHTML=diagram(250,Math.ceil(total*s+20),tiles+`<text transform="translate(230 ${10+total*s/2}) rotate(90)" text-anchor="middle">↕ ${total} cm</text>`);
+    return {sk:this.skill, figHTML, opts, ans:opts.indexOf(String(answer)),
+      q:`The picture shows a pattern made of ${k+1} identical rectangular tiles: one tile lying flat on top, and ${k} tiles standing upright underneath it. The whole pattern is ${total} cm tall. How long and how wide is one tile?`,
+      why:`The flat tile's long side is exactly as wide as the ${k} upright tiles together, so the long side is ${k} short sides. The whole height is 1 short side + 1 long side = ${k+1} short sides = ${total} cm. So one short side is ${W} cm and the long side is ${L} cm.`};
+  }}
+];
+
+function reachableTarget(max,ptsArr,frac){
+  const reachable=new Set([0]);
+  for(const pts of ptsArr) for(const sum of [...reachable]) reachable.add(sum+pts);
+  for(let score=Math.ceil(frac*max);score<=max;score++) if(reachable.has(score)) return score;
+  return max;
+}
+
+function buildGapTest(){
+  const atts=loadAttempts();
+  let wrong=(atts.length && Array.isArray(atts[0].skills) && atts[0].skills.length) ? atts[0].skills : null;
+  if(!wrong) wrong=['topology','rotation','comparison','counting','numberwall','tiles','removal','calendar'];
+  const qs=[], needs={3:3,4:4,5:3};
+  for(const tier of [3,4,5]){
+    const candidates=TEMPLATES.filter(t=>t.tier===tier);
+    const priority=t=>wrong.includes(t.skill);
+    const order=shuf(candidates.filter(priority)).concat(shuf(candidates.filter(t=>!priority(t))));
+    for(const tpl of order.slice(0,needs[tier])){
+      const q=tpl.gen();
+      q.sk=tpl.skill;
+      qs.push(q);
+    }
+  }
+  const pts=[3,3,3,4,4,4,4,5,5,5];
+  startWith({id:'gap'+Date.now(), name:'🎯 Gap Hunter Test', sub:'Made just for you · aims at the skills you are practising',
+    mins:35, pts, qs, target:reachableTarget(40,pts,0.9)}, -1);
+}
+
+const limitFor = t => (t.mins||75)*60;
 const LS_KEY = 'mkAttemptsV1';
-const pointsFor = i => i < 8 ? 3 : (i < 16 ? 4 : 5);
-const maxScore = t => t.qs.reduce((s,_,i)=>s+pointsFor(i),0);
+const pointsFor = (i,t) => (t && t.pts) ? t.pts[i] : (i<8?3:(i<16?4:5));
+const maxScore = t => t.qs.reduce((s,_,i)=>s+pointsFor(i,t),0);
 
 let cur = null; // {test, idx, answers[], endAt, timerId, startedAt}
 
@@ -155,13 +693,18 @@ function mathUnlocked(){ try{ var MP=JSON.parse(localStorage.getItem('mathProgre
 
 function renderStart(){
   const list = $('testList'); list.innerHTML='';
+  const arr = loadAttempts();
   TESTS.forEach((t,ti)=>{
+    const attempts = arr.filter(a=>a.paper===t.name);
+    const last = attempts[0], best = Math.max(...attempts.map(a=>a.score));
     const max = maxScore(t);
     const d = document.createElement('div');
     d.className='card testcard';
     d.innerHTML = `<div><h2>${t.name}</h2><div class="sub">${t.sub}</div>
-      <div class="meta">${t.qs.length} questions · 75 minutes · score out of ${max} · no minus points for wrong answers</div></div>`;
-    if(ti < mathUnlocked()){
+      <div class="meta">${t.qs.length} questions · ${t.mins||75} minutes · score out of ${max} · no minus points for wrong answers</div>
+      <div class="meta">⭐ ${last?`Last attempt: ${last.score} / ${max} · Your best: ${best} / ${max}`:'No attempts yet — be the first!'}</div>
+      ${t.target?`<div class="meta" style="color:#ef6c00;font-weight:800">🏆 Target to come first: ${t.target} / ${max}</div>`:''}</div>`;
+    if(ti < mathUnlocked() || t.open){
       const b = document.createElement('button');
       b.className='btn-start'; b.textContent='Start ▶';
       b.onclick=()=>startTest(ti);
@@ -174,7 +717,6 @@ function renderStart(){
     }
     list.appendChild(d);
   });
-  const arr = loadAttempts();
   if(!arr.length){ $('attemptsBody').innerHTML = '<p>No attempts yet. Pick a test above and give it a go!</p>'; }
   else{
     let h = '<table><tr><th>Date</th><th>Test</th><th>Score</th><th>Time used</th></tr>';
@@ -188,10 +730,12 @@ function show(id){
   window.scrollTo(0,0);
 }
 
-function startTest(ti){
-  const t = TESTS[ti];
+function startTest(ti){ startWith(TESTS[ti], ti); }
+
+function startWith(t, ti){
+  const limit = limitFor(t);
   cur = { test:t, ti, idx:0, answers:new Array(t.qs.length).fill(null),
-          startedAt:Date.now(), endAt:Date.now()+TIME_LIMIT*1000, timerId:null };
+          startedAt:Date.now(), limit, endAt:Date.now()+limit*1000, timerId:null };
   show('testScreen');
   renderQ();
   cur.timerId = setInterval(tick, 250);
@@ -210,11 +754,12 @@ function renderQ(){
   const t = cur.test, i = cur.idx, q = t.qs[i];
   $('progText').textContent = `Question ${i+1} of ${t.qs.length}`;
   $('progFill').style.width = ((i)/t.qs.length*100)+'%';
-  $('ptsLabel').textContent = pointsFor(i)+' points';
+  $('ptsLabel').textContent = pointsFor(i,cur.test)+' points';
   $('qText').innerHTML = q.q;
   let fig = '';
   if(q.fig) fig += `<img src="${q.fig}" alt="Question picture">`;
   if(q.fig2) fig += `<br><img src="${q.fig2}" alt="Answer pictures" style="margin-top:8px">`;
+  if(q.figHTML) fig += q.figHTML;
   $('qFig').innerHTML = fig;
   const box = $('qOpts'); box.innerHTML='';
   q.opts.forEach((o,oi)=>{
@@ -244,15 +789,20 @@ function finishTest(auto=false){
   clearInterval(cur.timerId);
   const t = cur.test;
   let score = 0;
-  t.qs.forEach((q,i)=>{ if(cur.answers[i]===q.ans) score += pointsFor(i); });
-  const secs = Math.min(TIME_LIMIT, Math.round((Date.now()-cur.startedAt)/1000));
+  t.qs.forEach((q,i)=>{ if(cur.answers[i]===q.ans) score += pointsFor(i,t); });
+  const secs = Math.min(cur.limit, Math.round((Date.now()-cur.startedAt)/1000));
   const max = maxScore(t);
-  saveAttempt({ date:new Date().toLocaleDateString(), paper:t.name, score, max, secs });
+  const wrongSkills = t.qs.filter((q,i)=>cur.answers[i]!==q.ans).map(q=>q.sk).filter(Boolean);
+  saveAttempt({ date:new Date().toLocaleDateString(), paper:t.name, score, max, secs, skills: wrongSkills });
   try{ var MP2=JSON.parse(localStorage.getItem('mathProgressV1'))||{unlocked:1,best:{}}; if(score>(MP2.best[t.id]||0)) MP2.best[t.id]=score; if(score>=Math.ceil(max/2)) MP2.unlocked=Math.max(MP2.unlocked||1, cur.ti+2); localStorage.setItem('mathProgressV1', JSON.stringify(MP2)); }catch(e){}
   if(window.VihaanActivity){ VihaanActivity.logAttempt('math', t.name, score, max, secs); }
   $('resTitle').textContent = auto ? "⏰ Time's up!" : '🎉 Test finished!';
   $('resScore').textContent = `${score} / ${max}`;
   $('resMeta').textContent = `${t.name} · Time used: ${fmtTime(secs)} · Correct: ${t.qs.filter((q,i)=>cur.answers[i]===q.ans).length} of ${t.qs.length}`;
+  const target = t.target;
+  $('resTarget').textContent = !target ? '' : score>=target
+    ? `🏆 WOW — you hit the first-place target of ${target} / ${max}! Champion stuff! 🎉`
+    : `🎯 Only ${target-score} points from the first-place target (${target} / ${max}) — you are getting close!`;
   const rev = $('review'); rev.innerHTML = '<h3>Check your answers:</h3>';
   t.qs.forEach((q,i)=>{
     const mine = cur.answers[i], ok = mine===q.ans;
@@ -260,8 +810,9 @@ function finishTest(auto=false){
     div.className = 'rev ' + (ok?'ok':'no');
     const mineTxt = mine===null ? 'Not answered' : `${LETTERS[mine]}${q.opts[mine]!==LETTERS[mine] ? ' · '+q.opts[mine] : ''}`;
     const ansTxt = `${LETTERS[q.ans]}${q.opts[q.ans]!==LETTERS[q.ans] ? ' · '+q.opts[q.ans] : ''}`;
-    div.innerHTML = `<div class="rq"><span class="tick">${ok?'✓':'✗'}</span> Q${i+1} (${pointsFor(i)} pts) — ${q.q}</div>
-      <div class="ra">Your answer: <strong>${mineTxt}</strong> · Correct answer: <strong>${ansTxt}</strong>${ok?` · +${pointsFor(i)} points`:''}</div>`;
+    div.innerHTML = `<div class="rq"><span class="tick">${ok?'✓':'✗'}</span> Q${i+1} (${pointsFor(i,t)} pts) — ${q.q}</div>
+      <div class="ra">Your answer: <strong>${mineTxt}</strong> · Correct answer: <strong>${ansTxt}</strong>${ok?` · +${pointsFor(i,t)} points`:''}</div>`;
+    if(q.why) div.innerHTML += `<div class="ra">💡 <strong>Why?</strong> ${q.why}</div>`;
     rev.appendChild(div);
   });
   cur = null;
@@ -272,6 +823,7 @@ function finishTest(auto=false){
 $('prevBtn').onclick = ()=>{ if(cur && cur.idx>0){ cur.idx--; renderQ(); } };
 $('nextBtn').onclick = ()=>{ if(cur && cur.idx<cur.test.qs.length-1){ cur.idx++; renderQ(); } };
 $('finishBtn').onclick = ()=>finishTest(false);
+$('gapBtn').onclick = $('gapBtn2').onclick = buildGapTest;
 $('againBtn').onclick = ()=>show('startScreen');
 
 renderStart();
