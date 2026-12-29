@@ -137,11 +137,38 @@
     </div>
     <p style="color:var(--muted);margin-bottom:0">🏠 Works at home — this page lives on our Mac Studio, on our own network.</p>
   </div>
+
+  <div class="card">
+    <h2>🧩 My Mistake Puzzles</h2>
+    <p class="ev">Your biggest <strong>oops moves</strong> from finished games, turned into puzzles by Stockfish. Solve each one — find the move Stockfish wanted, and clear the whole shelf!</p>
+    <div class="btnrow">
+      <a class="btn-big" href="http://AIs-Mac-Studio.local:8378/puzzles">🧩 Open My Mistake Puzzles ↗</a>
+    </div>
+    <p class="ev" id="puzzleStat" style="font-weight:700;margin-bottom:2px">🧩 New puzzles are made after every finished game.</p>
+    <p style="color:var(--muted);margin-bottom:0">🏠 Works at home — this page lives on our Mac Studio, on our own network.</p>
+  </div>
 </div>
 
 <script src="../assets/activity-log.js"></script>
 <script>
   if (window.VihaanActivity) { VihaanActivity.startSession('chess'); }
+</script>
+
+<script>
+  (function () {
+    var el = document.getElementById('puzzleStat');
+    if (!el || !window.fetch) return;
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    if (ctl) { setTimeout(function () { ctl.abort(); }, 2500); }
+    fetch('http://AIs-Mac-Studio.local:8378/api/puzzles/counts', ctl ? { signal: ctl.signal } : {})
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && typeof d.waiting === 'number') {
+          el.textContent = '\u{1F9E9} ' + d.waiting + ' waiting \u00B7 ' + d.solved + ' solved \u2B50';
+        }
+      })
+      .catch(function () { /* away from home: the door still works, counts just stay hidden */ });
+  })();
 </script>
 </body>
 </html>
