@@ -88,3 +88,12 @@ html[data-theme="light"] .progress-flare{border-color:#d9a441}
 html[data-theme="light"] .tactics-proof{color:#667184}
 html[data-theme="light"] .tactics-footer{color:#667184}
 html[data-theme="light"] .tactics-footer a{color:#4a5468}
+
+/* Light-theme sledgehammer (Dec 29, 2026): sublevel-os.css out-ranks this
+   file's body/panel rules, so the paper surfaces take !important, the same
+   way chess.html forces its light body. Dark theme untouched. */
+html[data-theme="light"] body{background:#f7f1e7!important;color:#172237!important}
+html[data-theme="light"] .tactics-prompt{background:#fffdf8!important}
+html[data-theme="light"] .tactics-progress{background:#fff8e1!important}
+html[data-theme="light"] .tactics-board-top strong{color:#172237!important}
+html[data-theme="light"] .tactics-hero h1{color:#172237!important}
