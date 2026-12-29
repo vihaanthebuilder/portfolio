@@ -282,27 +282,14 @@
   }
 </style>
 <style>
-  /* ——— Animation pass (Sally plan: UX-PLAN-ANIMATION.md, Dec 29, 2026) ———
-     Three easing tokens only; transform/opacity only; nothing over 1s.
-     Reduced motion turns the whole pass off below. */
-  :root{--ease-spring:cubic-bezier(0.34,1.56,0.64,1);--ease-spring-soft:cubic-bezier(0.34,1.30,0.64,1);--ease-out:cubic-bezier(0.22,1,0.36,1)}
-  /* Home cards: one staggered entrance; JS adds .go on load and .done when
-     the last card lands, so view-switching never replays it. */
-  .home-cards.go .home-card{animation:card-in .55s var(--ease-spring) backwards;animation-delay:calc(var(--i,0)*60ms)}
-  .home-cards .home-card:nth-child(1){--i:0}.home-cards .home-card:nth-child(2){--i:1}.home-cards .home-card:nth-child(3){--i:2}
-  .home-cards .home-card:nth-child(4){--i:3}.home-cards .home-card:nth-child(5){--i:4}.home-cards .home-card:nth-child(6){--i:5}
-  .home-cards.done .home-card{animation:none}
-  @keyframes card-in{from{opacity:0;transform:translateY(16px) scale(.96)}}
-  /* Hover settle + press-down, spring instead of the old .15s ease */
-  .home-card,.ov-card{transition:transform .22s var(--ease-spring-soft),box-shadow .22s var(--ease-out)}
+  /* Plain micro-transitions only (the Dec 29, 2026 animation pass was
+     removed at Nishant's word: no card entrances, no count-ups, no theme
+     pop — numbers render at their final values, cards are simply there). */
+  .home-card,.ov-card{transition:transform .18s ease,box-shadow .18s ease}
   .home-card:active,.ov-card:active{transform:scale(.97)}
-  .sync-btn,.theme-toggle,.week-filter button,.home-back{transition:transform .35s var(--ease-spring-soft)}
+  .sync-btn,.theme-toggle,.week-filter button,.home-back{transition:transform .18s ease}
   .sync-btn:active,.theme-toggle:active,.week-filter button:active,.home-back:active{transform:scale(.96)}
-  /* Theme pill celebration pop (the theme itself still swaps instantly) */
-  .theme-toggle.pop{animation:toggle-pop .45s var(--ease-spring)}
-  @keyframes toggle-pop{0%{transform:scale(1)}35%{transform:scale(1.22)}65%{transform:scale(.94)}100%{transform:scale(1)}}
   @media (prefers-reduced-motion: reduce){
-    .home-cards.go .home-card,.theme-toggle.pop{animation:none}
     .home-card,.ov-card,.sync-btn,.theme-toggle,.week-filter button,.home-back{transition:none!important}
     .home-card:active,.ov-card:active,.sync-btn:active,.theme-toggle:active,.week-filter button:active,.home-back:active{transform:none}
   }
@@ -1549,47 +1536,5 @@
 </script>
 
 <script type="module" src="assets/chess-loop.js"></script>
-<script>
-/* Animation pass (UX-PLAN-ANIMATION.md): one-time card entrance, theme-pill
-   pop, first-reveal count-ups. Reduced motion = do nothing at all.
-   Count-ups read their target from the live DOM at trigger time, run once,
-   and abort if anything else (e.g. Sync via chess-loop.js) writes the
-   element first — they never fight a Sync write. */
-(() => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cards = document.querySelector('.home-cards');
-  if (cards) {
-    cards.classList.add('go');
-    const last = cards.querySelector('.home-card:last-child');
-    if (last) last.addEventListener('animationend', () => cards.classList.add('done'), { once: true });
-  }
-  const toggle = document.getElementById('theme-toggle');
-  if (toggle) toggle.addEventListener('click', () => {
-    toggle.classList.remove('pop'); void toggle.offsetWidth; toggle.classList.add('pop');
-  });
-  const easeOut = t => 1 - Math.pow(1 - t, 3);
-  const countUp = el => {
-    const target = parseInt(el.textContent, 10);
-    if (!Number.isFinite(target)) return;
-    const start = performance.now(), dur = 900; let mine = null;
-    const frame = now => {
-      if (mine === null) { if (parseInt(el.textContent, 10) !== target) return; }
-      else if (el.textContent !== String(mine)) return;
-      const p = Math.min((now - start) / dur, 1);
-      mine = p === 1 ? target : Math.round(target * easeOut(p));
-      el.textContent = mine;
-      if (p < 1) requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  };
-  const nums = document.querySelectorAll('[data-countup]');
-  if ('IntersectionObserver' in window && nums.length) {
-    const io = new IntersectionObserver(entries => entries.forEach(e => {
-      if (e.isIntersecting) { io.unobserve(e.target); countUp(e.target); }
-    }), { threshold: 0.4 });
-    nums.forEach(el => io.observe(el));
-  }
-})();
-</script>
 </body>
 </html>
