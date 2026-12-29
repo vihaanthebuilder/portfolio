@@ -90,12 +90,96 @@ const dailyGrades = [
   { date:'2026-12-28', games:5, W:3, D:0, L:2, moves:166, avg_s:25.6, median_s:21.0, grab_pct:1, grade:'B' }
 ];
 
+// Pooled median and grab rate: A needs ≥25s and ≤10%, C means <15s or >25%.
+// Two or more C days pull a B week down to B−.
+const weekStats=[
+ { id:'w-dec22', label:'This Week', range:'Dec 22–28', games:28, W:12, D:3, L:13, moves:837, avg_s:23.0, median_s:17.0, grab_pct:8, grade:'B−',
+   note:'Two too-fast days (Dec 22 & 23) pulled my grade down a notch. I finished the week strong! 💪',
+   days:['2026-12-22','2026-12-23','2026-12-24','2026-12-25','2026-12-26','2026-12-27','2026-12-28'] },
+ { id:'w-dec15', label:'Dec 15–21', range:'Dec 15–21', games:31, W:21, D:2, L:8, moves:1061, avg_s:22.4, median_s:16.0, grab_pct:12, grade:'B',
+   note:'My busiest week — 31 games! My thinking time is climbing. 📈',
+   days:['2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-19','2026-12-20','2026-12-21'] },
+ { id:'w-dec08', label:'Dec 8–14', range:'Dec 8–14', games:18, W:7, D:1, L:10, moves:504, avg_s:22.2, median_s:19.0, grab_pct:3, grade:'B',
+   note:'A careful week — almost no grab moves (3%)! 🐢',
+   days:['2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-12','2026-12-13','2026-12-14'] },
+ { id:'w-dec05', label:'First Days', range:'Dec 5–7', games:21, W:12, D:3, L:6, moves:630, avg_s:20.3, median_s:17.0, grab_pct:8, grade:'B',
+   note:'Where it all started — my first Lab days. 🌱',
+   days:['2026-12-05','2026-12-06','2026-12-07'] },
+];
+const REST_DAYS={ '2026-12-10':1, '2026-12-15':1, '2026-12-26':1 };
+
+function thinkingBar(seconds){
+  return `<div class="thinking-bar"><div style="width:${Math.min(100,seconds/30*100)}%"></div></div>
+    <small>thinking time vs the 30s A+ line</small>`;
+}
+
+function weekCard(week){
+  const {range,grade,games,avg_s,median_s,grab_pct,W,D,L,moves,note}=week;
+  return `<article class="week-card" style="--grade:var(--grade-${grade[0]})">
+    <header><h3>🗓️ My Week · ${range}</h3>
+      <div class="week-grade"><b>${grade}</b>WEEK GRADE</div></header>
+    <div class="week-numbers">
+      <div><b>${games}</b>games</div><div><b>${avg_s}s</b>thinking time avg</div>
+      <div><b>${median_s}s</b>my usual move</div><div><b>${grab_pct}%</b>grab moves</div>
+    </div>
+    <p>🏆 ${W} won · 🤝 ${D} drew · ${L} lost · ♟️ ${moves} moves</p>
+    ${thinkingBar(median_s)}
+    <p>${note}</p>
+  </article>`;
+}
+
+function dayCard(date){
+  const label=new Date(date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
+  if(REST_DAYS[date])return `<div class="tl-row rest">
+    <span class="tl-dot">💤</span><article class="tl-card"><strong>${label}</strong>
+    <p>💤 Rest day — no games. Recharging! 🔋</p></article></div>`;
+  const {grade,games,W,D,L,avg_s,median_s,grab_pct}=dailyGrades.find(row=>row.date===date);
+  return `<div class="tl-row" style="--grade:var(--grade-${grade})">
+    <span class="tl-dot">${grade}</span>
+    <article class="tl-card">
+      <header><strong>${label}</strong><span class="grade-chip">Grade ${grade}</span></header>
+      <p>♟️ ${games} ${games===1?'game':'games'} · 🏆 ${W} won · 🤝 ${D} drew · ${L} lost</p>
+      <p>⏱️ Thinking time: about <b>${Math.round(avg_s)} seconds</b> a move · my usual move: <b>${median_s} seconds</b></p>
+      ${thinkingBar(median_s)}
+      <small>⚡ Grab moves (under 5 sec): ${grab_pct}%</small>
+    </article>
+  </div>`;
+}
+
+function renderDayTimeline(){
+  const filter=document.getElementById('week-filter');
+  if(!filter)return;
+  const options=weekStats.map(({id,label,range})=>[id,`${label} · ${range}`]);
+  options.push(['all','🗓️ All Days']);
+  function selectWeek(id){
+    const week=weekStats.find(item=>item.id===id);
+    for(const button of filter.children)button.setAttribute('aria-pressed',button.value===id);
+    document.getElementById('week-summary').innerHTML=week?weekCard(week):'';
+    const dates=week?week.days:weekStats.flatMap(item=>item.days);
+    document.getElementById('day-timeline').innerHTML=[...dates].sort().reverse().map(dayCard).join('');
+  }
+  for(const [id,text] of options){
+    const button=document.createElement('button');
+    button.type='button';
+    button.value=id;
+    button.textContent=text;
+    button.addEventListener('click',()=>selectWeek(id));
+    filter.append(button);
+  }
+  selectWeek('w-dec22');
+}
+
+renderDayTimeline();
+
 function renderGradeGraph(){
   const root=document.querySelector('#chess-grade-graph');
   if(!root)return;
   const detail=root.parentElement.querySelector('.grade-detail');
   const strip=root.parentElement.querySelector('.grade-strip');
-  const colors={A:'#3ad17a',B:'#ffb020',C:'#ff5252'};
+  const light=document.documentElement.dataset.theme==='light';
+  const colors=light
+    ? {A:'#14743f',B:'#9a6206',C:'#c22f24',target:'#14743f',grid:'#ddd3c2',path:'#214ca6'}
+    : {A:'#3ad17a',B:'#ffb020',C:'#ff5252',target:'#82eac0',grid:'#304055',path:'#92bfff'};
   const y=seconds=>230-seconds*6;
   let axes='',path='',points='',chips='',command='M';
   const cards={};
@@ -103,8 +187,8 @@ function renderGradeGraph(){
   for(let seconds=0;seconds<=35;seconds+=5){
     const target=seconds===30?'A+ target · 30s':seconds===25?'A line · 25s':'';
     axes+=`<text x="29" y="${y(seconds)+4}" text-anchor="end">${seconds}s</text>
-      <line x1="36" x2="644" y1="${y(seconds)}" y2="${y(seconds)}" stroke="${target?'#82eac0':'#304055'}" stroke-dasharray="${target?'6 4':'none'}"/>`;
-    if(target)axes+=`<text x="42" y="${y(seconds)-6}" fill="#82eac0">${target}</text>`;
+      <line x1="36" x2="644" y1="${y(seconds)}" y2="${y(seconds)}" stroke="${target?colors.target:colors.grid}" stroke-dasharray="${target?'6 4':'none'}"/>`;
+    if(target)axes+=`<text x="42" y="${y(seconds)-6}" fill="${colors.target}">${target}</text>`;
   }
 
   for(let day=5;day<=28;day++){
@@ -128,10 +212,14 @@ function renderGradeGraph(){
     points+=`<circle class="grade-point" cx="${x}" cy="${y(median_s)}" r="6" fill="${color}" tabindex="0" role="button" ${attrs}/>`;
   }
   root.innerHTML=`<svg class="grade-chart" viewBox="0 0 660 266" width="100%" aria-label="Median seconds per move, December 5–28, 2026">
-    ${axes}<path d="${path}" fill="none" stroke="#92bfff" stroke-width="2.5"/>${points}</svg>`;
+    ${axes}<path d="${path}" fill="none" stroke="${colors.path}" stroke-width="2.5"/>${points}</svg>`;
   strip.innerHTML=chips;
+  if(detail.dataset.day)detail.innerHTML=cards[detail.dataset.day];
   root.parentElement.querySelectorAll('[data-day]').forEach(node=>{
-    const show=()=>{detail.innerHTML=cards[node.dataset.day];};
+    const show=()=>{
+      detail.dataset.day=node.dataset.day;
+      detail.innerHTML=cards[node.dataset.day];
+    };
     node.addEventListener('click',show);
     if(node.matches('circle')){
       node.addEventListener('mouseenter',show);
@@ -147,3 +235,4 @@ function renderGradeGraph(){
 }
 
 renderGradeGraph();
+document.addEventListener('themechange',renderGradeGraph);

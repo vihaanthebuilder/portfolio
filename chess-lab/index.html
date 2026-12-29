@@ -3,6 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+(() => {
+  const root = document.documentElement;
+  const valid = value => value === 'dark' || value === 'light';
+  let theme = 'light';
+  try {
+    const preview = new URLSearchParams(location.search).get('theme');
+    const choice = valid(preview) ? preview : localStorage.getItem('vihaan-theme');
+    if (valid(choice)) theme = choice;
+  } catch {}
+  root.dataset.theme = theme;
+  document.addEventListener('DOMContentLoaded', () => {
+    const button = document.getElementById('theme-toggle');
+    const update = () => button.textContent = root.dataset.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    update();
+    button.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('vihaan-theme', root.dataset.theme); } catch {}
+      update();
+    });
+  });
+})();
+</script>
 <title>Chess Lab ♟️ — Vihaan's World</title>
 <style>
   :root{
@@ -41,6 +64,16 @@
     .card{animation:pop .25s ease-out}
     @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
   }
+  .theme-toggle{margin-top:10px;min-height:48px;padding:8px 16px;border:2px solid var(--line);
+    background:var(--card);color:var(--ink);font:inherit;font-weight:800;border-radius:999px;cursor:pointer}
+  html[data-theme="dark"]{
+    --paper:#0c0e13;--card:#151a24;--ink:#e6e6e6;--muted:#9aa3b2;--line:rgba(230,230,230,.14);
+    --accent:#ffab58;--accent2:#79d993;--chip:#222b39;--soft:#775333
+  }
+  html[data-theme="dark"] body{background:var(--paper)}
+  html[data-theme="dark"] .step{background:var(--chip)}
+  html[data-theme="dark"] .soon{background:var(--card);opacity:1}
+  html[data-theme="dark"] .btn-big{color:var(--paper)}
 </style>
 </head>
 <body>
@@ -48,6 +81,7 @@
   <a class="backlink" href="../hub/">← Back to Practice Hub</a>
   <header class="top">
     <h1>♟️ Chess Lab</h1>
+    <button type="button" id="theme-toggle" class="theme-toggle"></button>
     <p>Think first. Then move. This is where chess brains are built.</p>
   </header>
 
