@@ -69,6 +69,8 @@
         <span class="chip">Checkmate!</span>
         <h1><span>♟️</span> Chess Journey</h1>
         <button type="button" id="theme-toggle" class="theme-toggle"></button>
+        <button type="button" id="syncBtnHome" class="sync-btn">🔄 Sync</button>
+        <span id="syncNoteHome" class="sync-note" role="status"></span>
       </div>
       <div class="os-subtabs door-deck" role="tablist">
         <button type="button" class="os-subtab door-card active" data-target="view-overview">
@@ -102,7 +104,7 @@
       <a href="gameroom.html" class="home-card"><span class="door-icon">♟</span><strong>Your Game Room</strong><span class="desc">Your wins. Your daily quest. Your road to State.</span></a>
       <a href="tactics.html" class="home-card"><span class="door-icon">🧩</span><strong>Find the Winning Move</strong><span class="desc">12 checkmates from Vihaan's real rated games.</span></a>
       <a href="road-to-state.html" class="home-card"><span class="door-icon">🏁</span><strong>Road to State</strong><span class="desc">Your confirmed tournament details and practice checklist.</span></a>
-      <a href="#view-overview" class="home-card"><span class="door-icon">📊</span><strong>Rankings</strong><span class="desc">USCF 810 · Quick 817 · Online 782 · Lichess 1587</span></a>
+      <a href="#view-overview" class="home-card"><span class="door-icon">📊</span><strong>Rankings</strong><span class="desc">USCF 810 · Quick 817 · Online 782 · Lichess <span id="rank-lichess">1587</span></span></a>
     </div>
 
     <div class="os-subview active" id="view-overview">
@@ -171,6 +173,7 @@
       <section class="panel">
         <h2>📅 My Chess Days</h2>
         <p>Every day I played chess in December — and how long I thought before each move. Grade = thinking, not winning.</p>
+        <div class="sync-row"><button type="button" id="syncBtnDays" class="sync-btn">🔄 Sync latest games</button><span id="syncNoteDays" class="sync-note" role="status"></span></div>
         <div class="week-filter" id="week-filter" role="group" aria-label="Choose a week"></div>
         <div id="week-summary"></div>
         <section class="grade-graph-panel" aria-label="Daily grade and thinking-time graph">
@@ -1436,6 +1439,10 @@
     border-radius:999px;background:var(--ch-card);color:var(--ch-ink);border:1px solid var(--ch-line)
   }
   .week-filter [aria-pressed=true]{background:#ffd500;color:#101927}
+  .sync-btn{font:inherit;font-weight:800;cursor:pointer;min-height:48px;padding:8px 18px;border-radius:999px;background:#ffd500;color:#101927;border:1px solid var(--ch-line)}
+  .sync-btn:disabled{opacity:.6;cursor:wait}
+  .sync-note{font-size:.82rem;font-weight:600;color:var(--ch-muted);margin-left:8px}
+  .sync-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0 0}
   .week-card,.tl-card{
     padding:18px;border:1px solid var(--ch-line);border-radius:16px;background:var(--ch-card);
     color:var(--ch-ink);box-shadow:var(--ch-shadow);min-width:0

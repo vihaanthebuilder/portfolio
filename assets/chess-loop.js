@@ -183,18 +183,20 @@ function renderGradeGraph(){
   const y=seconds=>230-seconds*6;
   let axes='',path='',points='',chips='',command='M';
   const cards={};
+  const lastDay=Math.max(28,...dailyGrades.map(r=>Number(r.date.slice(-2))));
+  const chartW=41+(lastDay-5)*26+24;
 
   for(let seconds=0;seconds<=35;seconds+=5){
     const target=seconds===30?'A+ target · 30s':seconds===25?'A line · 25s':'';
     axes+=`<text x="29" y="${y(seconds)+4}" text-anchor="end">${seconds}s</text>
-      <line x1="36" x2="644" y1="${y(seconds)}" y2="${y(seconds)}" stroke="${target?colors.target:colors.grid}" stroke-dasharray="${target?'6 4':'none'}"/>`;
+      <line x1="36" x2="${chartW-16}" y1="${y(seconds)}" y2="${y(seconds)}" stroke="${target?colors.target:colors.grid}" stroke-dasharray="${target?'6 4':'none'}"/>`;
     if(target)axes+=`<text x="42" y="${y(seconds)-6}" fill="${colors.target}">${target}</text>`;
   }
 
-  for(let day=5;day<=28;day++){
+  for(let day=5;day<=lastDay;day++){
     const x=41+(day-5)*26;
     if(day%2)axes+=`<text x="${x}" y="252" text-anchor="middle">Dec ${day}</text>`;
-    const row=dailyGrades.find(item=>Number(item.date.slice(-2))===day);
+    const row=dailyGrades.find(item=>item.date==='2026-12-'+String(day).padStart(2,'0'));
     if(!row){
       chips+=`<span class="grade-chip" aria-label="Dec ${day}, rest day">${day} ·</span>`;
       command='M';
@@ -211,7 +213,7 @@ function renderGradeGraph(){
     command='L';
     points+=`<circle class="grade-point" cx="${x}" cy="${y(median_s)}" r="6" fill="${color}" tabindex="0" role="button" ${attrs}/>`;
   }
-  root.innerHTML=`<svg class="grade-chart" viewBox="0 0 660 266" width="100%" aria-label="Median seconds per move, December 5–28, 2026">
+  root.innerHTML=`<svg class="grade-chart" viewBox="0 0 ${chartW} 266" width="100%" aria-label="Median seconds per move, December 5–${lastDay}, 2026">
     ${axes}<path d="${path}" fill="none" stroke="${colors.path}" stroke-width="2.5"/>${points}</svg>`;
   strip.innerHTML=chips;
   if(detail.dataset.day)detail.innerHTML=cards[detail.dataset.day];
@@ -236,3 +238,142 @@ function renderGradeGraph(){
 
 renderGradeGraph();
 document.addEventListener('themechange',renderGradeGraph);
+
+// ---------- Sync with Lichess (added Dec 28, 2026) ----------
+// The 🔄 Sync buttons fetch Vihaan's latest CLASSICAL games (rated + casual —
+// classical only, the standing rule) from the public Lichess API, recompute
+// the daily rows from the PGN clocks, and re-render My Chess Days + the
+// graph + the Lichess rating figures. Merged data persists in localStorage
+// until the next baked update. USCF numbers are never synced (no public API).
+const SYNC_KEY='vihaan-chess-sync-v1';
+const SYNC_SINCE=Date.UTC(2026,11,22,6,0,0); // Dec 22, 2026 00:00 CT — start of the newest baked week
+const ctFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'});
+function ctDate(ms){ const p={}; for(const part of ctFmt.formatToParts(new Date(ms))) p[part.type]=part.value; return p.year+'-'+p.month+'-'+p.day; }
+function gradeFor(median,grab){ if(median>=25&&grab<=10)return 'A'; if(median<15||grab>25)return 'C'; return 'B'; }
+function medianOf(a){ const s=[...a].sort((x,y)=>x-y); const m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2; }
+function round1(x){ return Math.round(x*10)/10; }
+
+function parseGames(pgn){
+  const games=[];
+  for(const block of pgn.split(/\n\n(?=\[Event )/)){
+    const tag=n=>{ const m=block.match(new RegExp('\\['+n+' "([^"]*)"\\]')); return m?m[1]:''; };
+    const result=tag('Result');
+    if(!/^(1-0|0-1|1\/2-1\/2)$/.test(result)) continue;
+    const meWhite=tag('White').toLowerCase()==='vihaan_67';
+    if(!meWhite&&tag('Black').toLowerCase()!=='vihaan_67') continue;
+    const date=ctDate(Date.parse(tag('UTCDate').replace(/\./g,'-')+'T'+tag('UTCTime')+'Z'));
+    const tc=tag('TimeControl'); const inc=tc.includes('+')?(Number(tc.split('+')[1])||0):0;
+    const clocks=[...block.matchAll(/\[%clk (\d+):(\d+):([0-9.]+)\]/g)].map(m=>Number(m[1])*3600+Number(m[2])*60+Number(m[3]));
+    const his=clocks.filter((_,i)=>(i%2===0)===meWhite);
+    const times=[]; for(let i=1;i<his.length;i++){ const t=his[i-1]-his[i]+inc; if(t>=0)times.push(t); }
+    games.push({date, res:result==='1/2-1/2'?'D':((result==='1-0')===meWhite?'W':'L'), times});
+  }
+  return games;
+}
+
+function rowsFromGames(games){
+  const byDate={};
+  for(const g of games){
+    const d=byDate[g.date]||(byDate[g.date]={date:g.date,games:0,W:0,D:0,L:0,times:[]});
+    d.games++; d[g.res]++; d.times.push(...g.times);
+  }
+  return Object.values(byDate).map(d=>{
+    const moves=d.times.length;
+    const avg=moves?d.times.reduce((a,b)=>a+b,0)/moves:0;
+    const med=moves?medianOf(d.times):0;
+    const grab=moves?Math.round(100*d.times.filter(t=>t<5).length/moves):0;
+    const row={date:d.date,games:d.games,W:d.W,D:d.D,L:d.L,moves,avg_s:round1(avg),median_s:round1(med),grab_pct:grab,grade:gradeFor(med,grab)};
+    row._times=d.times;
+    return row;
+  });
+}
+
+function mergeDayRows(newRows){
+  const map=new Map(dailyGrades.map(r=>[r.date,r]));
+  for(const row of newRows){
+    const old=map.get(row.date);
+    // An unchanged day keeps its baked row — a grade earned by a repeated
+    // lesson (Dec 22's C) is not in the clocks and must not be recomputed away.
+    if(old&&old.games===row.games&&old.W===row.W&&old.D===row.D&&old.L===row.L&&old.moves===row.moves) continue;
+    const clean={...row}; delete clean._times; map.set(row.date,clean);
+  }
+  const merged=[...map.values()].sort((a,b)=>a.date<b.date?-1:1);
+  dailyGrades.splice(0,dailyGrades.length,...merged);
+}
+
+function refreshWeek(games){
+  const week=weekStats[0];
+  const extra=[...new Set(games.map(g=>g.date))].filter(d=>d>'2026-12-28'&&!week.days.includes(d)).sort();
+  if(extra.length){
+    week.days=[...week.days,...extra].sort();
+    week.range='Dec 22–'+new Date(extra[extra.length-1]+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+  }
+  const inWeek=games.filter(g=>week.days.includes(g.date));
+  if(!inWeek.length) return;
+  const times=inWeek.flatMap(g=>g.times);
+  week.games=inWeek.length;
+  week.W=inWeek.filter(g=>g.res==='W').length;
+  week.D=inWeek.filter(g=>g.res==='D').length;
+  week.L=inWeek.filter(g=>g.res==='L').length;
+  week.moves=times.length;
+  week.avg_s=round1(times.reduce((a,b)=>a+b,0)/times.length);
+  week.median_s=round1(medianOf(times));
+  week.grab_pct=Math.round(100*times.filter(t=>t<5).length/times.length);
+  let g=gradeFor(medianOf(times),week.grab_pct);
+  const cDays=week.days.filter(d=>{ const r=dailyGrades.find(x=>x.date===d); return r&&r.grade==='C'; }).length;
+  if(g==='B'&&cDays>=2) g='B−';
+  week.grade=g;
+}
+
+function rerenderDays(){
+  const filter=document.getElementById('week-filter');
+  if(filter) filter.innerHTML='';
+  renderDayTimeline();
+  renderGradeGraph();
+}
+function setNotes(text){ document.querySelectorAll('.sync-note').forEach(n=>{ n.textContent=text; }); }
+function applyRating(rating){
+  if(rating==null) return;
+  const a=document.getElementById('li-classical'); if(a) a.textContent=rating;
+  const b=document.getElementById('rank-lichess'); if(b) b.textContent=rating;
+}
+function stampText(iso){ return 'Last synced: '+new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); }
+
+function applyStoredSync(){
+  let saved=null;
+  try{ saved=JSON.parse(localStorage.getItem(SYNC_KEY)||'null'); }catch{}
+  if(!saved) return;
+  if(Array.isArray(saved.days)) mergeDayRows(saved.days.map(d=>({...d,_times:[]})));
+  if(saved.week) Object.assign(weekStats[0],saved.week);
+  applyRating(saved.lichess);
+  rerenderDays();
+  if(saved.at) setNotes(stampText(saved.at));
+}
+
+async function doSync(){
+  const btns=[...document.querySelectorAll('.sync-btn')];
+  btns.forEach(b=>{ b.disabled=true; b.dataset.label=b.textContent; b.textContent='⏳ Syncing…'; });
+  try{
+    const [profRes,gamesRes]=await Promise.all([
+      fetch('https://lichess.org/api/user/vihaan_67'),
+      fetch('https://lichess.org/api/games/user/vihaan_67?since='+SYNC_SINCE+'&perfType=classical&clocks=true&max=300',{headers:{Accept:'application/x-chess-pgn'}})
+    ]);
+    if(!profRes.ok||!gamesRes.ok) throw new Error('lichess down');
+    const prof=await profRes.json();
+    const games=parseGames(await gamesRes.text());
+    mergeDayRows(rowsFromGames(games));
+    refreshWeek(games);
+    const rating=prof.perfs&&prof.perfs.classical?prof.perfs.classical.rating:null;
+    applyRating(rating);
+    const saved={at:new Date().toISOString(),days:dailyGrades,week:weekStats[0],lichess:rating};
+    try{ localStorage.setItem(SYNC_KEY,JSON.stringify(saved)); }catch{}
+    rerenderDays();
+    setNotes(stampText(saved.at));
+  }catch(e){
+    setNotes("Couldn't sync — showing saved games. Try again on Wi-Fi 🙂");
+  }finally{
+    btns.forEach(b=>{ b.disabled=false; b.textContent=b.dataset.label||'🔄 Sync'; });
+  }
+}
+document.querySelectorAll('.sync-btn').forEach(b=>b.addEventListener('click',doSync));
+applyStoredSync();
