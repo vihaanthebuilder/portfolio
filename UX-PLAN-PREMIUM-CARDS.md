@@ -134,3 +134,38 @@ for `chess.html` is now:
 Ruling for future work: do not reintroduce doors, tabs, or any
 "pick a room first" layer on this page. If a section grows, it grows
 as more cards.
+
+## Addendum 2 — Dec 29, 2026, 12:00 AM: EVERY CARD EXPLAINS ITSELF; OVERLAPS MERGED
+*Dad's word: "explain what each contains in more details so Vihaan can
+understand — if anything needs consolidation, do it for cards."*
+
+Two rules now govern every card on the chess page:
+
+1. **A card explains itself to an 8-year-old.** Big numbers first, then
+   one or two warm, plain lines underneath saying what the card shows
+   and what it means ("What is a rating? It's a number that shows how
+   strong your chess is…"). No bare jargon survives: if a word needs an
+   adult to explain it, the card explains it instead.
+2. **Every fact lives exactly once**, in its most natural home.
+   Snapshot vs history is not duplication (the Score card holds today's
+   numbers; the Progress chart *pictures* the journey) — but a story
+   told twice is.
+
+Merges made in the Overview, and why:
+
+- **2026 Season → merged into Rating Progress** ("Rating Progress —
+  My 2026 Climb"). Season was a subset of the climb story: games,
+  tournaments and the W/D/L record are the *evidence* under the chart,
+  and the 2027 target (1400) now sits with the 900 goal line where a
+  kid looks for "what's next." Six cards became five.
+- **Player Profile → numbers removed.** It overlapped Score (810,
+  +264, 1400 all repeated). Profile is now pure identity — who he is,
+  where he plays, the GM-by-12 dream. Numbers live in the number cards.
+- **Great Race** keeps all four standings rows (a race table without
+  his own row is meaningless) — but the duplicate "rocket ahead"
+  sentence under it was cut; the chase is explained once, at the top.
+
+The final Overview set: Player Profile · US Chess Score · Lichess —
+Live Ratings · Rating Progress — My 2026 Climb · The Great Race.
+The Chess Days section also gained the one-line grade key in kid words
+(A = slow, careful day · B = good, one fix · C = too fast).
