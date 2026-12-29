@@ -53,7 +53,7 @@
   <link rel="stylesheet" href="assets/sidechat.css">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three-0.160.0.module.min.js"}}</script>
 <link rel="modulepreload" href="assets/vendor/three-0.160.0.module.min.js">
-<link rel="modulepreload" href="assets/lobby3d.js?v=20261229-3">
+<link rel="modulepreload" href="assets/lobby3d.js?v=20261229-5">
 <link rel="preload" as="script" href="assets/vendor/three-r149.min.js">
 <link rel="preload" as="script" href="assets/threeui-crt.js">
 </head>
@@ -81,6 +81,8 @@
     <span class="aab-label">👦 VIHAAN:</span>
     <button type="button" class="aab-btn aab-chess" id="btn-action-chess" title="Walk to Tea Room table & play chess with Robo-Pawn">♟️ PLAY CHESS WITH BOT</button>
     <button type="button" class="aab-btn aab-stairs" id="btn-action-stairs" title="Climb all 14 wooden steps to the top balcony">🪜 CLIMB STAIRS</button>
+    <button type="button" class="aab-btn" id="btn-action-level2" title="Climb the stairs, walk the gallery, and explore the big second level">⬆️ LEVEL 2</button>
+    <button type="button" class="aab-btn" id="btn-action-ground" title="Come back down to the ground floor">⬇️ GROUND</button>
     <button type="button" class="aab-btn" id="btn-action-board-run" title="Pick up the skateboard, carry it upstairs, then ride the rail">🛹 BOARD RUN</button>
     <button type="button" class="aab-btn" id="btn-action-sit" title="Sit down on step beside LEGO builds & trophy">🏠 SIT ON STAIRS</button>
     <button type="button" class="aab-btn" id="btn-action-hoop" title="Walk to the basketball court and shoot hoops">🏀 HOOP</button>
@@ -94,6 +96,44 @@
     <span class="aab-hint">WASD / Arrows walk · Enter rides · Shift flight / Q for Ahaan</span>
     <button id="world-interaction" type="button" hidden></button>
     <button id="aab-two-player" type="button" class="aab-btn" aria-pressed="false">👬 Play together</button>
+  </div>
+
+  <!-- Speaker music browser (Dec 29, 2026): opens when the Marshall
+       speaker in the World is clicked; albums are curated in
+       SPEAKER_ALBUMS inside assets/lobby3d.js -->
+  <style>
+    #speaker-browser{position:fixed;top:84px;right:14px;bottom:14px;width:min(430px,94vw);z-index:60;display:flex;flex-direction:column;background:linear-gradient(180deg,#171410,#100e0a);border:1.5px solid #c9a24a;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5);color:#f5ead2;font-family:"Geist",Arial,sans-serif;overflow:hidden}
+    #speaker-browser[hidden]{display:none}
+    .spb-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+    .spb-title{font-size:21px;font-weight:800;letter-spacing:.2px;color:#ffdf9e}
+    #spb-close{background:#2a2317;color:#ffdf9e;border:1.5px solid #c9a24a;border-radius:50%;width:38px;height:38px;font-size:17px;cursor:pointer;flex:none}
+    .spb-now{margin:2px 16px 8px;padding:9px 12px;background:rgba(255,223,158,.09);border:1px solid rgba(201,162,74,.45);border-radius:12px;font-size:14.5px;line-height:1.35}
+    .spb-transport{display:flex;gap:10px;justify-content:center;padding:2px 0 10px}
+    .spb-transport button{width:52px;height:44px;border-radius:12px;border:1.5px solid #c9a24a;background:#241d10;color:#ffdf9e;font-size:19px;cursor:pointer}
+    .spb-albums{overflow-y:auto;padding:2px 12px 10px;flex:1}
+    .spb-genre{position:sticky;top:0;background:#14110c;padding:10px 6px 6px;font-size:17px;font-weight:800;color:#ffcf87;z-index:1}
+    .spb-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:5px 0;padding:11px 12px;border-radius:13px;border:1px solid rgba(201,162,74,.35);background:rgba(255,255,255,.045);color:#f5ead2;cursor:pointer}
+    .spb-row:hover{background:rgba(255,223,158,.13)}
+    .spb-row.playing{border-color:#ffcf87;background:rgba(255,207,135,.16)}
+    .spb-row-main{display:block;font-size:17.5px;font-weight:700}
+    .spb-row-sub{display:block;font-size:13px;color:rgba(245,234,210,.72);margin-top:2px}
+    .spb-row-go{margin-left:auto;font-size:15px;color:#0f0d09;background:#d8b25c;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex:none}
+    .spb-note{padding:9px 16px 13px;font-size:13px;color:rgba(245,234,210,.75);border-top:1px solid rgba(201,162,74,.3)}
+    @media (max-width:700px){#speaker-browser{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:62vh}}
+  </style>
+  <div id="speaker-browser" hidden aria-label="Vihaan's Music Box">
+    <div class="spb-head">
+      <div class="spb-title">🎵 Vihaan's Music Box</div>
+      <button type="button" id="spb-close" aria-label="Close the music box">✕</button>
+    </div>
+    <div class="spb-now" id="spb-now">Nothing playing right now — tap a song! 🎵</div>
+    <div class="spb-transport">
+      <button type="button" id="spb-prev" aria-label="Previous song">⏮</button>
+      <button type="button" id="spb-play" aria-label="Play or pause">▶️</button>
+      <button type="button" id="spb-next" aria-label="Next song">⏭</button>
+    </div>
+    <div class="spb-albums" id="spb-albums"></div>
+    <div class="spb-note">Only songs from Vihaan's own playlists live on this shelf. Tap one and it plays on the big speaker! 🔊 Songs with 🎤 have their words on the speaker.</div>
   </div>
 
   <!-- Interactive Chess Match HUD vs Robo-Pawn (Sally UX Lead) -->
@@ -635,7 +675,7 @@
 <canvas id="vhs-overlay" aria-hidden="true"></canvas>
 
 <script src="assets/lyrics-data.js"></script>
-<script type="module" src="assets/lobby3d.js?v=20261229-3"></script>
+<script type="module" src="assets/lobby3d.js?v=20261229-5"></script>
 <script src="assets/threeui-crt.js"></script>
 <script src="assets/vendor/three-r149.min.js"></script>
 <script>(function(){
