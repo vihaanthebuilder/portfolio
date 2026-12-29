@@ -198,7 +198,7 @@ function renderGradeGraph(){
     if(day%2)axes+=`<text x="${x}" y="252" text-anchor="middle">Dec ${day}</text>`;
     const row=dailyGrades.find(item=>item.date==='2026-12-'+String(day).padStart(2,'0'));
     if(!row){
-      chips+=`<span class="grade-chip" aria-label="Dec ${day}, rest day">${day} ·</span>`;
+      chips+=`<span class="grade-chip" aria-label="Dec ${day}, rest day"><span class="chip-day">${day}</span><span class="chip-dot">·</span></span>`;
       command='M';
       continue;
     }
@@ -208,7 +208,7 @@ function renderGradeGraph(){
     const color=colors[grade];
     const attrs=`data-day="${day}" aria-label="${label}, grade ${grade}, ${stats.join(', ')}"`;
     cards[day]=`<strong>${label} <span class="grade-chip" style="--grade:${color}">${grade}</span></strong>`+stats.map(s=>`<span>${s}</span>`).join('');
-    chips+=`<button type="button" class="grade-chip" style="--grade:${color}" ${attrs}>${day} ${grade}</button>`;
+    chips+=`<button type="button" class="grade-chip" style="--grade:${color}" ${attrs}><span class="chip-day">${day}</span><span class="chip-dot">${grade}</span></button>`;
     path+=`${command}${x} ${y(median_s)} `;
     command='L';
     points+=`<circle class="grade-point" cx="${x}" cy="${y(median_s)}" r="6" fill="${color}" tabindex="0" role="button" ${attrs}/>`;

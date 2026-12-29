@@ -86,7 +86,7 @@
   .grade-chip{border:0;border-radius:7px;padding:7px 2px;background:#263244;color:#a9b6c9;font:inherit;font-size:13px;font-weight:800;text-align:center}
   .grade-chip[style]{background:var(--grade);color:#101927}
   .grade-strip button{cursor:pointer}
-  .grade-detail .grade-chip{padding:2px 7px}
+  .grade-detail .grade-chip{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border-radius:50%;vertical-align:middle}
   .course-correct{position:sticky;top:72px;z-index:5;display:flex;flex-direction:column;gap:6px;padding:16px;margin:14px 0 18px;border:2px solid #52d69a;border-radius:14px;background:rgba(12,35,28,.96);color:#eafff2;box-shadow:0 8px 18px rgba(0,0,0,.35)}
   .chess-loop-timeline{display:grid;gap:12px}
   .loop-game,.loop-update,.loop-watch{padding:14px 16px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(255,255,255,.045)}
@@ -154,7 +154,7 @@
   .week-grade,.week-numbers{text-align:center;font-weight:700;font-size:.8rem;color:var(--ch-muted)}
   .week-numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;margin:18px 0}
   .week-numbers b,.week-grade b{display:block;font-size:2.1rem;line-height:1.15;color:var(--ch-ink)}
-  .week-grade b{font-size:2.6rem;background:var(--grade);color:var(--grade-text);border-radius:14px;padding:4px 12px}
+  .week-grade b{font-size:2.3rem;background:var(--grade);color:var(--grade-text);border-radius:50%;width:88px;height:88px;margin:0 auto;display:grid;place-items:center;padding:0}
   .thinking-bar{margin-top:12px;background:var(--ch-line);border-radius:8px;height:6px}
   .thinking-bar div{height:100%;background:var(--grade);border-radius:inherit}
   .week-card .thinking-bar{height:12px}
@@ -162,9 +162,9 @@
   .day-timeline{position:relative;display:grid;gap:16px}
   .day-timeline::before{content:"";position:absolute;inset:18px auto 0 17px;width:2px;background:var(--ch-line)}
   .tl-row{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px}
-  .tl-dot{display:grid;place-items:center;height:36px;border-radius:50%;margin-top:12px;font-weight:900}
+  .tl-dot{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;margin-top:12px;font-weight:900}
   .tl-dot,.tl-card .grade-chip{background:var(--grade);color:var(--grade-text)}
-  .tl-card .grade-chip{padding:5px 10px}
+  .tl-card .grade-chip{padding:5px 12px;border-radius:999px}
   .tl-card strong{font-size:1.15rem}
   .rest .tl-dot{background:var(--grade-rest)}
   .rest .tl-card{color:var(--ch-muted);box-shadow:none}
@@ -176,7 +176,11 @@
   .routine-chips{display:flex;flex-wrap:wrap;gap:10px}
   .routine-chip{display:flex;align-items:center;min-height:48px;padding:8px 16px;font-weight:800;border:1px solid currentColor;border-radius:24px}
 
-  .grade-strip .grade-chip{min-height:44px;display:grid;place-items:center}
+  .grade-strip .grade-chip{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;background:transparent;padding:3px 1px;border-radius:12px}
+  .grade-strip .grade-chip[style]{background:transparent}
+  .chip-day{font-size:11px;font-weight:700;line-height:1;color:#a9b6c9}
+  .chip-dot{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--grade-rest);color:var(--grade-text);font-size:14px;font-weight:900;line-height:1}
+  .grade-chip[style] .chip-dot{background:var(--grade)}
 
   /* ——— Premium card system (Sally plan: UX-PLAN-PREMIUM-CARDS.md, Dec 28 late) ——— */
   :root{--ch-shadow-lg:0 2px 6px #0003,0 18px 38px #0006;--ch-accent:linear-gradient(90deg,#ffd500,#ff9d00)}
@@ -248,7 +252,7 @@
   html[data-theme="light"] .grade-chart{fill:var(--ch-muted)}
   html[data-theme="light"] .grade-detail{background:var(--ch-on)}
   html[data-theme="light"] .grade-chip[style]{color:var(--grade-text)}
-  html[data-theme="light"] .grade-strip span{background:#eee8de;color:#586273}
+  html[data-theme="light"] .grade-strip .chip-day{color:#586273}
   html[data-theme="light"] :is(.grade-point,.grade-chip):focus-visible{outline-color:#214ca6}
 
   /* ===== Home grid + click-to-page views (Nishant, Dec 29, 2026, 12:15 AM) ===== */
