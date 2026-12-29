@@ -442,4 +442,20 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && open) { setOpen(false); btn.focus(); }
   });
+
+  /* ---------- item 7: quiet Tournament Calm autostart (Dec 29, 2026) ----------
+     Once per browser session, if the home bridge answers, ask it to
+     start Tournament Calm on the Studio (the Marshall). The bridge
+     itself refuses to interrupt anything already playing or cued.
+     Off-home the probe simply never gets an answer: nothing happens,
+     nothing shows, no error anywhere. The chat's pause intent is the
+     standing way to stop it. */
+  try {
+    if (!sessionStorage.getItem('scp-autostart-calm')) {
+      sessionStorage.setItem('scp-autostart-calm', '1');
+      api('/spotify/now-playing')
+        .then(() => api('/api/autostart-calm', { method: 'POST' }))
+        .catch(() => { /* not at home - stay silent */ });
+    }
+  } catch (e) { /* sessionStorage unavailable - skip quietly */ }
 })();
