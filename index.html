@@ -200,6 +200,7 @@ try{if(localStorage.getItem('vihaan-motion')==='on')document.documentElement.cla
     <div class="right">
       <button class="theme-toggle" id="theme-toggle" type="button" title="Day / night mode" aria-label="Switch between day and night mode"><span class="tt-ic" aria-hidden="true">☀️</span><span class="tt-tx">Light</span></button>
       <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false" title="Turn the home page animations on or off">✨ Motion <span class="mt-state">Off</span></button>
+      <span class="np-chip" id="np-chip" hidden><span class="np-chip-ic" id="np-chip-ic" aria-hidden="true">♪</span><span class="np-chip-tx" id="np-chip-tx"></span></span>
       <button class="nft-trigger arcade" id="nft-card-btn" type="button" title="Open Vihaan's 3D Top Trumps Super Card">🃏 CARD</button>
       <button class="mobile-menu-btn arcade metal" id="mobile-nav-toggle" type="button" aria-label="Open Navigation Menu" aria-expanded="false" title="Explore Pages"><span class="m-ic">☰</span> <b>MENU</b></button>
       <button class="term arcade metal" id="termstatus" aria-pressed="false" title="Open Vihaan's machine-readable CRT index"><span class="led"></span><span class="prompt">vihaan@world</span><span class="txt">online</span><span class="cur"></span></button>
@@ -459,6 +460,13 @@ try{if(localStorage.getItem('vihaan-motion')==='on')document.documentElement.cla
           </div>
           <div class="vinyl-arm" aria-hidden="true"></div>
           <p class="vinyl-status" id="vinyl-status" aria-live="polite">🎵 The record is ready — press play below!</p>
+          <div class="vinyl-now is-idle" id="vinyl-now" aria-live="polite">
+            <img class="vinyl-now-img" id="vinyl-now-img" alt="" width="44" height="44" hidden>
+            <div class="vinyl-now-text">
+              <span class="vinyl-now-label" id="vinyl-now-label">Pick a song below 🎵</span>
+              <span class="vinyl-now-track" id="vinyl-now-track"></span>
+            </div>
+          </div>
           <button class="vinyl-lights-btn" id="vinyl-lights-btn" type="button" hidden>💡 Lights back up</button>
         </div>
         <div class="vinyl-side">

@@ -82,6 +82,64 @@
     }
   }
 
+  /* ---------- Now Playing readout ----------
+     Track identity comes from the playback_update event's
+     `playingURI`, mapped through the "Vihaan's Vinyl" playlist
+     below (titles/artists verified from Spotify, Dec 29, 2026).
+     If an event carries no URI we can map, the readout honestly
+     says the music is "from Vihaan's Vinyl" — never a guess. */
+  const TRACKS = {
+    'spotify:track:1WkMMavIMc4JZ8cfMmxHkI': { title: "Can't Stop the Feeling!", artist: 'Justin Timberlake' },
+    'spotify:track:1N3dZ7TTWO6VcD4Y3hHYLZ': { title: 'Try Everything', artist: 'Shakira' },
+    'spotify:track:0RoA7ObU6phWpqhlC9zH4Z': { title: 'A Million Dreams', artist: 'Ziv Zaifman, Hugh Jackman & Michelle Williams' },
+    'spotify:track:6F5c58TMEs1byxUstkzVeM': { title: 'Roar', artist: 'Katy Perry' },
+    'spotify:track:60nZcImufyMA1MKQY3dcCH': { title: 'Happy', artist: 'Pharrell Williams' },
+    'spotify:track:5Hroj5K7vLpIG4FNCRIjbP': { title: 'Best Day of My Life', artist: 'American Authors' },
+    'spotify:track:7l1qvxWjxcKpB9PCtBuTbU': { title: 'Count on Me', artist: 'Bruno Mars' },
+    'spotify:track:2stkLJ0JNcXkIRDNF3ld6c': { title: "You've Got a Friend in Me", artist: 'Randy Newman' },
+  };
+  const nowBox = document.getElementById('vinyl-now');
+  const nowImg = document.getElementById('vinyl-now-img');
+  const nowLabel = document.getElementById('vinyl-now-label');
+  const nowTrack = document.getElementById('vinyl-now-track');
+  const chip = document.getElementById('np-chip');
+  const chipIc = document.getElementById('np-chip-ic');
+  const chipTx = document.getElementById('np-chip-tx');
+  let npShown = false; // a track (or the honest fallback) is on the readout
+
+  function setNowPlaying(uri, playing) {
+    const track = uri ? TRACKS[uri] : null;
+    if (!track && !npShown && !playing) return; // nothing has played yet — keep the placeholder
+    npShown = true;
+    document.body.classList.add('np-on'); // nav makes room for the chip (see home-vinyl.css)
+    if (nowBox) nowBox.classList.remove('is-idle');
+    if (nowLabel) nowLabel.textContent = playing ? '♪ Now Playing' : '⏸ Paused';
+    if (nowTrack) nowTrack.textContent = track ? track.title + ' — ' + track.artist : "from Vihaan's Vinyl";
+    if (nowImg) {
+      if (track && track.img) { nowImg.src = track.img; nowImg.hidden = false; }
+      else { nowImg.hidden = true; nowImg.removeAttribute('src'); }
+    }
+    if (chip && chipTx) {
+      chip.hidden = false;
+      chip.classList.toggle('is-paused', !playing);
+      if (chipIc) chipIc.textContent = playing ? '♪' : '⏸';
+      const short = track ? track.title : "Vihaan's Vinyl";
+      chipTx.textContent = short.length > 18 ? short.slice(0, 18).trimEnd() + '…' : short;
+      chip.title = track ? track.title + ' — ' + track.artist : "Now playing from Vihaan's Vinyl";
+    }
+  }
+
+  /* The one handler every Spotify playback event flows through —
+     the listeners below and the test hook both call exactly this. */
+  let currentUri = null;
+  function onPlaybackUpdate(e) {
+    const data = (e && e.data) || {};
+    const uri = data.playingURI || data.playingUri || null;
+    if (uri) currentUri = uri;
+    setPlaying(!data.isPaused);
+    setNowPlaying(currentUri, !data.isPaused);
+  }
+
   function lightsBack() {
     userUndimmed = true;
     dimLights(false);
@@ -108,10 +166,8 @@
           ctl.addListener('ready', () => {
             if (status) status.textContent = '🎵 The record is on — press play!';
           });
-          ctl.addListener('playback_update', (e) => {
-            const data = (e && e.data) || {};
-            setPlaying(!data.isPaused);
-          });
+          ctl.addListener('playback_update', onPlaybackUpdate);
+          ctl.addListener('playback_started', onPlaybackUpdate);
         }
       );
     };
@@ -146,5 +202,5 @@
 
   /* Test/verification hook: drives the exact same state path the
      Spotify playback_update events use. */
-  window.VinylPlayer = { setPlaying, loadPlayer, get controller() { return controller; } };
+  window.VinylPlayer = { setPlaying, loadPlayer, onPlaybackUpdate, get controller() { return controller; } };
 })();
