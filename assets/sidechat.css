@@ -83,10 +83,6 @@
   border-bottom-left-radius:6px; box-shadow:var(--scp-shadow-sm); }
 #scp-panel .scp-msg .scp-who{ font-weight:700; font-size:.7rem; letter-spacing:.02em; color:var(--scp-muted); margin-bottom:2px; }
 #scp-panel .scp-msg.scp-me .scp-who{ display:none; }
-#scp-panel .scp-listen{ margin-top:8px; font-size:.8rem; font-weight:600; padding:5px 11px;
-  border-radius:999px; border:1.5px solid var(--scp-line); background:var(--scp-surface-muted);
-  color:var(--scp-ink); cursor:pointer; }
-#scp-panel .scp-listen:hover{ border-color:var(--scp-accent); }
 
 /* ---- Away (not at home) state ---- */
 #scp-panel #scp-away{ display:none; flex:1; padding:26px 22px; text-align:center; }

@@ -154,12 +154,6 @@
     const t = document.createElement('div'); t.className = 'scp-txt'; t.textContent = text;
     d.appendChild(w); d.appendChild(t);
     if (!isMe) {
-      const b = document.createElement('button'); b.className = 'scp-listen'; b.textContent = '🔊 Listen';
-      b.onclick = () => { try {
-        const u = new SpeechSynthesisUtterance(t.textContent); u.lang = 'en-US'; u.rate = 0.95;
-        speechSynthesis.cancel(); speechSynthesis.speak(u);
-      } catch (e) {} };
-      d.appendChild(b);
       const row = document.createElement('div'); row.className = 'scp-row';
       const img = document.createElement('img'); img.className = 'scp-av'; img.src = AVATAR; img.alt = 'Harry Potter';
       row.appendChild(img); row.appendChild(d);
