@@ -4,6 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101218">
+  <script>
+  (() => {
+    const root = document.documentElement;
+    const valid = value => value === 'dark' || value === 'light';
+    let theme = 'light';
+    try {
+      const preview = new URLSearchParams(location.search).get('theme');
+      const choice = valid(preview) ? preview : localStorage.getItem('vihaan-theme');
+      if (valid(choice)) theme = choice;
+    } catch {}
+    root.dataset.theme = theme;
+    document.addEventListener('DOMContentLoaded', () => {
+      const button = document.getElementById('theme-toggle');
+      if (!button) return;
+      const update = () => button.textContent = root.dataset.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+      update();
+      button.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('vihaan-theme', root.dataset.theme); } catch {}
+        update();
+      });
+    });
+  })();
+  </script>
   <title>Chess Tactics: The Ones I Missed — Vihaan's World</title>
   <meta name="description" content="Find a stronger move from real games and follow the winning idea.">
   <link rel="canonical" href="https://vihaanthebuilder.github.io/portfolio/tactics-hard.html">
@@ -23,6 +47,7 @@
     <nav class="tactics-pack-switcher" aria-label="Puzzle packs">
       <a href="tactics.html">Pack 1 · Checkmate</a>
       <a href="tactics-hard.html" aria-current="page">Pack 2 · The ones I missed</a>
+    <button type="button" id="theme-toggle" class="theme-toggle"></button>
     </nav>
     <header class="tactics-hero">
       <span class="tactics-eyebrow">VIHAAN.OS / CHESS / TREASURE MAPS</span>

@@ -56,3 +56,35 @@ body{margin:0;background:var(--tactics-bg);color:var(--tactics-ink);font-family:
 @media(max-width:820px){.tactics-page{width:min(680px,calc(100% - 32px));margin-top:86px}.tactics-layout{grid-template-columns:1fr;gap:15px}.tactics-board-card{padding:17px}.chess-square{font-size:clamp(26px,10vw,54px)}.tactics-side{grid-template-columns:1fr 1fr}.tactics-prompt{grid-row:span 2;padding:20px}.tactics-progress{padding:17px;gap:10px}.progress-flare{width:34px;height:34px}.tactics-hero p{font-size:15px}}
 @media(max-width:540px){.tactics-page{width:calc(100% - 24px);margin-top:82px;margin-bottom:26px}.tactics-hero{margin:18px 0 19px}.tactics-hero h1{font-size:42px}.tactics-hero p{font-size:14px;line-height:1.5}.tactics-layout{gap:12px}.tactics-board-card{padding:12px}.tactics-board-top{margin-bottom:12px}.tactics-board-top strong{font-size:14px}.tactics-motif{padding:6px 8px;font-size:10px}.chess-board{border-width:3px}.chess-square{font-size:clamp(28px,10vw,42px)}.square-coord{font-size:8px;left:2px;top:2px}.board-caption{font-size:10px}.tactics-side{grid-template-columns:1fr}.tactics-prompt{grid-row:auto;padding:18px}.tactics-prompt h2{font-size:22px}.move-feedback{margin:15px 0 10px}.tactics-progress{padding:16px}.tactics-footer{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* ===== Premium pass (Sally addendum 3, Dec 29, 2026): Tactics joins the card system.
+   Depth + radius + 1.5px borders in dark; full light theme via the shared vihaan-theme
+   key. The board itself keeps board colours in both themes. ===== */
+.tactics-board-card,.tactics-prompt,.tactics-progress{border-width:1.5px;border-radius:22px}
+.tactics-board-card{padding:26px;box-shadow:0 2px 6px #0003,0 18px 38px #0006}
+.tactics-prompt{padding:26px;box-shadow:0 2px 6px #0003,0 18px 38px #0006}
+.tactics-progress{padding:24px 26px;box-shadow:0 2px 6px #0003,0 18px 38px #0006}
+.chess-board{border-radius:10px}
+.move-feedback{border-radius:14px}
+.next-puzzle{border-radius:14px;min-height:52px}
+.tactics-pack-switcher a{border-width:1.5px}
+.theme-toggle{margin-left:auto;min-height:38px;padding:7px 14px;border:1.5px solid var(--tactics-line);background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:800;border-radius:999px;cursor:pointer;white-space:nowrap}
+html[data-theme="light"]{--tactics-bg:#f7f1e7;--tactics-panel:#fffdf8;--tactics-line:#d9d1c5;--tactics-gold:#9a6206;--tactics-ink:#172237;--tactics-muted:#667184}
+html[data-theme="light"] .tactics-board-card,html[data-theme="light"] .tactics-prompt{background:#fffdf8;box-shadow:0 2px 6px rgba(87,57,17,.08),0 18px 38px rgba(87,57,17,.14)}
+html[data-theme="light"] .tactics-progress{background:#fff8e1;box-shadow:0 2px 6px rgba(87,57,17,.08),0 18px 38px rgba(87,57,17,.14)}
+html[data-theme="light"] .tactics-back{color:#4a5468}
+html[data-theme="light"] .tactics-pack-switcher a{color:#4a5468}
+html[data-theme="light"] .tactics-pack-switcher a:hover,html[data-theme="light"] .tactics-pack-switcher a[aria-current="page"]{border-color:#d9a441;background:#fdf0c0;color:#894c06}
+html[data-theme="light"] .tactics-hero p{color:#2a3648}
+html[data-theme="light"] .tactics-motif{background:#fdf0c0;color:#894c06;border-color:#d9a441}
+html[data-theme="light"] .tactics-turn{color:#172237}
+html[data-theme="light"] .turn-dot{border-color:#b9ac93}
+html[data-theme="light"] .board-caption{color:#667184}
+html[data-theme="light"] .move-feedback{background:#eaf8ed;border-color:#bfe3c8;color:#125534}
+html[data-theme="light"] .treasure-note{background:#fdf0c0;color:#6b4e07}
+html[data-theme="light"] .winning-line{background:#eaf8ed;color:#125534}
+html[data-theme="light"] .next-puzzle:disabled{background:#eee8de;color:#667184;border-color:#d9d1c5}
+html[data-theme="light"] .progress-flare{border-color:#d9a441}
+html[data-theme="light"] .tactics-proof{color:#667184}
+html[data-theme="light"] .tactics-footer{color:#667184}
+html[data-theme="light"] .tactics-footer a{color:#4a5468}
