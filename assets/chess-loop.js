@@ -178,7 +178,7 @@ function renderGradeGraph(){
   const strip=root.parentElement.querySelector('.grade-strip');
   const light=document.documentElement.dataset.theme==='light';
   const colors=light
-    ? {A:'#14743f',B:'#9a6206',C:'#c22f24',target:'#14743f',grid:'#ddd3c2',path:'#214ca6'}
+    ? {A:'#2fbf71',B:'#ffb020',C:'#f2493f',target:'#2fbf71',grid:'#ddd3c2',path:'#214ca6'}
     : {A:'#3ad17a',B:'#ffb020',C:'#ff5252',target:'#82eac0',grid:'#304055',path:'#92bfff'};
   const y=seconds=>230-seconds*6;
   let axes='',path='',points='',chips='',command='M';

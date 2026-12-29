@@ -130,7 +130,10 @@
   .home-card:focus-visible,.home-card:hover{outline:2px solid var(--ch-ink);outline-offset:2px}
   @media(max-width:560px){.home-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-  :root{--grade-A:#3ad17a;--grade-B:#ffb020;--grade-C:#ff5252;--grade-text:#101927}
+  /* Grade color scheme (Nishant, Dec 29, 2026): A/A+ green · B amber (never brown) · C red · rest soft gray.
+     Same fills in both themes; light theme only brightens A/C a touch and lightens rest gray for paper contrast.
+     Text on a grade fill is always --grade-text (dark) in both themes. */
+  :root{--grade-A:#3ad17a;--grade-B:#ffb020;--grade-C:#ff5252;--grade-rest:#8994a4;--grade-text:#101927}
   #view-days{scroll-margin-top:80px}
   .week-filter{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
   .week-filter button,.theme-toggle{
@@ -151,7 +154,7 @@
   .week-grade,.week-numbers{text-align:center;font-weight:700;font-size:.8rem;color:var(--ch-muted)}
   .week-numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;margin:18px 0}
   .week-numbers b,.week-grade b{display:block;font-size:2.1rem;line-height:1.15;color:var(--ch-ink)}
-  .week-grade b{font-size:2.6rem;color:var(--grade)}
+  .week-grade b{font-size:2.6rem;background:var(--grade);color:var(--grade-text);border-radius:14px;padding:4px 12px}
   .thinking-bar{margin-top:12px;background:var(--ch-line);border-radius:8px;height:6px}
   .thinking-bar div{height:100%;background:var(--grade);border-radius:inherit}
   .week-card .thinking-bar{height:12px}
@@ -163,7 +166,7 @@
   .tl-dot,.tl-card .grade-chip{background:var(--grade);color:var(--grade-text)}
   .tl-card .grade-chip{padding:5px 10px}
   .tl-card strong{font-size:1.15rem}
-  .rest .tl-dot{background:#8994a4}
+  .rest .tl-dot{background:var(--grade-rest)}
   .rest .tl-card{color:var(--ch-muted);box-shadow:none}
   @media(max-width:560px){
     #view-days .panel,.tl-card,.week-card{padding:12px!important}
@@ -216,7 +219,7 @@
 
   html[data-theme="light"]{
     --ch-card:#fffdf8;--ch-line:#d9d1c5;--ch-ink:#172237;--ch-muted:#667184;--ch-on:#fff8e1;
-    --grade-A:#14743f;--grade-B:#9a6206;--grade-C:#c22f24;--grade-text:white;--ch-shadow:0 4px 14px #57391110
+    --grade-A:#2fbf71;--grade-B:#ffb020;--grade-C:#f2493f;--grade-rest:#b7bec9;--grade-text:#101927;--ch-shadow:0 4px 14px #57391110
   }
   html[data-theme="light"] body{background:#f7f1e7!important;color:var(--ch-ink)!important}
   html[data-theme="light"] #view-gamelab{color:#e6e6e6}
@@ -244,7 +247,7 @@
   html[data-theme="light"] .loop-detail a{color:#214ca6}
   html[data-theme="light"] .grade-chart{fill:var(--ch-muted)}
   html[data-theme="light"] .grade-detail{background:var(--ch-on)}
-  html[data-theme="light"] .grade-chip[style]{color:white}
+  html[data-theme="light"] .grade-chip[style]{color:var(--grade-text)}
   html[data-theme="light"] .grade-strip span{background:#eee8de;color:#586273}
   html[data-theme="light"] :is(.grade-point,.grade-chip):focus-visible{outline-color:#214ca6}
 
@@ -394,7 +397,7 @@
           <div id="chess-grade-graph"></div>
           <div class="grade-detail" aria-live="polite">Tap a dot to see that day.</div>
           <div class="grade-strip"></div>
-          <p>Grade = thinking, not winning. A: think 25s+ · B: one thing to fix · C: too fast or a lesson repeated.</p>
+          <p>Grade = thinking, not winning. 🟢 A: think 25s+ — slow, careful thinking · 🟡 B: a good day, one thing to fix · 🔴 C: too fast or a lesson repeated · ⚪ no games that day.</p>
         </section>
         <div id="day-timeline" class="day-timeline"></div>
       </section>
