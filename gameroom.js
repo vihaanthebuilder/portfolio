@@ -250,3 +250,32 @@
   menuLinks.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
   start().catch(() => { write('data-status', 'Public data is unavailable right now. Your trophy and road to State are still here.'); document.documentElement.dataset.gameroomReady = 'true'; });
 })();
+
+/* Animation pass (UX-PLAN-ANIMATION.md): the Road to State goal bar fills
+   0 -> 810 on first reveal with a soft spring overshoot, and the 810 in the
+   sentence counts up in sync. Both land exactly on 810. Reduced motion or
+   no IntersectionObserver = the authored final values simply stay put. */
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const bar = document.getElementById('goal-progress');
+  const num = document.getElementById('goal-count');
+  if (!bar || !('IntersectionObserver' in window)) return;
+  const target = Number(bar.getAttribute('value')) || 810;
+  bar.value = 0;
+  if (num) num.textContent = '0';
+  const easeOutBack = t => { const s = 1.2; const u = t - 1; return 1 + (s + 1) * u * u * u + s * u * u; };
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    const start = performance.now(), dur = 1000;
+    const frame = now => {
+      const p = Math.min((now - start) / dur, 1);
+      const v = p === 1 ? target : Math.round(target * easeOutBack(p));
+      bar.value = v;
+      if (num) num.textContent = v;
+      if (p < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }), { threshold: 0.4 });
+  io.observe(bar);
+})();
