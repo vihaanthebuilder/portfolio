@@ -149,7 +149,7 @@ function dayCard(date){
 function renderDayTimeline(){
   const filter=document.getElementById('week-filter');
   if(!filter)return;
-  const options=weekStats.map(({id,label,range})=>[id,`${label} · ${range}`]);
+  const options=weekStats.map(({id,label,range})=>[id,label===range?range:`${label} · ${range}`]);
   options.push(['all','🗓️ All Days']);
   function selectWeek(id){
     const week=weekStats.find(item=>item.id===id);
