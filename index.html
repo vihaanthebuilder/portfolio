@@ -4,6 +4,22 @@
 <script>function __threeuiStorageImage(...args){const image=new Image(...args);const property=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(image,"src",{configurable:true,get(){return property.get.call(this)},set(value){try{const url=new URL(value,document.baseURI);if(this.crossOrigin===null&&(url.href.startsWith("https://ublctyddhtbgaersvxxb.supabase.co/storage/v1/object/public/threeui-media/scene-images/")||url.origin===new URL(document.baseURI).origin))this.crossOrigin="anonymous"}catch{}property.set.call(this,value)}});return image;}</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script>
+/* Day/night mode: shares the `vihaan-theme` localStorage key with the
+   chess pages. The home page's own default (no stored choice) is dark —
+   its original look. Toggle is #theme-toggle (assets/home-vinyl.js). */
+(() => {
+  const root = document.documentElement;
+  const valid = value => value === 'dark' || value === 'light';
+  let theme = 'dark';
+  try {
+    const preview = new URLSearchParams(location.search).get('theme');
+    const choice = valid(preview) ? preview : localStorage.getItem('vihaan-theme');
+    if (valid(choice)) theme = choice;
+  } catch {}
+  root.dataset.theme = theme;
+})();
+</script>
 <title>Vihaan's World — 8yo LEGO Master Builder &amp; Chess Tactician</title>
 <meta name="description" content="Step into Vihaan's interactive 3D lobby: 32+ LEGO masterworks, 9-boat naval fleet, USCF 811 tournament chess journey, 5 playable retro arcade games, and Top Trumps card!" />
 <link rel="canonical" href="https://vihaanthebuilder.github.io/portfolio/" />
@@ -33,6 +49,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/index.css">
   <link rel="stylesheet" href="sub-navs.css">
+  <link rel="stylesheet" href="assets/home-vinyl.css">
 </head>
 <body>
 
@@ -175,6 +192,7 @@
       <a href="comics.html">Comics</a>
     </div>
     <div class="right">
+      <button class="theme-toggle" id="theme-toggle" type="button" title="Day / night mode" aria-label="Switch between day and night mode"><span class="tt-ic" aria-hidden="true">☀️</span><span class="tt-tx">Light</span></button>
       <button class="nft-trigger arcade" id="nft-card-btn" type="button" title="Open Vihaan's 3D Top Trumps Super Card">🃏 CARD</button>
       <button class="mobile-menu-btn arcade metal" id="mobile-nav-toggle" type="button" aria-label="Open Navigation Menu" aria-expanded="false" title="Explore Pages"><span class="m-ic">☰</span> <b>MENU</b></button>
       <button class="term arcade metal" id="termstatus" aria-pressed="false" title="Open Vihaan's machine-readable CRT index"><span class="led"></span><span class="prompt">vihaan@world</span><span class="txt">online</span><span class="cur"></span></button>
@@ -400,6 +418,7 @@
 
 <!-- ================= BELOW-THE-FOLD SUBLEVEL STUDIO LAYOUT & HALL OF FAME ================= -->
 <div id="layout">
+  <div id="vinyl-dim" aria-hidden="true"></div>
   <section class="sblvl-hero-band">
     <div class="vrules" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="grid-layout">
@@ -418,6 +437,35 @@
           <button class="btn btn-white" type="button" onclick="window.openVihaanNftCard&&window.openVihaanNftCard()">🃏 Open 3D Card</button>
         </div>
       </article>
+    </div>
+  </section>
+
+  <!-- ================= VINYL WALL — SPOTIFY RECORD PLAYER ================= -->
+  <section class="vinyl-section" id="vinyl">
+    <div class="grid-layout">
+      <div class="eyebrow"><span>🎵 The Vinyl Wall — Music Corner</span><hr class="rule" /><span>Press play · Lights dim · Record spins</span></div>
+      <div class="vinyl-stage">
+        <div class="vinyl-player" id="vinyl-player">
+          <div class="vinyl-disc" id="vinyl-disc" aria-hidden="true">
+            <div class="vinyl-label"><span>Vihaan's<br />Vinyl</span></div>
+            <div class="vinyl-hole"></div>
+          </div>
+          <div class="vinyl-arm" aria-hidden="true"></div>
+          <p class="vinyl-status" id="vinyl-status" aria-live="polite">🎵 The record is ready — press play below!</p>
+          <button class="vinyl-lights-btn" id="vinyl-lights-btn" type="button" hidden>💡 Lights back up</button>
+        </div>
+        <div class="vinyl-side">
+          <h2>My Record <span class="pop">Player</span></h2>
+          <p class="vinyl-lede">A real record player on my wall! Press play on a song and the vinyl starts to spin while the lights go low — just like movie night. 🎬</p>
+          <div class="vinyl-embed-slot" id="vinyl-embed-slot">
+            <button class="btn btn-yellow vinyl-load-btn" id="vinyl-load-btn" type="button">🎵 Put the record on</button>
+          </div>
+          <p class="vinyl-ask">Want a different song?
+            <a class="btn btn-blue vinyl-ask-btn" href="http://AIs-Mac-Studio.local:8377/">💬 Ask Goku to play something</a>
+          </p>
+          <p class="vinyl-note">🏠 Asking Goku works at home, on our own network</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1353,6 +1401,7 @@ window.__sheet = {group, mat, uni, renderer, scene, camera, mesh,
     <img src="assets/goku-avatar.webp" alt="" width="60" height="60">
   </a>
   <script defer src="sub-navs.js"></script>
+  <script defer src="assets/home-vinyl.js"></script>
 <script>
 (() => {
   const latestVerifiedPublish = Date.parse('2026-12-23T02:58:22Z');
