@@ -104,3 +104,33 @@ allowed to be doors.
 3. The Overview consolidation into the six cards above, on the same
    CSS. Same data, same destinations, same working Sync and Lichess
    refresh — only the presentation level goes up.
+
+---
+
+## Addendum — Dec 28, 2026, 11:57 PM: NO DOORS. CARDS ONLY.
+*Dad's word, same night, after seeing the premium build live: "no need
+for door — everything under the door also — add as card format only."*
+
+This overrides the door parts of the plan above. The governing layout
+for `chess.html` is now:
+
+- **The six-door deck is deleted.** There is no navigation layer of
+  doors/rooms on the chess page at all.
+- **One scrolling page of cards.** Every section that lived behind a
+  door — Chess Home, My Chess Days, My Loop, Tournaments, The Lab,
+  My Story — sits in the open, in card format, top to bottom. Scrolling
+  is the navigation.
+- The premium card spec above (scale, two-layer depth, one accent,
+  restraint, both themes) is unchanged — it is now the *only*
+  presentation language on the page, which is what "consolidate"
+  meant all along.
+- Section anchors keep their ids (`#view-days`, `#view-gamelab`, …) so
+  links from the Hub and Fresh Drops still land on the right section —
+  as a scroll position now, not a room.
+- The Lab starts **open** in the flow (its own close-the-door button
+  still works — that theatre is the Lab's toy, not the page's
+  navigation). The separate Chess Lab page (`chess-lab/`) is untouched.
+
+Ruling for future work: do not reintroduce doors, tabs, or any
+"pick a room first" layer on this page. If a section grows, it grows
+as more cards.

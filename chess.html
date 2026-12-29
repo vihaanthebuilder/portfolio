@@ -72,32 +72,6 @@
         <button type="button" id="syncBtnHome" class="sync-btn">🔄 Sync</button>
         <span id="syncNoteHome" class="sync-note" role="status"></span>
       </div>
-      <div class="os-subtabs door-deck" role="tablist">
-        <button type="button" class="os-subtab door-card active" data-target="view-overview">
-          <span class="door-icon">🏠</span><span>Chess Home</span>
-          <span class="door-desc">My ratings &amp; records</span>
-        </button>
-        <button type="button" class="os-subtab door-card" data-target="view-days">
-          <span class="door-icon">📅</span><span>My Chess Days<span style="background:#FF4D00;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle">NEW</span></span>
-          <span class="door-desc">Every day I played</span>
-        </button>
-        <button type="button" class="os-subtab door-card" data-target="view-loop">
-          <span class="door-icon">🔁</span><span>My Loop<span id="loop-new-badge" hidden style="background:#FF4D00;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle">NEW</span></span>
-          <span class="door-desc">Lessons I am fixing</span>
-        </button>
-        <button type="button" class="os-subtab door-card" data-target="view-gamelab">
-          <span class="door-icon">🧪</span><span>The Lab<span style="background:#FF4D00;color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle">NEW</span></span>
-          <span class="door-desc">Quests, grades &amp; tests</span>
-        </button>
-        <button type="button" class="os-subtab door-card" data-target="view-tournaments">
-          <span class="door-icon">🏆</span><span>Tournaments</span>
-          <span class="door-desc">Results &amp; my trophy</span>
-        </button>
-        <button type="button" class="os-subtab door-card" data-target="view-qa">
-          <span class="door-icon">🧩</span><span>My Story</span>
-          <span class="door-desc">Milestones &amp; Q&amp;A</span>
-        </button>
-      </div>
     </header>
 
     <div class="home-cards">
@@ -655,7 +629,7 @@
       <a href="https://www.youtube.com/results?search_query=bollywood+instrumental+hype+playlist" target="_blank" rel="noopener noreferrer" class="lab-music"><strong>🎵 Tournament Day Music — Bollywood Hype! 🎶</strong><span>Press play · Volume UP! 🔊</span></a>
       </div>
     </div>
-    <script>document.getElementById('view-gamelab').classList.add('door-armed');</script>
+    <script>document.getElementById('view-gamelab').classList.add('door-armed', 'lab-open');</script>
     <div class="lab-view active" id="labview-home">
 <div class="panel lab-glass" style="margin-bottom:22px">
   <h3>🔬 My 3 Questions — Before EVERY Move</h3>
@@ -1014,8 +988,8 @@
     </script>
     <script>
       document.getElementById('labExitChip').addEventListener('click', function(){
-        var b = document.querySelector('.os-subtab[data-target="view-overview"]');
-        if (b) { b.click(); window.scrollTo(0, 0); }
+        var home = document.getElementById('view-overview');
+        if (home) home.scrollIntoView({ behavior: 'smooth' });
       });
     </script>
     </div>
@@ -1055,28 +1029,20 @@
 <script src="sublevel-os.js"></script>
 <script>
 
-  (function initSubtabs(){
-    const btns = document.querySelectorAll('.os-subtab');
-    const views = document.querySelectorAll('.os-subview');
-    function activate(targetId) {
-      if (!document.getElementById(targetId)) return;
-      btns.forEach(b => b.classList.toggle('active', b.dataset.target === targetId));
-      views.forEach(v => v.classList.toggle('active', v.id === targetId));
-      window.scrollTo({ top: 0, behavior: 'instant' });
+  (function initFlow(){
+    // Cards-only page (Nishant, Dec 28, 2026, 11:57 PM): the door/tab router
+    // is gone. Every section is visible in one scrolling page of cards;
+    // a hash simply anchors to its section (ids kept: view-overview,
+    // view-days, view-loop, view-tournaments, view-gamelab, view-qa).
+    function go(){
+      if (location.hash && location.hash.length > 1) {
+        var el = document.getElementById(location.hash.slice(1));
+        if (el) el.scrollIntoView();
+      }
     }
-    btns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.target;
-        history.replaceState(null, '', '#' + target);
-        activate(target);
-      });
-    });
     if (location.hash && location.hash.length > 1) {
-      activate(location.hash.slice(1));
+      window.addEventListener('load', go);
     }
-    window.addEventListener('hashchange', () => {
-      if (location.hash && location.hash.length > 1) activate(location.hash.slice(1));
-    });
   })();
 
   (function lichessLive(){
@@ -1389,9 +1355,8 @@
       // --- Overview door entry ---
       var entry = document.getElementById('labDoorEntry');
       if (entry) entry.addEventListener('click', function(){
-        var b = document.querySelector('.os-subtab[data-target="view-gamelab"]');
-        if (b) b.click();
-        window.scrollTo(0, 0);
+        var lab = document.getElementById('view-gamelab');
+        if (lab) lab.scrollIntoView({ behavior: 'smooth' });
       });
     }
     if (document.readyState === 'loading') {
@@ -1508,20 +1473,20 @@
   /* ——— Premium card system (Sally plan: UX-PLAN-PREMIUM-CARDS.md, Dec 28 late) ——— */
   :root{--ch-shadow-lg:0 2px 6px #0003,0 18px 38px #0006;--ch-accent:linear-gradient(90deg,#ffd500,#ff9d00)}
   html[data-theme="light"]{--ch-shadow-lg:0 2px 6px #57391114,0 18px 38px #57391124}
-  .door-deck .door-card{min-height:120px!important;padding:20px 8px!important;border-width:1.5px!important;border-radius:20px!important;box-shadow:var(--ch-shadow-lg)!important;font-size:1.2rem!important}
-  .door-deck .door-icon{font-size:2.6rem}
-  .door-deck .door-desc{font-size:.85rem}
+  /* Cards-only flow (Nishant, Dec 28, 2026, 11:57 PM): no door deck —
+     every section lives on one scrolling card page. */
+  .os-subview{display:block!important;animation:none;margin-top:30px;scroll-margin-top:16px}
+  #view-overview{margin-top:0}
   .home-cards{gap:16px}
   .home-card{min-height:190px;padding:26px 14px;border-width:1.5px;border-radius:22px;box-shadow:var(--ch-shadow-lg)}
   .home-card .door-icon{font-size:3.2rem}
   .home-card strong{font-size:1.35rem}
   .home-card .desc{font-size:.9rem}
   .home-card,.ov-card{transition:transform .15s ease,box-shadow .15s ease}
-  .door-deck .door-card{transition:transform .15s ease,box-shadow .15s ease!important}
-  .home-card:hover,.door-deck .door-card:hover,.ov-card:hover{transform:translateY(-2px)}
+  .home-card:hover,.ov-card:hover{transform:translateY(-2px)}
   @media (prefers-reduced-motion: reduce){
-    .home-card,.ov-card,.door-deck .door-card{transition:none!important}
-    .home-card:hover,.door-deck .door-card:hover,.ov-card:hover{transform:none}
+    .home-card,.ov-card{transition:none!important}
+    .home-card:hover,.ov-card:hover{transform:none}
   }
 
   /* ——— Overview & Ratings: one grid of six cards ——— */
