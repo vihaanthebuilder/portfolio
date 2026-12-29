@@ -186,3 +186,58 @@ screenshot — dark sublevel background, run-on unstyled content, default
 buttons. Reproduced byte-for-byte by truncating the HTML before line
 1175. Fix (commit 05b6635): both blocks moved into <head>, in force
 before first paint. Layout restructure: commit 8f2a95b.
+
+---
+
+## Addendum 3 — Dec 29, 2026, 12:30 AM: PREMIUM GOES TO EVERY CHESS PAGE
+
+*Dad's word: "also make more premium looking all chess pages — check
+with sally." The card system grew up on Home and Overview and stopped
+at the front door. The rest of the chess world is still living in the
+old flat. Here is the audit, page by page, counted not vibes.*
+
+### The audit (measured, per page)
+
+- **My Chess Days / My Loop / Tournaments / Story (inside chess.html):**
+  the views sit in `.panel` slabs from the old OS theme — small
+  radius, 1px borders, the little shadow. Day cards and the week card:
+  18px padding, 16px radius, one flat shadow (`0 4px 12px #0002`).
+  Same house, cheaper furniture than the front rooms.
+- **Chess Lab page (chess-lab/):** a different species — Comic Sans,
+  3px cartoon borders, hard offset shadows (`0 4px 0`), orange-and-
+  green accents. Charming. Not the same family as anything else here.
+- **Game Room (gameroom.html):** 9px radii, 1px borders, **zero
+  shadows** — the flattest page on the site; panels are graph paper.
+  Dark only: no light theme exists at all.
+- **Tactics, both packs:** 9px radii, 1px borders, one shadow on the
+  board card and none anywhere else. Dark only.
+- **Road to State:** the closest of the standalones — 18px radii and
+  a real shadow — but 1px borders, and dark only.
+
+### The ruling
+
+1. The premium spec (22px radius, 1.5px borders, 26px padding,
+   two-layer shadows, display-size numbers, ONE gold accent per card)
+   applies to **every** chess surface, not just the front two rooms.
+2. **Every chess page gets both themes.** Default light (Dad's
+   standing word), a saved choice wins, the same `vihaan-theme` key
+   everywhere, `?theme=` preview everywhere. A kid who picks dark on
+   Chess gets dark on Tactics. One site, one memory.
+3. The Lab page keeps its warmth — cream paper, rounded shapes —
+   but loses the cartoon construction: Geist type, 1.5px borders,
+   soft two-layer shadows, its orange pulled into the family's amber.
+   The same house's playroom, not a different house.
+4. The Game Lab *interior* inside chess.html (the clay room) stays
+   exempt — a themed room by design, already ruled. Everything
+   around it is not exempt.
+5. Restraint rules unchanged: no new icon sets, no strobe, gentle
+   hover lift only, reduced-motion kills it, one accent per card.
+   If a page needs a second accent colour to look "premium," the
+   layout is wrong, not the palette.
+
+### Apply order
+
+This addendum → chess.html views → chess-lab → gameroom →
+tactics (both packs, one stylesheet) → road-to-state. Then
+screenshots of every page in both themes, eyeballed, or it didn't
+happen.
