@@ -241,3 +241,118 @@ This addendum → chess.html views → chess-lab → gameroom →
 tactics (both packs, one stylesheet) → road-to-state. Then
 screenshots of every page in both themes, eyeballed, or it didn't
 happen.
+
+
+---
+
+## Addendum 4 — Dec 29, 2026, 1:39 AM: TEN CARDS IS A CROWD — THE OVERLAP AUDIT
+
+*Dad's word: "check if we need all 8 — see overlaps and consolidate."
+There are ten cards. That Dad lost count is the finding. Here is the
+audit, card by card, counted against the real pages — not the labels
+on the cards.*
+
+### The inventory (what each card actually holds)
+
+1. **All About Me** → Overview: identity (no numbers — Addendum 2
+   stripped them out), US Chess Score (810 · 817 · 782 · #281),
+   Lichess Live (5 numbers + refresh), Rating Progress (the climb
+   chart, 43 games, 14 tournaments), The Great Race, and a Lab link.
+2. **My Ratings** → Overview. **The same page.** Two cards, one
+   destination, zero difference. A kid who taps both learns the site
+   does not mean what it says.
+3. **My Story** → Q&A view: Puzzle Milestones, five favorites, and
+   the favorite quote stated **twice on the same page** (once as a
+   Q&A answer, once as the blockquote directly underneath it). The
+   page argues with itself. And "14 tournaments played" is already
+   counted in Overview's Progress card.
+4. **My Chess Days** → the diary: week filter, Week Card,
+   thinking-time graph, day-by-day timeline with grades.
+5. **My Loop** → 4 games (Dec 23–24 only), per-game lights, 3 lesson
+   bubbles, Course Correct. The same December games as the Diary,
+   told a second way: Days says "Dec 23 — grade C, median 11s"; the
+   Loop says "Dec 23 R2 — Fried Liver Shield born." One is the
+   diary, one is the homework. A kid does not need two doors for one
+   week of games.
+6. **The Lab** → the Game Lab: quests, Lab Grades, playable Lab
+   Tests. Its quests ARE the Loop's lessons (Clock Bank is the main
+   quest; Fried Liver Shield is the side quest) and its first two
+   Lab Tests are built from the same two Dec 23 losses the Loop
+   tracks. Real overlap — see the verdict before sharpening the axe.
+7. **Road to State** → road-to-state.html: next-match facts,
+   countdown, interactive practice checklist. The same Dec 30 facts
+   (event, REGISTERED, $20 credit, 4:45 PM team room) already sit in
+   Tournaments' Next Up hero — and a **third** copy, with its own
+   countdown, lives in the Game Room's road section. Three tellings
+   of one tournament.
+8. **Tournaments** → results, Next Up hero, trophy spotlight.
+9. **My Game Room** → gameroom.html: daily quest + streak, climb
+   chart, by-the-numbers, recent games, best-win spotlight, review
+   games, road section. It shows the same ratings as Overview (live
+   Lichess + 810/817/782/#281 in its header).
+10. **Find the Winning Move** → tactics.html: 12 playable checkmates
+    from his real games. Overlaps nothing. (Its 🧩 icon, however, is
+    shared with My Story — two cards wearing one face.)
+
+### The verdicts
+
+- **My Ratings → MERGE into All About Me.** Same destination is not
+  an overlap, it is a duplicate. One card; the subtitle carries the
+  headline numbers (USCF 810 · Quick 817 · Online 782 · Lichess —
+  with the live span kept, so Sync still updates it). The Overview
+  page already holds every number; nothing moves, nothing is lost.
+- **My Story → MERGE into All About Me (Overview).** Favorites and
+  milestones are profile content wearing a second hat. Puzzle
+  Milestones and My Chess Q&A become cards inside the Overview grid;
+  the quote closes the page — **once**. The view-qa id survives as
+  an anchor on the Milestones card, so old links still land.
+  *Flag, not a fix:* the Milestones card claims "Solved 526 puzzles
+  — Lichess 1687" while the live Lichess card reads Puzzles 1351.
+  One of these is stale. The merge preserves the milestone text as
+  written (it is a snapshot claim); the live card stays the live
+  number. Dad's call if he wants the snapshot corrected.
+- **My Loop → MERGE into My Chess Days.** The Loop becomes the
+  lessons section at the foot of the Days page — same panel, same
+  ids (`view-loop` survives as the section anchor, so the Fresh
+  Drops deep link still lands on it), same Course Correct, same
+  lesson bubbles. Diary on top, homework underneath: one page that
+  answers "what happened?" and "what am I fixing?" in that order.
+  The thinking-time graph never lived in the Loop — it is already in
+  Days — so nothing about the graph moves.
+- **Road to State → MERGE into Tournaments.** The home card goes.
+  Next Up already sits at the top of Tournaments with the same
+  facts; it gains a Road to State strip — countdown + practice
+  checklist — linking to road-to-state.html. **The page is NOT
+  deleted:** the checklist is interactive (checkmarks persist on the
+  device) and stays one tap away from Tournaments and from the Game
+  Room, which keeps its own road section untouched.
+- **The Lab → KEEP, distinct.** Yes, its quests are the Loop's
+  lessons. But the Lab is a room, not a record: door theatre,
+  scientists, playable tests. You do not merge a playground into a
+  diary. The division is honest — Days/Loop keep the record, the Lab
+  is where he practices it — and Overview already cross-links it.
+- **My Game Room → KEEP, do NOT merge** (the overlap that isn't).
+  Its ratings are the scoreboard over the playing table; Overview
+  is the record book. Addendum 2 already ruled that a snapshot in
+  two homes is not duplication. Its job — play, quest, streak,
+  review — exists nowhere else.
+- **Find the Winning Move → KEEP.** Twelve mate-in-X positions to
+  *play*; the Lab Tests are lesson re-tests with hints and a
+  different job. Same family, different furniture. It also gets its
+  🧩 icon back to itself once My Story folds in.
+
+### The result
+
+**Six cards:** All About Me · My Chess Days · My Game Room ·
+Find the Winning Move · The Lab · Tournaments. The home grid goes
+from 5-across × 2 rows to **3-across × 2 rows** — fewer, bigger,
+calmer, still one screen, still click-to-page. No content is
+deleted anywhere: every merged thing stays reachable inside its new
+home as a section, a card, or a clear link; every fact and figure
+survives; the standalone pages (gameroom.html, tactics.html,
+road-to-state.html, chess-lab/) are untouched.
+
+Apply order: this audit → home grid + router → Loop into Days →
+Story into Overview → Road strip into Tournaments → screenshots of
+the new home (both themes) and every merged destination, eyeballed,
+or it didn't happen.
