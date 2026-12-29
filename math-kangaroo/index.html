@@ -703,7 +703,7 @@ function renderStart(){
     d.innerHTML = `<div><h2>${t.name}</h2><div class="sub">${t.sub}</div>
       <div class="meta">${t.qs.length} questions · ${t.mins||75} minutes · score out of ${max} · no minus points for wrong answers</div>
       <div class="meta">⭐ ${last?`Last attempt: ${last.score} / ${max} · Your best: ${best} / ${max}`:'No attempts yet — be the first!'}</div>
-      ${t.target?`<div class="meta" style="color:#ef6c00;font-weight:800">🏆 Target to come first: ${t.target} / ${max}</div>`:''}</div>`;
+      ${t.target?`<div class="meta" style="color:#d97706;font-weight:800">🏆 Target to come first: ${t.target} / ${max}</div>`:''}</div>`;
     if(ti < mathUnlocked() || t.open){
       const b = document.createElement('button');
       b.className='btn-start'; b.textContent='Start ▶';
