@@ -36,3 +36,10 @@ html[data-theme="light"] .road-card{background:#fffdf8;box-shadow:0 2px 6px rgba
 html[data-theme="light"] .road-lead{color:#2a3648}
 html[data-theme="light"] .road-check{background:#fff8e1}
 html[data-theme="light"] .road-check:has(input:checked){background:#fdf0c0;border-color:#d9a441}
+
+/* Light-theme fix (Dec 29, 2026): the injected sub-nav triggers are near-white
+   text built for dark bars; on the paper nav they wash out. Ink them. */
+html[data-theme="light"] .gr-nav-links .subnav-trigger{color:#4a5468}
+html[data-theme="light"] .gr-nav-links .subnav-trigger:hover,
+html[data-theme="light"] .gr-nav-links .subnav-group.is-open>.subnav-trigger,
+html[data-theme="light"] .gr-nav-links .subnav-group.contains-current>.subnav-trigger{color:#9a6206}

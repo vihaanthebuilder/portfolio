@@ -77,3 +77,10 @@ html[data-theme="light"] .gr-countdown-status{color:#667184}
 html[data-theme="light"] .gr-ready-tips li{background:#fff8e1;border-color:#d9d1c5;color:#2a3648}
 html[data-theme="light"] .gr-tag{border-color:#d9a441;color:#894c06}
 html[data-theme="light"] .gr-skip{background:#fffdf8}
+
+/* Light-theme fix (Dec 29, 2026): the injected sub-nav triggers are near-white
+   text built for dark bars; on the paper nav they wash out. Ink them. */
+html[data-theme="light"] .gr-nav-links .subnav-trigger{color:#4a5468}
+html[data-theme="light"] .gr-nav-links .subnav-trigger:hover,
+html[data-theme="light"] .gr-nav-links .subnav-group.is-open>.subnav-trigger,
+html[data-theme="light"] .gr-nav-links .subnav-group.contains-current>.subnav-trigger{color:#9a6206}
