@@ -132,6 +132,15 @@
         }
         host.append(whatsNew);
       }
+      if (group.name === "Me") {
+        const wrappedTab = make("a", "subnav-trigger subnav-direct", "🎁 Wrapped");
+        wrappedTab.href = "wrapped/index.html";
+        if (location.pathname.toLowerCase().split("/").includes("wrapped")) {
+          wrappedTab.setAttribute("aria-current", "page");
+          wrappedTab.classList.add("is-current");
+        }
+        host.append(wrappedTab);
+      }
     });
     return host;
   }
