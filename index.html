@@ -1367,5 +1367,32 @@ window.__sheet = {group, mat, uni, renderer, scene, camera, mesh,
   }
 })();
 </script>
+<script>
+/* Animation pass (UX-PLAN-ANIMATION.md): hero title letter-by-letter reveal.
+   Splits the title's own text into per-letter spans at runtime — the markup
+   and the words never change, and under reduced motion (or no JS) the title
+   is simply the title. Spaces stay real spaces so the line wraps normally. */
+(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const h1 = document.querySelector('.sblvl-hero-band .f-h0');
+  if (!h1) return;
+  let i = 0;
+  const split = node => {
+    [...node.childNodes].forEach(child => {
+      if (child.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        for (const ch of child.textContent) {
+          if (ch === ' ') { frag.appendChild(document.createTextNode(' ')); continue; }
+          const s = document.createElement('span');
+          s.className = 'ltr'; s.style.setProperty('--i', i++); s.textContent = ch;
+          frag.appendChild(s);
+        }
+        node.replaceChild(frag, child);
+      } else if (child.nodeType === 1) split(child);
+    });
+  };
+  split(h1);
+})();
+</script>
 </body>
 </html>
