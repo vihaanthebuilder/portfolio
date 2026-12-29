@@ -1,0 +1,106 @@
+# UX Plan — Bigger Premium Cards: One Card System for Chess
+*Sally review notes, Dec 28, 2026 (late). Blunt version.*
+
+## The ask
+Dad looked at the live Chess Home and said two things: "all things
+consolidate into cards" and "bigger premium cards." He is right on both.
+Here is what those words mean in numbers, because "premium" without
+measurements is just a mood.
+
+## The inventory (counted, not vibes)
+- The six doors are **84px tall** with 1.9rem icons. That was specced as
+  the *floor* for a tappable tab. A floor is not a presence — the doors
+  read as buttons, not destinations.
+- The four home cards (Game Room / Winning Move / Road to State /
+  Rankings) are **118px tall**, 2.3rem icons, 16px radius, one flat
+  shadow (`0 4px 12px #0002`). Polite. Forgettable.
+- The Overview view is **three different furniture styles in one room**:
+  a profile strip, a row of six mini stat tiles, and two wide panels
+  (Rating Progress, Live Telemetry) sharing a grid. The most important
+  numbers on the page — his ratings — are set in the same size type as
+  the footnotes around them.
+- Every rating fact does exist on that view. It is the *hierarchy* that
+  is missing: nothing on the page is allowed to be the big thing.
+
+## The verdict
+Premium for an 8-year-old's site is not gold leaf. It is **size, depth,
+and one loud number per card**. A card earns "premium" when a kid across
+the room can tell what it is and a parent can read its number without
+leaning in. Everything else is restraint.
+
+## The spec
+
+### Scale (the "bigger" half)
+- **Doors:** min-height **120px** (was 84), icon **2.6rem** (was 1.9),
+  name **1.2rem**, description stays one short line.
+- **Home cards:** min-height **190px** (was 118), icon **3.2rem**
+  (was 2.3), title **1.35rem**, padding 26px.
+- **Overview cards:** padding **26px**, radius **22px** (was 16),
+  card titles 1.3rem, and **stat numbers at 2.6–2.9rem** — ratings are
+  the product; they get display type, labels small underneath.
+- Grid gaps go 12px → **16px**; section spacing 24px. Air is part of
+  the premium feel. Nothing touches anything else.
+
+### Depth (the "premium" half)
+- **Two-layer shadow** on every card: a tight contact shadow plus a
+  soft ambient one. One shadow is a sticker; two is an object.
+- **1.5px borders**, and **one accent per card, maximum**: a gold
+  gradient strip along the top edge, or a hero wash behind the icon —
+  never both, never five colours competing.
+- The active door and the hero card may carry a soft gold edge glow in
+  dark theme. In light theme there is **no glow** — see below.
+
+### Both themes, honestly
+- **Dark:** deep card (`--ch-card`), gold accent strip, oversized
+  numbers in near-white with the key number in gold. Depth does the
+  work.
+- **Light (the default now):** the What's New cleanliness Dad loves
+  stays in charge — paper card, warm hairline, ink text. Premium in
+  light theme comes from **size, shadow, and type only**: the warm
+  two-layer shadow, the amber accent strip, big ink numbers. No colour
+  noise, no dark-mode tricks pasted onto paper.
+
+### Restraint rules (what premium is NOT)
+- No new fonts. No new icon set — the emoji are the kid's wayfinding;
+  they just get bigger.
+- No animation beyond a **gentle hover lift** (translateY −2px,
+  ~150ms) and the existing Lichess refresh flash. **No flashing, no
+  strobe, nothing pulsing for attention** — this is a kid's site.
+  `prefers-reduced-motion` kills even the lift.
+- One gradient per card. If everything is premium, nothing is.
+
+## The consolidation (Overview & Ratings)
+The three furniture styles become **one grid of six cards**, same card
+language as the doors and home cards:
+
+1. **♟️ Player Profile** (wide) — who he is: 8 years old, Grade 3,
+   Willowbrook Elementary, Bentonville AR; US Chess member; Lichess
+   *vihaan_67*; the climb (+264 in 2026); the dream (2027 target 1400,
+   GM by 12).
+2. **🏛️ US Chess Score** — Regular **810**, Quick **817**,
+   Online-Regular **782**, Arkansas Rank **#281**, plus Peak 810 and
+   Biggest Gain +130 as quiet sub-stats, and the US Chess profile link.
+3. **🌐 Lichess — Live** — Classical / Rapid / Blitz / Bullet /
+   Puzzles chips with the **existing live refresh untouched**
+   (same button, same status stamp, same IDs), plus the profile link.
+4. **📈 Rating Progress** (wide) — the climb chart keeps its own card:
+   546 → 585 → 715 → 737 → 810, "up 264 points in 2026," the NEXT
+   GOAL: 900 line, Online-Regular 599 → 782.
+5. **🗓️ 2026 Season** — 43 games · Regular 36 (19 wins, 2 draws,
+   15 losses) · 14 tournaments played · 2027 target 1400.
+6. **🏁 The Great Race** — Sanjay +469 (the rocket ahead), Vihaan
+   +264, Kanishk +131, Ishaan +101.
+
+Every fact on the old view survives inside a card — that was the deal.
+The mini stat tiles are absorbed (Peak → Score, Next Goal → Progress,
+Tournaments → Season, Arkansas Rank → Score), not deleted. The Chess
+Lab door stays where it is: it is a door, not a panel, and doors are
+allowed to be doors.
+
+## Apply order
+1. This plan.
+2. The premium card CSS (theme variables: `--ch-shadow-lg`,
+   `--ch-accent`), applied to the door deck and the home cards.
+3. The Overview consolidation into the six cards above, on the same
+   CSS. Same data, same destinations, same working Sync and Lichess
+   refresh — only the presentation level goes up.
