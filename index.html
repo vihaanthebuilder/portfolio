@@ -56,6 +56,7 @@ try{if(localStorage.getItem('vihaan-motion')==='on')document.documentElement.cla
 <link rel="stylesheet" href="assets/index.css">
   <link rel="stylesheet" href="sub-navs.css">
   <link rel="stylesheet" href="assets/home-vinyl.css">
+  <link rel="stylesheet" href="assets/sidechat.css">
 </head>
 <body>
 
@@ -1412,67 +1413,12 @@ window.__sheet = {group, mat, uni, renderer, scene, camera, mesh,
   })();
 })();
 </script>
-  <button type="button" class="goku-chat-btn" id="goku-chat-btn" title="Chat with Harry Potter — works at home" aria-label="Chat with Harry Potter — works at home" aria-haspopup="dialog" aria-expanded="false" aria-controls="goku-chat-panel">
+  <button type="button" class="goku-chat-btn" id="goku-chat-btn" title="Chat with Harry Potter — works at home" aria-label="Chat with Harry Potter — works at home" aria-haspopup="dialog" aria-expanded="false" aria-controls="scp-panel">
     <img src="assets/harry-avatar.webp" alt="" width="60" height="60">
   </button>
-  <div class="goku-chat-panel" id="goku-chat-panel" role="dialog" aria-modal="false" aria-label="Chat with Harry Potter" hidden>
-    <div class="goku-panel-head">
-      <img src="assets/harry-avatar.webp" alt="" width="34" height="34">
-      <span class="goku-panel-title">Chat with Harry Potter</span>
-      <button type="button" class="goku-panel-close" id="goku-panel-close" aria-label="Close chat options">✕</button>
-    </div>
-    <p class="goku-panel-q">How do you want to chat?</p>
-    <button type="button" class="goku-panel-opt" id="goku-opt-side">💬 Side chat<span class="goku-panel-opt-sub">Opens in a little window beside this page</span></button>
-    <button type="button" class="goku-panel-opt" id="goku-opt-expand">⛶ Expand<span class="goku-panel-opt-sub">Opens the chat on the whole page</span></button>
-    <p class="goku-panel-note">🏠 Chat only works at home, on our own network.</p>
-  </div>
-  <script>
-  /* Goku chat open modes (Dec 29, 2026): the floating button opens this
-     little panel — Side chat (popup window) or Expand (full page).
-     No iframe: an HTTPS page cannot embed the home-network HTTP chat
-     (tested in Chrome — mixed content blocks it both by name and by IP),
-     so the popup window IS the side chat. If a popup blocker stops the
-     window, we fall back to opening the chat full-page. */
-  (() => {
-    const CHAT_URL = 'http://AIs-Mac-Studio.local:8377/';
-    const btn = document.getElementById('goku-chat-btn');
-    const panel = document.getElementById('goku-chat-panel');
-    if (!btn || !panel) return;
-    const closeBtn = document.getElementById('goku-panel-close');
-    const sideBtn = document.getElementById('goku-opt-side');
-    const expandBtn = document.getElementById('goku-opt-expand');
-    let chatWin = null;
-    function setOpen(open) {
-      panel.hidden = !open;
-      btn.setAttribute('aria-expanded', String(open));
-      if (open) sideBtn.focus();
-    }
-    btn.addEventListener('click', () => setOpen(panel.hidden));
-    closeBtn.addEventListener('click', () => { setOpen(false); btn.focus(); });
-    document.addEventListener('click', event => {
-      if (!panel.hidden && !panel.contains(event.target) && event.target !== btn && !btn.contains(event.target)) setOpen(false);
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); }
-    });
-    expandBtn.addEventListener('click', () => { window.location.href = CHAT_URL; });
-    sideBtn.addEventListener('click', () => {
-      const w = 400, h = 700;
-      const left = Math.max(0, (window.screen.availLeft || 0) + (window.screen.availWidth || window.innerWidth) - w - 16);
-      const top = Math.max(0, (window.screen.availTop || 0) + 16);
-      chatWin = window.open(CHAT_URL, 'gokuSideChat', `popup=yes,width=${w},height=${h},left=${left},top=${top}`);
-      if (chatWin) {
-        chatWin.focus();
-        setOpen(false);
-      } else {
-        /* Popup blocked — fall back to the full-page chat. */
-        window.location.href = CHAT_URL;
-      }
-    });
-  })();
-  </script>
   <script defer src="sub-navs.js"></script>
   <script defer src="assets/home-vinyl.js"></script>
+  <script defer src="assets/sidechat.js"></script>
 <script>
 (() => {
   const latestVerifiedPublish = Date.parse('2026-12-23T02:58:22Z');
