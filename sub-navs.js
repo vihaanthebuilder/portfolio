@@ -147,6 +147,13 @@
           wrappedTab.classList.add("is-current");
         }
         host.append(wrappedTab);
+        const watchTab = make("a", "subnav-trigger subnav-direct", "📺 Watch");
+        watchTab.href = "watch/index.html";
+        if (location.pathname.toLowerCase().split("/").includes("watch")) {
+          watchTab.setAttribute("aria-current", "page");
+          watchTab.classList.add("is-current");
+        }
+        host.append(watchTab);
       }
     });
     return host;
