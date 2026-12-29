@@ -1,7 +1,7 @@
 (function () {
   'use strict';
-  const target = new Date(2026, 10, 28, 0, 0, 0, 0);
-  const nextDay = new Date(2026, 10, 29, 0, 0, 0, 0);
+  const target = new Date(2026, 11, 30, 0, 0, 0, 0);
+  const nextDay = new Date(2026, 11, 31, 0, 0, 0, 0);
   const value = document.getElementById('days-left');
   const note = document.getElementById('days-note');
 
@@ -12,7 +12,7 @@
       return;
     }
     if (now >= nextDay) {
-      value.textContent = 'Fayetteville';
+      value.textContent = 'Good games!';
       note.textContent = 'Tournament day has passed. Your next great move is ahead.';
       return;
     }
