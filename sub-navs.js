@@ -34,6 +34,14 @@
         extras.get(group.name).push({ href: link.getAttribute('href'), label });
       }
     });
+    // Practice Hub is the FIRST nav item (Nishant's word, Dec 29).
+    const hubTab = make('a', 'subnav-trigger subnav-direct', '🎯 Practice Hub');
+    hubTab.href = 'hub/index.html';
+    if (location.pathname.toLowerCase().split('/').includes('hub')) {
+      hubTab.setAttribute('aria-current', 'page');
+      hubTab.classList.add('is-current');
+    }
+    host.append(hubTab);
     groups.forEach((group, index) => {
       const id = `subnav-menu-${setId}-${index}`;
       const section = make('div', 'subnav-group');
@@ -131,13 +139,6 @@
           whatsNew.append(make('span', 'subnav-new', 'NEW'));
         }
         host.append(whatsNew);
-        const hubTab = make('a', 'subnav-trigger subnav-direct', '🎯 Practice Hub');
-        hubTab.href = 'hub/index.html';
-        if (location.pathname.toLowerCase().split('/').includes('hub')) {
-          hubTab.setAttribute('aria-current', 'page');
-          hubTab.classList.add('is-current');
-        }
-        host.append(hubTab);
       }
       if (group.name === "Me") {
         const wrappedTab = make("a", "subnav-trigger subnav-direct", "🎁 Wrapped");
