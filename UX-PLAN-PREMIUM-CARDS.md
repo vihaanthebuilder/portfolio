@@ -169,3 +169,20 @@ The final Overview set: Player Profile · US Chess Score · Lichess —
 Live Ratings · Rating Progress — My 2026 Climb · The Great Race.
 The Chess Days section also gained the one-line grade key in kid words
 (A = slow, careful day · B = good, one fix · C = too fast).
+
+## Addendum — Dec 29, 2026, 12:15 AM (Nishant): home grid + click-to-page
+
+Governing layout changed again, superseding the one-scroll flow above:
+the Chess HOME is a grid of cards and nothing else (one screen, no
+scrolling); every card opens its topic as its own page (one active view
+at a time, hash = view id, deep links preserved). Cards remain the only
+presentation language — on the home grid and inside every topic page.
+
+Root cause of the Dec 29 12:09 AM black/unstyled screenshot: ALL chess
+card/theme CSS lived in two <style> blocks at the very END of <body>
+(lines 1175 and 1366 of 1542). A render captured before the parser
+reached them (progressive paint / stalled load) shows exactly that
+screenshot — dark sublevel background, run-on unstyled content, default
+buttons. Reproduced byte-for-byte by truncating the HTML before line
+1175. Fix (commit 05b6635): both blocks moved into <head>, in force
+before first paint. Layout restructure: commit 8f2a95b.
