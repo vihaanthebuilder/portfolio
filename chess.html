@@ -254,7 +254,7 @@
   /* ===== Home grid + click-to-page views (Nishant, Dec 29, 2026, 12:15 AM) ===== */
   .home-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:10px 18px;min-height:48px;border:1.5px solid var(--ch-line);border-radius:999px;background:var(--ch-card);color:var(--ch-ink);font:800 .95rem var(--sans);text-decoration:none;box-shadow:var(--ch-shadow)}
   .home-back:hover{outline:2px solid var(--ch-ink);outline-offset:2px}
-  @media(min-width:1150px){.home-cards{grid-template-columns:repeat(5,1fr)}}
+  @media(min-width:1150px){.home-cards{grid-template-columns:repeat(3,1fr)}}
   @media(max-width:560px){.home-card{min-height:134px;padding:16px 10px}.home-card .door-icon{font-size:2.1rem}.home-card strong{font-size:1.05rem}}
   .os-page-wrap:has(#view-home.active) .sblvl-footer{display:none}
   @media(max-width:560px){.home-card{min-height:118px;padding:14px 10px}.home-card .door-icon{font-size:1.9rem}.home-card .desc{font-size:.8rem}}
@@ -270,7 +270,8 @@
     padding:22px;border:1.5px solid var(--ch-line)!important;border-radius:22px!important;box-shadow:var(--ch-shadow-lg)}
   #view-tournaments .result{
     padding:18px 22px;border:1.5px solid var(--ch-line)!important;border-radius:22px!important;box-shadow:var(--ch-shadow-lg)}
-  #view-qa .chess-quote{
+  #view-tournaments a.result{text-decoration:none;color:inherit;cursor:pointer}
+  #view-overview .chess-quote{
     border:1.5px solid var(--ch-line)!important;border-radius:22px!important;box-shadow:var(--ch-shadow-lg);padding:26px}
   @media(max-width:560px){
     .os-subview:not(#view-gamelab) .panel{padding:18px}
@@ -295,16 +296,12 @@
 
     <div class="os-subview active" id="view-home">
     <div class="home-cards">
-      <a href="#view-overview" class="home-card"><span class="door-icon">👤</span><strong>All About Me</strong><span class="desc">Who I am, and my big chess dream.</span></a>
-      <a href="#view-days" class="home-card"><span class="door-icon">📅</span><strong>My Chess Days</strong><span class="desc">All the days I played, and my grades.</span></a>
+      <a href="#view-overview" class="home-card"><span class="door-icon">👤</span><strong>All About Me</strong><span class="desc">Who I am, my big chess dream, and my numbers: USCF 810 · Quick 817 · Online 782 · Lichess <span id="rank-lichess">1611</span></span></a>
+      <a href="#view-days" class="home-card"><span class="door-icon">📅</span><strong>My Chess Days</strong><span class="desc">All the days I played, my grades — and the lessons I'm learning.</span></a>
       <a href="gameroom.html" class="home-card"><span class="door-icon">♟</span><strong>My Game Room</strong><span class="desc">My wins, a fun game each day, and my road to State.</span></a>
       <a href="tactics.html" class="home-card"><span class="door-icon">🧩</span><strong>Find the Winning Move</strong><span class="desc">12 checkmates from my real games. Can you find them?</span></a>
-      <a href="road-to-state.html" class="home-card"><span class="door-icon">🏁</span><strong>Road to State</strong><span class="desc">My next big match — and things to practice.</span></a>
-      <a href="#view-overview" class="home-card"><span class="door-icon">📊</span><strong>My Ratings</strong><span class="desc">How strong am I? USCF 810 · Quick 817 · Online 782 · Lichess <span id="rank-lichess">1611</span></span></a>
-      <a href="#view-loop" class="home-card"><span class="door-icon">🔁</span><strong>My Loop</strong><span class="desc">The lessons I'm learning, one game at a time.</span></a>
       <a href="#view-gamelab" class="home-card"><span class="door-icon">🧪</span><strong>The Lab</strong><span class="desc">Fun quests, my grades, and tests to try.</span></a>
-      <a href="#view-tournaments" class="home-card"><span class="door-icon">🏆</span><strong>Tournaments</strong><span class="desc">My scores, my trophies, and what's next.</span></a>
-      <a href="#view-qa" class="home-card"><span class="door-icon">🧩</span><strong>My Story</strong><span class="desc">My big moments, and your questions answered.</span></a>
+      <a href="#view-tournaments" class="home-card"><span class="door-icon">🏆</span><strong>Tournaments</strong><span class="desc">My scores, my trophies, what's next — and my road to State.</span></a>
     </div>
     </div>
 
@@ -373,6 +370,25 @@
           <div class="race-row"><span>Ishaan</span><b>+101</b></div>
         </div>
       </section>
+      <section class="ov-card" id="view-qa">
+        <div class="ov-head"><span class="ov-ic">🧩</span><h3>Puzzle Milestones</h3></div>
+        <ul class="milestones">
+          <li><span class="dot"></span> 14 tournaments played</li>
+          <li><span class="dot"></span> Solved 526 puzzles — Lichess 1687!</li>
+          <li><span class="dot"></span> Learned key checkmate patterns</li>
+        </ul>
+      </section>
+      <section class="ov-card">
+        <div class="ov-head"><span class="ov-ic">💬</span><h3>My Chess Q&amp;A</h3></div>
+        <p class="chart-note" style="margin-bottom:14px">A few of my favorites — I'll keep adding to these!</p>
+        <ul class="qa-list">
+          <li><span class="qa-q">♟️ Favorite chess player</span><span class="qa-a">Levy (GothamChess)</span></li>
+          <li><span class="qa-q">⭐ Favorite opening</span><span class="qa-a">King's Pawn (1.e4)</span></li>
+          <li><span class="qa-q">👑 Favorite piece</span><span class="qa-a">The Queen</span></li>
+          <li><span class="qa-q">🏆 Best win so far</span><span class="qa-a">+130 in one tournament!</span></li>
+          <li><span class="qa-q">💭 Favorite chess quote</span><span class="qa-a">"When you see a good move, look for a better one."</span></li>
+        </ul>
+      </section>
       <section class="ov-card">
         <div class="ov-head"><span class="ov-ic">🧪</span><h3>The Chess Lab</h3></div>
         <p class="ov-why">This is my science corner! 🧪 My Quests, Lab Grades &amp; brain-bending Lab Tests — turn your games into science. 🔬</p>
@@ -381,6 +397,10 @@
         </div>
       </section>
     </div>
+    <blockquote class="chess-quote">
+      ♟️ "When you see a good move, look for a better one."
+      <cite>— My favorite chess quote</cite>
+    </blockquote>
     </div>
     <div class="os-subview" id="view-days">
       <a class="home-back" href="#view-home">← ♟ Chess Home</a>
@@ -401,10 +421,7 @@
         </section>
         <div id="day-timeline" class="day-timeline"></div>
       </section>
-    </div>
-    <div class="os-subview" id="view-loop">
-      <a class="home-back" href="#view-home">← ♟ Chess Home</a>
-      <section class="panel chess-loop-panel" aria-labelledby="loop-title">
+      <section class="panel chess-loop-panel" id="view-loop" aria-labelledby="loop-title" style="margin-top:22px">
         <p class="chart-note">One game at a time. The light grades the move you practiced, not whether you won.</p>
         <h2 id="loop-title">🔁 My Loop</h2>
         <div id="course-correct" class="course-correct" aria-live="polite"></div>
@@ -442,6 +459,7 @@
           <div class="result"><div class="badge gold">🏆</div><div><b>DMV Year-End Action Tournament</b><small>Wed Dec 30, 2026 · 5:00–8:00 PM CT · Online (Lichess) · G/25+5 Swiss · ✅ REGISTERED — $20 credit applied, nothing to pay · ⏰ Join the team room by 4:45 PM</small></div></div>
           <div class="result"><div class="badge">🗓️</div><div><b>OKC Winter FIDE Open</b><small>Jan 16–17, 2027 · Oklahoma City, OK · early entry by Jan 8 · not entered yet — FIDE ID being arranged</small></div></div>
           <div class="result"><div class="badge">🗓️</div><div><b>Deer Creek K-12</b><small>Jan 23, 2027 · early entry by Jan 17 · not entered yet</small></div></div>
+          <a class="result road-strip" href="road-to-state.html"><div class="badge">🏁</div><div><b>Road to State</b><small>My countdown + practice checklist — get ready for the big day!</small></div></a>
         </div>
 
           <h3>🏆 Tournament Results</h3>
@@ -1215,35 +1233,6 @@
       });
     </script>
     </div>
-    <div class="os-subview" id="view-qa">
-      <a class="home-back" href="#view-home">← ♟ Chess Home</a>
-    <div class="chess-grid">
-      <div class="panel">
-        <h3>🧩 Puzzle Milestones</h3>
-        <ul class="milestones">
-          <li><span class="dot"></span> 14 tournaments played</li>
-          <li><span class="dot"></span> Solved 526 puzzles — Lichess 1687!</li>
-          <li><span class="dot"></span> Learned key checkmate patterns</li>
-        </ul>
-      </div>
-      <div class="panel">
-        <h3>💬 My Chess Q&amp;A</h3>
-        <p class="chart-note" style="margin-bottom:14px">A few of my favorites — I'll keep adding to these!</p>
-        <ul class="qa-list">
-          <li><span class="qa-q">♟️ Favorite chess player</span><span class="qa-a">Levy (GothamChess)</span></li>
-          <li><span class="qa-q">⭐ Favorite opening</span><span class="qa-a">King's Pawn (1.e4)</span></li>
-          <li><span class="qa-q">👑 Favorite piece</span><span class="qa-a">The Queen</span></li>
-          <li><span class="qa-q">🏆 Best win so far</span><span class="qa-a">+130 in one tournament!</span></li>
-          <li><span class="qa-q">💭 Favorite chess quote</span><span class="qa-a">"When you see a good move, look for a better one."</span></li>
-        </ul>
-      </div>
-    </div>
-    <blockquote class="chess-quote">
-      ♟️ "When you see a good move, look for a better one."
-      <cite>— My favorite chess quote</cite>
-    </blockquote>
-
-    </div>
   </main>
 </div>
 
@@ -1255,7 +1244,7 @@
     // 12:15 AM): no scrolling page of sections. Each card opens its topic
     // as its own page — exactly one .os-subview.active at a time. Hashes
     // ARE the view ids, so deep links (Fresh Drops, Hub) keep working.
-    var VIEWS = ['view-home','view-overview','view-days','view-loop','view-tournaments','view-gamelab','view-qa'];
+    var VIEWS = ['view-home','view-overview','view-days','view-tournaments','view-gamelab'];
     function activate(id, anchor){
       VIEWS.forEach(function(v){
         var el = document.getElementById(v);
