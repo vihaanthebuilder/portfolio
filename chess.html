@@ -108,20 +108,73 @@
     </div>
 
     <div class="os-subview active" id="view-overview">
-    <div class="player-profile">
-      <span class="pp-ic">♟️</span>
-      <div>
-        <h3>Player Profile</h3>
-        <p>Vihaan (age 8) reached <b>810 US Chess Regular</b> in 2026, climbing <b>+264 points</b> from his first rating. He likes a good tactical puzzle, learns from every game, and keeps building toward his next goal.</p>
-      </div>
-    </div>
-    <div class="stat-cards">
-      <div class="stat-card"><span class="stat-ic">♟</span><b>810</b><small>Current US Chess Regular</small></div>
-      <div class="stat-card"><span class="stat-ic">📈</span><b>810</b><small>Peak Rating</small></div>
-      <div class="stat-card"><span class="stat-ic">🎯</span><b>900</b><small>Next Goal</small></div>
-      <div class="stat-card"><span class="stat-ic">⚡</span><b>+130</b><small>Biggest Rating Gain</small></div>
-      <div class="stat-card"><span class="stat-ic">🏟️</span><b>14</b><small>Tournaments Played</small></div>
-      <div class="stat-card"><span class="stat-ic">📍</span><b>#281</b><small>Arkansas Rank</small></div>
+    <div class="ov-grid">
+      <section class="ov-card wide">
+        <div class="ov-head"><span class="ov-ic">♟️</span><h3>Player Profile</h3></div>
+        <p class="ov-lede">Vihaan · 8 years old · Grade 3 · Willowbrook Elementary · Bentonville, Arkansas</p>
+        <p>Vihaan reached <b>810 US Chess Regular</b> in 2026, climbing <b>+264 points</b> from his first rating. He likes a good tactical puzzle, learns from every game, and keeps building toward his next goal.</p>
+        <div class="meta" style="margin-top:12px">
+          <span>🏛️ US Chess member</span>
+          <span>🌐 Lichess <b>vihaan_67</b></span>
+          <span>🎯 2027 target <b>1400</b></span>
+          <span>👑 The dream: <b>GM by 12</b></span>
+        </div>
+      </section>
+      <section class="ov-card">
+        <div class="ov-head"><span class="ov-ic">🏛️</span><h3>US Chess Score</h3></div>
+        <p class="chart-note" style="margin:8px 0 6px;font-weight:700">Over-the-board ratings · Dec 14, 2026 verified</p>
+        <div class="ov-stats">
+          <div class="ov-stat"><b>810</b><small>♟️ Regular</small></div>
+          <div class="ov-stat"><b>817</b><small>⚡ Quick</small></div>
+          <div class="ov-stat"><b>782</b><small>🚀 Online-Regular</small></div>
+          <div class="ov-stat"><b>#281</b><small>📍 Arkansas Rank</small></div>
+        </div>
+        <p class="chart-note">Peak rating <b>810</b> · Biggest gain <b>+130</b> in one weekend ⚡</p>
+        <div class="chess-links">
+          <a href="https://ratings.uschess.org/player/32756659" target="_blank" rel="noopener noreferrer" class="btn btn-red">🏛️ Open US Chess Profile ↗</a>
+        </div>
+      </section>
+      <section class="ov-card">
+        <div class="ov-head"><span class="ov-ic">🌐</span><h3>Lichess — Live Ratings</h3></div>
+        <p class="chart-note" style="margin:8px 0 4px;font-weight:800">🌐 Online ratings (Lichess) <span id="lichessStatus" style="font-weight:600"></span></p>
+        <div class="meta" style="margin-top:0">
+          <span>♟️ Lichess Classical <b id="li-classical">1611</b></span>
+          <span>⚡ Rapid <b id="li-rapid">1384</b></span>
+          <span>🔥 Blitz <b id="li-blitz">1205</b></span>
+          <span>🚅 Bullet <b id="li-bullet">1252</b></span>
+          <span>🧩 Puzzles <b id="li-puzzle">1351</b></span>
+        </div>
+        <div class="chess-links">
+          <button type="button" id="lichessBtn" class="btn btn-blue">🌐 Load Live Lichess Data</button>
+          <a href="https://lichess.org/@/vihaan_67" target="_blank" rel="noopener noreferrer" class="btn btn-blue">🔗 Open Lichess Profile ↗</a>
+        </div>
+      </section>
+      <section class="ov-card wide">
+        <div class="ov-head"><span class="ov-ic">📈</span><h3>Rating Progress</h3></div>
+        <p class="chart-note">Official <b>US Chess</b> Regular rating: <b>546 → 585 → 715 → 737 → 810</b> — up <b>264 points in 2026</b>! 🚀 Online-Regular: <b>599 → 782</b>.</p>
+        <p class="chart-note">🎯 Next goal: <b>900</b> — the dashed line on the chart!</p>
+        <svg class="chart" id="ratingChart" viewBox="0 0 600 320" role="img" aria-label="Chess rating progress chart"></svg>
+      </section>
+      <section class="ov-card">
+        <div class="ov-head"><span class="ov-ic">🗓️</span><h3>2026 Season</h3></div>
+        <div class="ov-stats">
+          <div class="ov-stat"><b>43</b><small>Games played</small></div>
+          <div class="ov-stat"><b>14</b><small>🏟️ Tournaments played</small></div>
+        </div>
+        <p class="chart-note"><b>Regular games:</b> 36 — 19 wins, 2 draws, 15 losses.</p>
+        <p class="chart-note"><b>2027 target:</b> 1400.</p>
+      </section>
+      <section class="ov-card">
+        <div class="ov-head"><span class="ov-ic">🏁</span><h3>The Great Race</h3></div>
+        <p class="chart-note">Who climbed the most in 2026?</p>
+        <div class="race-rows">
+          <div class="race-row"><span>🏁 Sanjay</span><b>+469</b></div>
+          <div class="race-row me"><span>♟️ Vihaan</span><b>+264</b></div>
+          <div class="race-row"><span>Kanishk</span><b>+131</b></div>
+          <div class="race-row"><span>Ishaan</span><b>+101</b></div>
+        </div>
+        <p class="chart-note">Sanjay is the rocket ahead — the one to chase! 🚀</p>
+      </section>
     </div>
     <button type="button" class="lab-door-entry" id="labDoorEntry" aria-label="Enter the Chess Lab">
       <span class="lde-door" aria-hidden="true">
@@ -137,37 +190,6 @@
         <span class="lde-go">Enter the Lab →</span>
       </span>
     </button>
-    <div class="chess-grid">
-      <div class="panel">
-        <h3>📈 Rating Progress</h3>
-        <p class="chart-note">Official <b>US Chess</b> Regular rating: <b>546 → 585 → 715 → 737 → 810</b> — up <b>264 points in 2026</b>! 🚀 Online-Regular: <b>599 → 782</b>.</p>
-        <p class="chart-note"><b>2026 season:</b> 43 games · Regular 36 — 19 wins, 2 draws, 15 losses. <b>2027 target:</b> 1400.</p>
-        <p class="chart-note"><b>2026 Great Race:</b> 🏁 Sanjay +469 (the rocket ahead — the one to chase!) · ♟️ Vihaan +264 · Kanishk +131 · Ishaan +101.</p>
-        <svg class="chart" id="ratingChart" viewBox="0 0 600 320" role="img" aria-label="Chess rating progress chart"></svg>
-      </div>
-      <div class="panel">
-        <h3>📡 Live Telemetry &amp; Official Ratings</h3>
-        <p class="chart-note" style="margin:8px 0 6px;font-weight:700">🏛️ US Chess ratings (over-the-board) · Dec 14, 2026 verified</p>
-        <div class="meta" style="margin-top:0">
-          <span>♟️ Regular <b>810</b></span>
-          <span>⚡ Quick <b>817</b></span>
-          <span>📍 Arkansas Rank <b>#281</b></span>
-        </div>
-        <p class="chart-note" style="margin:14px 0 4px;font-weight:800;color:var(--ink)">🌐 Online ratings (Lichess) <span id="lichessStatus" style="font-weight:600;color:var(--muted)"></span></p>
-        <div class="meta" style="margin-top:0">
-          <span>♟️ Lichess Classical <b id="li-classical">1605</b></span>
-          <span>⚡ Rapid <b id="li-rapid">1226</b></span>
-          <span>🔥 Blitz <b id="li-blitz">1160</b></span>
-          <span>🚅 Bullet <b id="li-bullet">1252</b></span>
-          <span>🧩 Puzzles <b id="li-puzzle">1687</b></span>
-        </div>
-        <div class="chess-links">
-          <button type="button" id="lichessBtn" class="btn btn-blue">🌐 Load Live Lichess Data</button>
-          <a href="https://lichess.org/@/vihaan_67" target="_blank" rel="noopener noreferrer" class="btn btn-blue">🔗 Open Lichess Profile ↗</a>
-          <a href="https://ratings.uschess.org/player/32756659" target="_blank" rel="noopener noreferrer" class="btn btn-red">🏛️ Open US Chess Profile ↗</a>
-        </div>
-      </div>
-    </div>
     </div>
     <div class="os-subview" id="view-days">
       <section class="panel">
@@ -1482,6 +1504,45 @@
   .routine-chip{display:flex;align-items:center;min-height:48px;padding:8px 16px;font-weight:800;border:1px solid currentColor;border-radius:24px}
 
   .grade-strip .grade-chip{min-height:44px;display:grid;place-items:center}
+
+  /* ——— Premium card system (Sally plan: UX-PLAN-PREMIUM-CARDS.md, Dec 28 late) ——— */
+  :root{--ch-shadow-lg:0 2px 6px #0003,0 18px 38px #0006;--ch-accent:linear-gradient(90deg,#ffd500,#ff9d00)}
+  html[data-theme="light"]{--ch-shadow-lg:0 2px 6px #57391114,0 18px 38px #57391124}
+  .door-deck .door-card{min-height:120px!important;padding:20px 8px!important;border-width:1.5px!important;border-radius:20px!important;box-shadow:var(--ch-shadow-lg)!important;font-size:1.2rem!important}
+  .door-deck .door-icon{font-size:2.6rem}
+  .door-deck .door-desc{font-size:.85rem}
+  .home-cards{gap:16px}
+  .home-card{min-height:190px;padding:26px 14px;border-width:1.5px;border-radius:22px;box-shadow:var(--ch-shadow-lg)}
+  .home-card .door-icon{font-size:3.2rem}
+  .home-card strong{font-size:1.35rem}
+  .home-card .desc{font-size:.9rem}
+  .home-card,.ov-card{transition:transform .15s ease,box-shadow .15s ease}
+  .door-deck .door-card{transition:transform .15s ease,box-shadow .15s ease!important}
+  .home-card:hover,.door-deck .door-card:hover,.ov-card:hover{transform:translateY(-2px)}
+  @media (prefers-reduced-motion: reduce){
+    .home-card,.ov-card,.door-deck .door-card{transition:none!important}
+    .home-card:hover,.door-deck .door-card:hover,.ov-card:hover{transform:none}
+  }
+
+  /* ——— Overview & Ratings: one grid of six cards ——— */
+  .ov-grid{display:grid;grid-template-columns:1fr;gap:16px;margin:0 0 20px}
+  @media(min-width:900px){.ov-grid{grid-template-columns:1fr 1fr}.ov-card.wide{grid-column:1/-1}}
+  .ov-card{position:relative;overflow:hidden;padding:26px;border:1.5px solid var(--ch-line);border-radius:22px;background:var(--ch-card);color:var(--ch-ink);box-shadow:var(--ch-shadow-lg);min-width:0}
+  .ov-card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--ch-accent)}
+  .ov-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+  .ov-ic{display:grid;place-items:center;width:58px;height:58px;flex:0 0 auto;font-size:2rem;border-radius:16px;background:var(--ch-on);border:1px solid var(--ch-line)}
+  .ov-card h3{font:800 1.3rem/1.25 var(--sans);margin:0;color:var(--ch-ink)}
+  .ov-lede{font-size:1.05rem;font-weight:700;margin:0 0 8px}
+  .ov-card p{line-height:1.55}
+  .ov-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+  .ov-stat{text-align:center;padding:16px 6px;border:1px solid var(--ch-line);border-radius:16px;background:var(--ch-on)}
+  .ov-stat b{display:block;font-size:2.6rem;line-height:1.1;color:var(--ch-ink)}
+  .ov-stat small{display:block;margin-top:4px;font-weight:700;color:var(--ch-muted)}
+  .race-rows{display:grid;gap:10px;margin:12px 0}
+  .race-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:1px solid var(--ch-line);border-radius:14px;background:var(--ch-on);font-weight:700;color:var(--ch-ink)}
+  .race-row b{font-size:1.5rem}
+  .race-row.me{border-color:#ffd500;box-shadow:inset 0 0 0 1px #ffd500}
+
   html[data-theme="light"]{
     --ch-card:#fffdf8;--ch-line:#d9d1c5;--ch-ink:#172237;--ch-muted:#667184;--ch-on:#fff8e1;
     --grade-A:#14743f;--grade-B:#9a6206;--grade-C:#c22f24;--grade-text:white;--ch-shadow:0 4px 14px #57391110
