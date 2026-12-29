@@ -1705,7 +1705,7 @@ window.ThreeUITerrainPlume = { mountTerrainPlume, TERRAIN_PLUME_DEFAULTS, SCENE_
             <span class="mnd-icon">♟️</span>
             <div class="mnd-info">
               <span class="mnd-title">Chess Journey</span>
-              <span class="mnd-desc">715 USCF rating &amp; tournaments</span>
+              <span class="mnd-desc">810 USCF rating &amp; tournaments</span>
             </div>
           </a>
           <a href="gameroom.html" class="mnd-link ${path === 'gameroom.html' ? 'active' : ''}">
@@ -1731,7 +1731,7 @@ window.ThreeUITerrainPlume = { mountTerrainPlume, TERRAIN_PLUME_DEFAULTS, SCENE_
           <a href="goals.html" class="mnd-link ${path === 'goals.html' ? 'active' : ''}">
             <span class="mnd-icon">🎯</span>
             <div class="mnd-info">
-              <span class="mnd-title">2026 Goals</span>
+              <span class="mnd-title">My Goals</span>
               <span class="mnd-desc">Big dreams &amp; learning targets</span>
             </div>
           </a>
@@ -1794,7 +1794,7 @@ window.ThreeUITerrainPlume = { mountTerrainPlume, TERRAIN_PLUME_DEFAULTS, SCENE_
           <div class="tt-fav-item"><small>👑 FAV PIECE</small><b>The Queen</b></div>
           <div class="tt-fav-item"><small>♟️ OPENING</small><b>1. e4 Attack</b></div>
           <div class="tt-fav-item"><small>🎬 HERO</small><b>GothamChess</b></div>
-          <div class="tt-fav-item"><small>🏅 BADGES</small><b>10 Unlocked</b></div>
+          <div class="tt-fav-item"><small>🏅 BADGES</small><b>16 Unlocked</b></div>
         </div>
 
         <div>
@@ -1805,10 +1805,10 @@ window.ThreeUITerrainPlume = { mountTerrainPlume, TERRAIN_PLUME_DEFAULTS, SCENE_
           <div class="tt-stats-list">
             <div class="tt-stat-row">
               <div class="tt-stat-left">
-                <div class="tt-stat-title"><span class="tt-stat-label">♟️ USCF Chess Rating</span><span class="tt-stat-note">+130 Jump · 7 Events</span></div>
-                <div class="tt-bar"><i style="width:89%"></i></div>
+                <div class="tt-stat-title"><span class="tt-stat-label">♟️ USCF Chess Rating</span><span class="tt-stat-note">Next goal · 900</span></div>
+                <div class="tt-bar"><i style="width:90%"></i></div>
               </div>
-              <div class="tt-stat-val">715</div>
+              <div class="tt-stat-val">810</div>
             </div>
             <div class="tt-stat-row">
               <div class="tt-stat-left">
@@ -1850,14 +1850,14 @@ window.ThreeUITerrainPlume = { mountTerrainPlume, TERRAIN_PLUME_DEFAULTS, SCENE_
 
         <div class="tt-goals-box">
           <div class="tt-section-head" style="margin-bottom:0">
-            <span>🎯 2026 NEXT-LEVEL QUEST GOALS</span>
+            <span>🎯 NEXT-LEVEL QUEST GOALS</span>
             <span>ACTIVE</span>
           </div>
           <div class="tt-goals-grid">
             <div class="tt-goal-pill">
-              <div class="tt-goal-top"><span>♟️ CHESS</span><span>89%</span></div>
-              <b>1000 USCF &amp; Nationals</b>
-              <small>Now 715 · 5/day puzzles</small>
+              <div class="tt-goal-top"><span>♟️ CHESS</span><span>90%</span></div>
+              <b>900 USCF next</b>
+              <small>810 now · 1400 in 2027</small>
             </div>
             <div class="tt-goal-pill">
               <div class="tt-goal-top"><span>🧱 LEGO</span><span>75%</span></div>
@@ -1865,9 +1865,9 @@ window.ThreeUITerrainPlume = { mountTerrainPlume, TERRAIN_PLUME_DEFAULTS, SCENE_
               <small>Hogwarts &amp; Falcon done!</small>
             </div>
             <div class="tt-goal-pill">
-              <div class="tt-goal-top"><span>🚀 LEARN</span><span>70%</span></div>
-              <b>20 Books &amp; Scratch</b>
-              <small>Code a custom game</small>
+              <div class="tt-goal-top"><span>🚀 LEARN</span><span>64%</span></div>
+              <b>Math Kangaroo</b>
+              <small>61/96 · Mar 18, 2027</small>
             </div>
           </div>
         </div>
@@ -1952,7 +1952,7 @@ window.ThreeUITerrainPlume = { mountTerrainPlume, TERRAIN_PLUME_DEFAULTS, SCENE_
               <span class="mnd-icon">♟️</span>
               <div class="mnd-info">
                 <span class="mnd-title">Chess Journey</span>
-                <span class="mnd-desc">715 USCF rating &amp; tournaments</span>
+                <span class="mnd-desc">810 USCF rating &amp; tournaments</span>
               </div>
             </a>
             <a href="gameroom.html" class="mnd-link ${path === 'gameroom.html' ? 'active' : ''}">
@@ -1978,7 +1978,7 @@ window.ThreeUITerrainPlume = { mountTerrainPlume, TERRAIN_PLUME_DEFAULTS, SCENE_
             <a href="goals.html" class="mnd-link ${path === 'goals.html' ? 'active' : ''}">
               <span class="mnd-icon">🎯</span>
               <div class="mnd-info">
-                <span class="mnd-title">2026 Goals</span>
+                <span class="mnd-title">My Goals</span>
                 <span class="mnd-desc">Big dreams &amp; learning targets</span>
               </div>
             </a>
@@ -2572,7 +2572,7 @@ window.__sheet = {group, mat, uni, renderer, scene, camera, mesh,
       ["NAME .......... VIHAAN (TOP TRUMPS CARD #01 · VIHAAN.08)", "p"],
       ["AGE ........... 8 YEARS OLD", "p"],
       ["ROLES ......... LEGO BUILDER, TOURNAMENT CHESS PLAYER, COMIC CREATOR", "p"],
-      ["USCF RATING ... 715 REGULAR (PEAK +130 JUMP · NEXT GOAL: 800+)", "p"],
+      ["USCF RATING ... 810 REGULAR (PEAK +130 JUMP · NEXT GOAL: 900)", "p"],
       ["LEGO BUILDS ... 32+ FEATURED SETS (HOGWARTS, FALCON, 9 BOATS) & MOCS", "p"],
       ["", "p"],
       ["── PAGES ─────────────────────────────────────────────────────────", "d"],
@@ -2580,7 +2580,7 @@ window.__sheet = {group, mat, uni, renderer, scene, camera, mesh,
       ["* /LEGO.HTML ..... LEGO LAB, BUILD VIDEOS, F1 & MINECRAFT BATTLES, ARTS", "h"],
       ["* /CHESS.HTML .... CHESS JOURNEY, LIVE LICHESS STATS & USCF CHART", "h"],
       ["* /NOTEBOOK.HTML . COACH CHECKLIST, GAME REVIEWS & FUN FACTS", "h"],
-      ["* /GOALS.HTML .... 2026 GOALS & UPCOMING CONTESTS", "h"],
+      ["* /GOALS.HTML .... MY GOALS & UPCOMING CONTESTS", "h"],
       ["* /BADGES.HTML ... ACHIEVEMENT WALL, REWARDS & STORY TIMELINE", "h"],
       ["* /GAMES.HTML .... PAC-MAN, SOCCER, GEOMETRY DASH, TOWER DEFENSE & DINO WAR", "h"],
       ["* /COMICS.HTML ... VIHAAN'S FUNNY 4-PANEL COMIC BOOK STUDIO", "h"],

@@ -4497,20 +4497,6 @@ function buildAquariumAndSpeaker() {
     return m;
   };
   mkBtn('previous', -0.46); mkBtn('playpause', 0); mkBtn('next', 0.46);
-  /* ——— the plain companion speaker, completing the pair ——— */
-  const companion = new THREE.Group();
-  companion.position.set(4.02, AQ.top + 0.04, AQ.zC);
-  scene.add(companion);
-  box(1.42, 0.09, 0.56, std({ color: 0x17181c, roughness: 0.55 }), 0, 0.057, 0, companion);
-  rbox(1.18, 1.18, 0.34, 0.03, std({ color: 0x0b0b0e, roughness: 0.42, metalness: 0.18 }), 0, 0.692, 0, companion);
-  const grilleTex = canvasTex(256, 256, (g, w, h) => {
-    g.fillStyle = '#0a0a0d'; g.fillRect(0, 0, w, h);
-    g.fillStyle = 'rgba(255,255,255,0.13)';
-    for (let y = 10; y < h; y += 14) for (let x = 10; x < w; x += 14) { g.beginPath(); g.arc(x, y, 2.6, 0, Math.PI * 2); g.fill(); }
-  });
-  plane(1.02, 1.02, std({ map: grilleTex, roughness: 0.7 }), 0, 0.692, 0.176, companion);
-  const dot = sphere(0.016, basic({ color: 0xffb84d }), 0.42, 0.19, 0.178, companion, 10, 8);
-  dot.castShadow = false;
 }
 (function rightWall() {
   const z = -5.8;
