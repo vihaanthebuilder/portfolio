@@ -17,15 +17,15 @@
     const value = $('countdown-values');
     const status = $('countdown-status');
     if (!value || !status) return;
-    const target = new Date(2026, 10, 28, 0, 0, 0, 0);
-    const nextDay = new Date(2026, 10, 29, 0, 0, 0, 0);
+    const target = new Date(2026, 11, 30, 0, 0, 0, 0);
+    const nextDay = new Date(2026, 11, 31, 0, 0, 0, 0);
     if (now >= target && now < nextDay) {
       value.textContent = 'Tournament day';
       status.textContent = 'Tournament day is here — good luck, Vihaan!';
       return;
     }
     if (now >= nextDay) {
-      value.textContent = 'Fayetteville';
+      value.textContent = 'Online on Lichess';
       status.textContent = 'Tournament day has passed. Your next great move is ahead!';
       return;
     }
