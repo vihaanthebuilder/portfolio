@@ -4,6 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101218">
+<script>
+(() => {
+  const root = document.documentElement;
+  const valid = value => value === 'dark' || value === 'light';
+  let theme = 'light';
+  try {
+    const preview = new URLSearchParams(location.search).get('theme');
+    const choice = valid(preview) ? preview : localStorage.getItem('vihaan-theme');
+    if (valid(choice)) theme = choice;
+  } catch {}
+  root.dataset.theme = theme;
+  document.addEventListener('DOMContentLoaded', () => {
+    const button = document.getElementById('theme-toggle');
+    if (!button) return;
+    const update = () => button.textContent = root.dataset.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    update();
+    button.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('vihaan-theme', root.dataset.theme); } catch {}
+      update();
+    });
+  });
+})();
+</script>
 <title>Vihaan's Game Room — Your next great move</title>
 <meta name="description" content="Your wins, your daily chess quest, and your road to State. A little practice. A lot of possibility.">
 <link rel="canonical" href="https://vihaanthebuilder.github.io/portfolio/gameroom.html">
@@ -19,7 +43,7 @@
 </head>
 <body class="game-room">
 <a class="gr-skip" href="#main">Skip to your Game Room</a>
-<nav class="gr-nav" aria-label="Main"><a class="gr-wordmark" href="index.html">vihaan<span>.</span></a><div class="gr-nav-links" id="gr-nav-links"><a href="lego.html">LEGO Lab</a><a href="hall-of-fame.html">Hall of Fame</a><a href="chess.html">Chess</a><a href="gameroom.html" aria-current="page">Game Room</a><a href="notebook.html">Notebook</a><a href="goals.html">Goals</a><a href="badges.html">Badges</a><a href="games.html">Games</a><a href="comics.html">Comics</a></div><button type="button" id="gr-menu" aria-expanded="false" aria-controls="gr-nav-links">☰ Menu</button></nav>
+<nav class="gr-nav" aria-label="Main"><a class="gr-wordmark" href="index.html">vihaan<span>.</span></a><div class="gr-nav-links" id="gr-nav-links"><a href="lego.html">LEGO Lab</a><a href="hall-of-fame.html">Hall of Fame</a><a href="chess.html">Chess</a><a href="gameroom.html" aria-current="page">Game Room</a><a href="notebook.html">Notebook</a><a href="goals.html">Goals</a><a href="badges.html">Badges</a><a href="games.html">Games</a><a href="comics.html">Comics</a></div><button type="button" id="gr-menu" aria-expanded="false" aria-controls="gr-nav-links">☰ Menu</button><button type="button" id="theme-toggle" class="theme-toggle"></button></nav>
 <main id="main" class="gr-main">
 <header id="header" class="gr-hero gr-panel">
   <div class="gr-hero-top"><span class="gr-eyebrow">VIHAAN.OS / CHESS / YOUR GAME ROOM</span><a href="chess.html">Chess Journey ↗</a></div>

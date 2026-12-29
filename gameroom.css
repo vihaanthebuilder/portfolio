@@ -26,3 +26,54 @@ body.game-room{background:var(--gr-bg)!important;color:#f5f3eb!important}
 @media(max-width:760px){.gr-board iframe{aspect-ratio:4/5}}
 .game-room .gr-footer{background:transparent}
 .gr-road-checklist-link{margin:16px 0 0}
+
+/* ===== Premium pass (Sally addendum 3, Dec 29, 2026): Game Room joins the card system.
+   Depth + radius + 1.5px borders in dark; full light theme (What's New paper) via the
+   shared vihaan-theme key. Screens (chart stage, board frame) stay dark in both themes. ===== */
+.gr-nav{border-width:1.5px;border-radius:16px;box-shadow:0 2px 6px #0003,0 14px 30px #0005}
+.game-room .gr-panel{border-width:1.5px;border-radius:22px;box-shadow:0 2px 6px #0003,0 18px 38px #0006}
+.gr-rating{border-width:1.5px;border-radius:14px}
+.gr-streak{border-width:1.5px;border-radius:18px;box-shadow:0 2px 6px #0003,0 14px 30px #0005}
+.gr-number-grid{border-width:1.5px;border-radius:18px;box-shadow:0 2px 6px #0003,0 14px 30px #0005}
+.gr-review-card{border-width:1.5px;border-radius:16px;box-shadow:0 2px 6px #0003,0 12px 26px #0004}
+.game-room .gr-countdown{border-width:1.5px;border-radius:18px;box-shadow:0 2px 6px #0003,0 14px 30px #0005}
+.gr-countdown-clock{border-width:1.5px;border-radius:14px}
+.gr-trophy{border-radius:14px;box-shadow:0 2px 6px #0003,0 18px 38px #0006}
+.gr-button{border-radius:12px}
+.gr-tag{border-radius:999px}
+.game-room .theme-toggle{margin-left:10px;min-height:40px;padding:8px 16px;border:1.5px solid var(--gr-line);background:transparent;color:inherit;font:inherit;font-weight:800;border-radius:999px;cursor:pointer;white-space:nowrap}
+html[data-theme="light"] .game-room{--gr-bg:#f7f1e7;--gr-panel:#fffdf8;--gr-line:#d9d1c5;--gr-muted:#667184;--gr-gold:#9a6206;color:#172237}
+html[data-theme="light"] body.game-room{color:#172237!important}
+html[data-theme="light"] .gr-nav{background:#fffdf8}
+html[data-theme="light"] .gr-wordmark{color:#172237!important}
+html[data-theme="light"] .gr-nav-links a{color:#4a5468}
+html[data-theme="light"] .gr-nav-links a[aria-current]{color:#9a6206}
+html[data-theme="light"] #gr-menu{background:#fff8e1;color:#172237}
+html[data-theme="light"] .gr-hero{background:radial-gradient(ellipse at 92% 20%,rgba(246,207,114,.28),transparent 55%),var(--gr-panel)}
+html[data-theme="light"] .gr-lead{color:#2a3648}
+html[data-theme="light"] .gr-trophy{background:#fff8e1;border-color:#d9d1c5}
+html[data-theme="light"] .gr-trophy figcaption>span:last-child{color:#667184}
+html[data-theme="light"] .gr-rating{background:#fff8e1;border-color:#d9d1c5}
+html[data-theme="light"] .gr-rating>span{color:#667184}
+html[data-theme="light"] .gr-rating.main{background:#fdf0c0;border-color:#d9a441}
+html[data-theme="light"] .gr-quest{background:linear-gradient(115deg,#fdf3d0,#fffdf8 70%);border-color:#d9a441}
+html[data-theme="light"] .gr-quest-task{border-top-color:#d9d1c5}
+html[data-theme="light"] .gr-streak{background:#fff8e1;border-color:#d9d1c5}
+html[data-theme="light"] .gr-dot{border-color:#b9ac93;color:#667184}
+html[data-theme="light"] .gr-number-grid{border-color:#d9d1c5}
+html[data-theme="light"] .gr-number-grid>div{border-left-color:#d9d1c5}
+html[data-theme="light"] .gr-number-grid>div:first-child{background:#fdf0c0}
+html[data-theme="light"] .gr-games th{border-bottom-color:#d9d1c5}
+html[data-theme="light"] .gr-result{background:#eef1f6;border-color:#c3cad4;color:#2a3648}
+html[data-theme="light"] .gr-result.win{background:#fdf0c0;border-color:#d9a441;color:#9a6206}
+html[data-theme="light"] .gr-review-card{background:#fff8e1}
+html[data-theme="light"] .gr-road li:before{background:#d9d1c5}
+html[data-theme="light"] .gr-road li>span{background:#fff8e1;border-color:#d9a441}
+html[data-theme="light"] .gr-road p{color:#4a5468}
+html[data-theme="light"] .game-room .gr-countdown{background:linear-gradient(120deg,#fdf3d0,#fffdf8 72%);border-color:#d9a441}
+html[data-theme="light"] .gr-countdown-event{color:#2a3648}
+html[data-theme="light"] .gr-countdown-clock{background:#fffdf8;border-color:#d9d1c5}
+html[data-theme="light"] .gr-countdown-status{color:#667184}
+html[data-theme="light"] .gr-ready-tips li{background:#fff8e1;border-color:#d9d1c5;color:#2a3648}
+html[data-theme="light"] .gr-tag{border-color:#d9a441;color:#894c06}
+html[data-theme="light"] .gr-skip{background:#fffdf8}
