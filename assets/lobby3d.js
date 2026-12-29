@@ -91,7 +91,7 @@ function limb(r, a, b, mat, parent, caps = 6, rad = 16) {
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.92;
+renderer.toneMappingExposure = 1.28; // brightened Dec 29, 2026 (Nishant: room felt dark)
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 let DPR = Math.min(window.devicePixelRatio || 1, 1.5);   // 1.5x on retina: the VHS pass + MSAA are fill-bound; the loop steps down further if frames run long
@@ -327,9 +327,7 @@ function drawMarquee(t) {
   g.font = '700 132px "Geist", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.shadowColor = '#ff3a00'; g.shadowBlur = 40; g.fillStyle = '#ff4d1a'; g.fillText('VIHAAN', w / 2, h / 2 + 6);
   g.shadowBlur = 0; g.fillStyle = '#ffd8c4'; g.fillText('VIHAAN', w / 2, h / 2 + 6);
-  // light sweep
-  const sx = ((t * 0.18) % 1.6 - 0.3) * w; const sg = g.createLinearGradient(sx - 160, 0, sx + 160, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.35)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
-  g.globalCompositeOperation = 'source-atop'; g.fillStyle = sg; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+  // (the travelling light sweep was removed — static marquee, Dec 29, 2026)
   const sub = (typeof game !== 'undefined' && MARQUEE_SUBS[game.activeGame]) || 'D E F E N D E R';
   g.font = '600 22px "Geist Mono", monospace'; g.fillStyle = 'rgba(255,200,170,0.85)'; g.fillText(sub, w / 2, h - 30);
   marqueeTex.needsUpdate = true;
@@ -362,7 +360,7 @@ const tickerMask = document.createElement('canvas'); tickerMask.width = 2048; ti
 { const g = tickerMask.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 2048, 64); g.fillStyle = '#fff'; for (let y = 4; y < 64; y += 8) for (let x = 4; x < 2048; x += 8) { g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill(); } }
 function drawTicker(t) {
   const g = tickerTex.userData.ctx, w = 2048, h = 64;
-  const off = (t * 72) % tickerLoopW;
+  const off = 0; // STATIC — the LED ticker no longer scrolls (Nishant, Dec 29, 2026)
   g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
   if (typeof state !== 'undefined' && state.mode === 'hoop') {
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
@@ -395,6 +393,7 @@ function drawPhone(t) {
   g.fillStyle = '#091226'; g.fillRect(0, 0, w, 10); g.fillStyle = '#ffd500'; g.fillRect(22, 3, 20, 3);
   phoneTex.needsUpdate = true;
 }
+drawPhone(0); // one still frame — the phone screen no longer animates (Dec 29, 2026)
 const laminateTex = canvasTex(512, 512, (g, w, h) => {
   g.fillStyle = '#111111'; g.fillRect(0, 0, w, h);
   speckle(g, w, h, 30000, ['#161616', '#0c0c0c', '#191919', '#0e0e0e'], 1.6);
@@ -2877,6 +2876,7 @@ function updateVihaanMovement(dt, t) {
   v.flightAltitude=THREE.MathUtils.damp(v.flightAltitude||0,v.flight?(v.flightRiseHeld?vCeilingAltitude:0.72):0,v.flightRiseHeld?2.1:(v.flight?3:1.2),dt);
   if(v.flight)v.flightAltitude=Math.min(v.flightAltitude,vCeilingAltitude);
   const airborne=v.flight||v.flightAltitude>.035;
+  if(broom.landing&&!v.flight&&(v.flightAltitude||0)<=0.035){broom.landing=false;broom.group.visible=false;vihaanJetpack.visible=true;}
   if(v.wasFlying&&!airborne){for(const f of vihaanRig.feet){f.position=null;f.swing=null;f.standY=null;}v.standY=null;}
   if (!trophyDialog.open && !riding && !airborne) updateFeet(dt, moved);
   if(skateboard.sequence==='carried'){
@@ -2887,7 +2887,8 @@ function updateVihaanMovement(dt, t) {
     if(skateboard.sequenceT>1.25){skateboard.sequence='grinding';skateboard.riding=true;skateboard.grinding=false;v.x=-8.5;v.z=-.47;skateboard.lastPose.set(v.x,0,v.z);v.keys.right=true;v.keys.left=v.keys.up=v.keys.down=false;v.isSitting=true;v.seat='skateboard';v.velocity=1.5;updateSkateboardPose(v.x,v.z,v.yaw,false);}
   }else if(skateboard.sequence==='grinding'&&skateboard.riding&&!skateboard.grinding&&v.x>-.02){skateboard.sequence='landed';skateboard.riding=false;v.keys.right=false;v.isSitting=false;v.seat='none';skateboard.parked={x:v.x,z:v.z};}
   const flightVihaanButton=document.getElementById('btn-flight-vihaan');if(flightVihaanButton){flightVihaanButton.setAttribute('aria-pressed',String(!!v.flight));flightVihaanButton.textContent=`🚀 VIHAAN FLIGHT: ${v.flight?'ON':'OFF'}`;flightVihaanButton.classList.toggle('active',!!v.flight);}
-  if(airborne&&!riding){vihaanRig.sitProgress=0;vihaanRig.phone.visible=false;personGroup.rotation.y=v.yaw;personGroup.updateMatrixWorld(true);for(const f of vihaanRig.feet){f.sitting.visible=false;f.walking.visible=true;poseWalkingLeg(f,personGroup.localToWorld(V3(-.13,-.52,f.side*.105)),personGroup,v);}}
+  const broomButton=document.getElementById('btn-broom');if(broomButton){broomButton.setAttribute('aria-pressed',String(broom.on));broomButton.textContent=`🧹 BROOM: ${broom.on?'ON':'OFF'}`;broomButton.classList.toggle('active',broom.on);}
+  if(airborne&&!riding){const onBroom=broom.on||broom.landing;vihaanRig.sitProgress=onBroom?1:0;vihaanRig.phone.visible=false;personGroup.rotation.y=v.yaw;personGroup.updateMatrixWorld(true);for(const f of vihaanRig.feet){if(onBroom){f.sitting.visible=true;f.walking.visible=false;f.sitting.rotation.z=0;}else{f.sitting.visible=false;f.walking.visible=true;poseWalkingLeg(f,personGroup.localToWorld(V3(-.13,-.52,f.side*.105)),personGroup,v);}}}
   v.wasFlying=airborne;
   v.isWalking=!airborne&&!riding&&moved>0.0001;
   if(airborne&&!riding){v.y=vGroundY+v.flightAltitude;personGroup.position.set(v.x,v.y,v.z);}
@@ -2910,7 +2911,7 @@ function updateVihaanMovement(dt, t) {
   vihaanRig.phone.visible = sp > 0.5 && !riding;
   vihaanRig.torso.rotation.z = -0.12 * sp;
   updateHomeBallPresentation();
-  if (vihaanHeadGroup) { vihaanHeadGroup.rotation.y = Math.sin(t * 1.35) * 0.08; vihaanHeadGroup.rotation.z = Math.sin(t * 2.1) * 0.02; }
+  // (idle head sway removed — Vihaan stands still until he is driven, Dec 29, 2026)
 
   // 3D Piece slide animations
   for (let i = active3DAnimations.length - 1; i >= 0; i--) {
@@ -2929,7 +2930,7 @@ function updateVihaanMovement(dt, t) {
 
   // Robo-Pawn idle animations: antenna light pulse & head bob
   if (roboAntennaLight) {
-    roboAntennaLight.intensity = 0.7 + Math.sin(t * 4.5) * 0.35;
+    roboAntennaLight.intensity = 0.85; // steady — the idle pulse was removed (Dec 29, 2026)
   }
   if (roboPawnGroup && currentRoboMood === 'thinking') {
     roboPawnGroup.rotation.z = Math.sin(t * 6) * 0.04;
@@ -3046,152 +3047,11 @@ const pendants = [], pendantHit = [];
 
 
 
-/* ================= retro CRT builder ================= */
-const plasticTex = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); speckle(g, w, h, 40000, ['#e9e9e9', '#f4f4f4', '#dcdcdc', '#ffffff'], 1.5); g.fillStyle = 'rgba(0,0,0,0.035)'; for (let y = 0; y < h; y += 3) g.fillRect(0, y, w, 1); }, { repeat: [2, 2] });
-const grilleTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#1c1c1c'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 12) { g.fillStyle = '#050505'; g.fillRect(0, y, w, 6); g.fillStyle = '#2a2a2a'; g.fillRect(0, y + 6, w, 1); } }, { repeat: [1, 1] });
-const ventTex = grilleTex.clone(); ventTex.repeat.set(3, 1); ventTex.wrapS = ventTex.wrapT = THREE.RepeatWrapping; ventTex.needsUpdate = true;
-const brandTex = canvasTex(512, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = '700 58px "Geist"'; g.fillStyle = '#d8d8d8'; g.font = '700 48px "Geist"'; g.fillText('VIHAAN', 18, 50); g.font = '600 24px "Geist Mono"'; g.fillStyle = '#9a9a9a'; g.fillText('VISION · COLOR 14"', 20, 100); g.fillStyle = '#ff4d00'; g.fillRect(232, 30, 44, 40); g.fillStyle = '#000'; g.font = '700 30px "Geist"'; g.fillText('V', 244, 51); });
-const dialTex = canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#cfcfcf'; g.lineWidth = 3; g.beginPath(); g.arc(128, 128, 118, 0, Math.PI * 2); g.stroke(); g.fillStyle = '#e6e6e6'; g.font = '700 22px "Geist Mono"'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let k = 0; k < 12; k++) { const a = -Math.PI / 2 + k / 12 * Math.PI * 2; g.fillText(String(k + 2), 128 + Math.cos(a) * 96, 128 + Math.sin(a) * 96); g.fillRect(128 + Math.cos(a) * 116 - 2, 128 + Math.sin(a) * 116 - 2, 4, 4); } });
-const crtStyles = {
-  wood: { body: std({ map: woodTex, color: 0x9c7150, roughness: 0.6 }), bezel: std({ color: 0xa89c86, roughness: 0.6 }), panel: std({ color: 0x9d9280, roughness: 0.6 }) },
-  beige: { body: std({ map: plasticTex, color: 0xb2a88f, roughness: 0.55 }), bezel: std({ color: 0x8f8570, roughness: 0.55 }), panel: std({ color: 0x9a8f7a, roughness: 0.55 }) },
-  black: { body: std({ map: plasticTex, color: 0x1b1b1b, roughness: 0.5 }), bezel: std({ color: 0x0f0f0f, roughness: 0.45 }), panel: std({ color: 0x141414, roughness: 0.5 }) },
-  grey: { body: std({ map: plasticTex, color: 0x7f7f7b, roughness: 0.55 }), bezel: std({ color: 0x5a5a57, roughness: 0.5 }), panel: std({ color: 0x66665f, roughness: 0.55 }) },
-};
-const knobM = std({ color: 0x1b1b1b, roughness: 0.4 }), knobCapM = std({ color: 0x8a8a8a, roughness: 0.3, metalness: 0.8 });
-function rrPath(P, w, h, r) { const x = -w / 2, y = -h / 2; P.moveTo(x + r, y); P.lineTo(x + w - r, y); P.quadraticCurveTo(x + w, y, x + w, y + r); P.lineTo(x + w, y + h - r); P.quadraticCurveTo(x + w, y + h, x + w - r, y + h); P.lineTo(x + r, y + h); P.quadraticCurveTo(x, y + h, x, y + h - r); P.lineTo(x, y + r); P.quadraticCurveTo(x, y, x + r, y); return P; }
-function frameGeo(ow, oh, iw, ih, r, depth) { const sh = rrPath(new THREE.Shape(), ow, oh, r); sh.holes.push(rrPath(new THREE.Path(), iw, ih, r * 0.9)); const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.009, bevelSegments: 3, curveSegments: 10 }); g.computeVertexNormals(); return g; }
-function crtScreenGeo(sw, sh, bulge) { const geo = new THREE.PlaneGeometry(sw, sh, 32, 24); const p = geo.attributes.position; for (let k = 0; k < p.count; k++) { const x = p.getX(k) / (sw / 2), y = p.getY(k) / (sh / 2); p.setZ(k, bulge * (1 - 0.28 * (x * x + y * y))); } geo.computeVertexNormals(); return geo; }
-function knob(g, x, y, z, r) {
-  const base = cyl(r, r * 1.06, 0.016, knobM, x, y, z + 0.008, g, 28); base.rotation.x = Math.PI / 2;
-  const cap = cyl(r * 0.6, r * 0.6, 0.006, knobCapM, x, y, z + 0.019, g, 24); cap.rotation.x = Math.PI / 2;
-  box(0.0035, r * 0.62, 0.003, std({ color: 0xff4d00 }), x, y + r * 0.31, z + 0.0235, g);
-}
-function makeCRT(g, w, h, d, style, ctex, i) {
-  const S = crtStyles[style] || crtStyles.black; const zf = d / 2 - 0.05;   // body front face; the bezel frame and screen sit in front of it
-  const body = rbox(w, h, d * 0.64, 0.035, S.body, 0, 0, zf - d * 0.32, g, 4);
-  rbox(w * 0.8, h * 0.82, d * 0.46, 0.06, S.body, 0, -h * 0.03, zf - d * 0.64 - d * 0.14, g, 4);  // tube hump
-  const right = w >= 0.76; const m = 0.035;                                  // body edge margin
-  const sw = right ? w * 0.62 : w * 0.8, sh = right ? h * 0.72 : h * 0.58;
-  const sx = right ? -w * 0.5 + m + 0.055 + sw / 2 : 0, sy = right ? h * 0.02 : h / 2 - m - 0.055 - sh / 2;
-  const sgeo = crtScreenGeo(sw, sh, 0.024);
-  const screen = new THREE.Mesh(sgeo, basic({ map: ctex, toneMapped: false })); screen.position.set(sx, sy, zf + 0.006); g.add(screen);
-  const snow = new THREE.Mesh(sgeo, basic({ transparent: true, opacity: 0, toneMapped: false, depthWrite: false })); snow.visible = false; snow.position.set(sx, sy, zf + 0.009); g.add(snow);
-  const glass = new THREE.Mesh(sgeo, new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.04, transparent: true, opacity: 0.12, clearcoat: 1, clearcoatRoughness: 0.06 })); glass.position.set(sx, sy, zf + 0.012); g.add(glass);
-  const bezel = new THREE.Mesh(frameGeo(sw + 0.11, sh + 0.11, sw - 0.012, sh - 0.012, 0.045, 0.028), S.bezel); bezel.position.set(sx, sy, zf + 0.009); add(bezel, g);
-  const bezelR = sx + sw / 2 + 0.055, bezelB = sy - sh / 2 - 0.055;         // bezel outer right / bottom edges
-  const pz = zf + 0.012;                                                     // raised control panel plate
-  const brandM = basic({ map: brandTex, transparent: true }), dialM = basic({ map: dialTex, transparent: true }), grilleM = std({ map: grilleTex, roughness: 0.9 });
-  if (right) {
-    // control column between the bezel and the body's right edge, elements stacked top → bottom inside it
-    const px0 = bezelR + 0.015, px1 = w / 2 - m, pw = px1 - px0, cx = (px0 + px1) / 2;
-    rbox(pw, h - 2 * m, 0.012, 0.008, S.panel, cx, 0, pz - 0.003, g);
-    let cur = h / 2 - m - 0.012;
-    const bw = Math.min(0.12, pw * 0.9); plane(bw, bw * 0.25, brandM, cx, cur - bw * 0.125, pz + 0.004, g).castShadow = false; cur -= bw * 0.25 + 0.022;
-    const dd = Math.min(0.1, pw * 0.86); plane(dd, dd, dialM, cx, cur - dd / 2, pz + 0.004, g).castShadow = false; knob(g, cx, cur - dd / 2, pz + 0.003, dd * 0.23); cur -= dd + 0.018;
-    knob(g, cx, cur - 0.02, pz + 0.003, 0.017); cur -= 0.055;
-    const bs = Math.min(0.026, pw / 4.2); for (let k = 0; k < 3; k++) rbox(bs * 0.75, 0.01, 0.01, 0.003, knobM, cx - bs + k * bs, cur - 0.006, pz + 0.006, g);
-    sphere(0.0035, basic({ color: 0xff2020 }), cx + bs * 1.55, cur - 0.006, pz + 0.006, g, 8, 6).castShadow = false; cur -= 0.03;
-    const gh = Math.max(0.03, cur - (-h / 2 + m + 0.012)); plane(pw * 0.86, gh, grilleM, cx, cur - gh / 2, pz + 0.004, g).castShadow = false;
-  } else {
-    // control strip under the bezel, elements laid left → right inside it
-    const py1 = bezelB - 0.012, py0 = -h / 2 + m, ph = py1 - py0, cy = (py0 + py1) / 2, x0 = -w / 2 + m, x1 = w / 2 - m;
-    rbox(x1 - x0, ph, 0.012, 0.008, S.panel, 0, cy, pz - 0.003, g);
-    const bw = Math.min(0.1, ph * 3.2); plane(bw, bw * 0.25, brandM, x0 + 0.012 + bw / 2, cy, pz + 0.004, g).castShadow = false;
-    const kr = Math.min(0.016, ph * 0.3); knob(g, x0 + bw + 0.05, cy, pz + 0.003, kr); knob(g, x0 + bw + 0.05 + kr * 4, cy, pz + 0.003, kr * 0.8);
-    const bx = x0 + bw + 0.05 + kr * 7; for (let k = 0; k < 3; k++) rbox(0.016, 0.009, 0.01, 0.003, knobM, bx + k * 0.022, cy, pz + 0.006, g);
-    sphere(0.003, basic({ color: 0xff2020 }), bx + 3 * 0.022 - 0.004, cy + 0.012, pz + 0.006, g, 8, 6).castShadow = false;
-    const gw = Math.max(0.04, x1 - 0.012 - (bx + 3 * 0.022 + 0.012)); plane(gw, ph * 0.72, grilleM, x1 - 0.012 - gw / 2, cy, pz + 0.004, g).castShadow = false;
-  }
-  const vents = plane(w * 0.6, d * 0.3, std({ map: ventTex, roughness: 0.9 }), 0, h / 2 + 0.002, zf - d * 0.3, g); vents.rotation.x = -Math.PI / 2; vents.castShadow = false;
-  for (const fx of [-1, 1]) for (const fz of [0.12, 0.5]) cyl(0.012, 0.014, 0.022, knobM, fx * (w / 2 - 0.05), -h / 2 - 0.011, zf - d * fz, g, 12);
-  return { body, bezel, screen, snow, glass, screenX: sx, screenY: sy };
-}
-
-/* ================= CRT portfolio: seven sites / demos drawn on canvases ================= */
-const PORTFOLIO = [
-  { title: 'Eiffel Tower (472 pcs)', kind: 'LEGO Lab · Tallest Build', desc: 'A super-tall rainbow Eiffel Tower built from 472 colorful bricks in 1 hr 11 min!', draw(g, w, h, t) {
-    g.fillStyle = '#070b16'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#ffd500'; g.font = '700 14px "Geist"'; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText('VIHAAN LEGO LAB', 24, 18);
-    g.font = '600 11px "Geist Mono"'; g.fillStyle = '#9fb4ff'; ['472 PCS', '1 HR 11 MIN', 'TALLEST BUILD'].forEach((s, i) => g.fillText(s, 300 + i * 105, 20));
-    g.fillStyle = '#e3000b'; g.fillRect(24, 40, w - 48, 2);
-    g.fillStyle = '#ffffff'; g.font = '700 64px "Geist"'; g.fillText('EIFFEL', 24, 62); g.fillStyle = '#ffd500'; g.fillText('TOWER', 24, 128);
-    g.fillStyle = '#ff4d00'; g.font = '600 13px "Geist Mono"'; g.fillText('WONDERS OF THE WORLD · AGE 8', 24, 206);
-    // Animated rainbow LEGO tower on the right
-    const cols = ['#e3000b', '#ff8a00', '#ffd500', '#3ad17a', '#1e50c8', '#8a4bd8'];
-    for (let i = 0; i < 12; i++) {
-      const tw = 180 - i * 13, tx = 470 - tw / 2, ty = 420 - i * 28;
-      g.fillStyle = cols[(i + Math.floor(t * 2)) % cols.length];
-      g.fillRect(tx, ty, tw, 24);
-    }
-    g.fillStyle = '#ffd500'; g.fillRect(466, 48, 8, 45);
-    const rows = ['LAYER 01  WIDE RAINBOW BASE', 'LAYER 02  FOUR ARCH LEGS', 'LAYER 03  MIDDLE DECK PLATFORM', 'LAYER 04  UPPER TOWER TAPER', 'LAYER 05  TALL ANTENNA SPIRE'];
-    rows.forEach((r, i) => { const y = 248 + i * 36; g.fillStyle = i % 2 ? '#10192e' : '#16223d'; g.fillRect(24, y, 310, 30); g.fillStyle = '#e6e6e6'; g.font = '600 11px "Geist Mono"'; g.fillText(r, 34, y + 9); });
-  } },
-  { title: 'Millennium Falcon', kind: 'LEGO Star Wars · ~800 pcs', desc: 'YT-1300 freighter with cockpit, gunner station & dejarik holo-chess table inside!', draw(g, w, h, t) {
-    g.fillStyle = '#05070e'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 40; i++) { const sx = ((i * 97 + t * 90) % w), sy = (i * 53) % h; g.fillStyle = i % 3 ? '#fff' : '#9fb4ff'; g.fillRect(sx, sy, 3, 3); }
-    g.fillStyle = '#ffd500'; g.font = '700 13px "Geist Mono"'; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText('STAR WARS · ~800 PIECES · 2.5 DAYS', 24, 20);
-    g.fillStyle = '#fff'; g.font = '700 52px "Geist"'; g.fillText('MILLENNIUM', 24, 54); g.fillStyle = '#9fb4ff'; g.fillText('FALCON', 24, 110);
-    // Stylized Falcon saucer + mandibles
-    const cx = 450, cy = 250 + Math.sin(t * 2) * 10;
-    g.fillStyle = '#b8c2d0'; g.beginPath(); g.arc(cx, cy, 110, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#8894a6'; g.beginPath(); g.moveTo(cx - 60, cy - 80); g.lineTo(cx - 170, cy - 35); g.lineTo(cx - 170, cy - 8); g.lineTo(cx - 60, cy - 20); g.fill();
-    g.beginPath(); g.moveTo(cx - 60, cy + 80); g.lineTo(cx - 170, cy + 35); g.lineTo(cx - 170, cy + 8); g.lineTo(cx - 60, cy + 20); g.fill();
-    g.strokeStyle = '#38b6ff'; g.lineWidth = 8; g.beginPath(); g.arc(cx, cy, 114, -0.7, 0.7); g.stroke();
-    g.fillStyle = '#e6e6e6'; g.font = '600 14px "Geist Mono"'; g.fillText('CREW: HAN · LUKE · LEIA · C-3PO', 24, 390);
-    g.fillStyle = '#ffd500'; g.fillText('FAVORITE: HOLO-CHESS TABLE', 24, 420);
-  } },
-  { title: 'Mandalorian Helmet', kind: 'LEGO Star Wars · Set 75328', desc: '584-piece shiny beskar helmet display model — This is the Way!', draw(g, w, h, t) {
-    const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#181c24'); gr.addColorStop(1, '#0c0e12'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#ff4d00'; g.font = '700 13px "Geist Mono"'; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText('SET 75328 · 584 PIECES · 18+ COLLECTION', 24, 20);
-    g.fillStyle = '#e6e6e6'; g.font = '700 54px "Geist"'; g.fillText('THE MANDALORIAN', 24, 54);
-    g.fillStyle = '#ffd500'; g.font = '700 28px "Geist"'; g.fillText('THIS IS THE WAY.', 24, 120);
-    // Beskar T-visor helmet silhouette
-    const hx = 320, hy = 175;
-    g.fillStyle = '#9aa4b2'; g.beginPath(); g.roundRect(hx - 90, hy, 180, 210, [85, 85, 24, 24]); g.fill();
-    g.fillStyle = '#08090c'; g.fillRect(hx - 68, hy + 72, 136, 22); g.fillRect(hx - 14, hy + 72, 28, 125);
-    const sx = ((t * 0.25) % 1.4 - 0.2) * w; const sg = g.createLinearGradient(sx - 100, 0, sx + 100, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.28)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = sg; g.fillRect(0, 0, w, h);
-  } },
-  { title: 'Chess Journey · 811 USCF', kind: 'Chess Player · Rating & Trophies', desc: 'USCF 811 Regular rating, tournament trophies, tactics & puzzle streaks!', draw(g, w, h, t) {
-    g.fillStyle = '#0b162c'; g.fillRect(0, 0, w, h);
-    for (let r = 0; r < 6; r++) for (let c = 0; c < 8; c++) { g.fillStyle = (r + c) % 2 ? 'rgba(255,255,255,0.04)' : 'rgba(255,213,0,0.04)'; g.fillRect(c * 80, r * 80, 80, 80); }
-    g.fillStyle = '#ffd500'; g.font = '700 14px "Geist Mono"'; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText('USCF REGULAR: 811  ·  NEXT GOAL: 800+', 24, 20);
-    g.fillStyle = '#fff'; g.font = '700 62px "Geist"'; g.fillText('CHESS JOURNEY', 24, 52);
-    // Rating chart line
-    const pts = [[40, 360], [180, 310], [320, 325], [480, 200], [580, 160]];
-    g.strokeStyle = '#ffd500'; g.lineWidth = 6; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
-    pts.forEach(([x, y], i) => { g.fillStyle = '#e3000b'; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.font = '700 16px "Geist Mono"'; g.fillText(['546', '603', '585', '715', '800🎯'][i], x - 18, y - 28); });
-    g.fillStyle = '#9fb4ff'; g.font = '600 15px "Geist Mono"'; g.fillText('FAVORITE: FORKS · PINS · MATING NETS', 24, 425);
-  } },
-  { title: 'Vihaan Defender', kind: 'Lab · Lobby Arcade Game', desc: 'Playable right here in the 3D lobby! Click the arcade cabinet to play.', draw(g, w, h, t) {
-    g.fillStyle = '#12050a'; g.fillRect(0, 0, w, h); const cx = 320, cy = 200;
-    g.strokeStyle = '#ff4a10'; g.lineWidth = 3; for (let i = 0; i < 8; i++) { const k = ((t * 0.5 + i / 8) % 1); const s = Math.pow(k, 2.2); g.globalAlpha = 0.2 + s * 0.8; g.strokeRect(cx - (20 + s * 700) / 2, cy - (14 + s * 520) / 2, 20 + s * 700, 14 + s * 520); } g.globalAlpha = 1;
-    g.textAlign = 'center'; g.textBaseline = 'top'; g.fillStyle = '#ff4d00'; g.font = '700 54px "Geist"'; g.fillText('VIHAAN', cx, 110); g.fillText('DEFENDER', cx, 166);
-    g.fillStyle = '#ffb090'; g.font = '700 16px "Geist Mono"'; if (Math.floor(t * 2) % 2 === 0) g.fillText('PLAYABLE ON THE CABINET', cx, 300);
-    for (let i = 0; i < 6; i++) { const ex = 80 + i * 96 + Math.sin(t * 2 + i) * 20, ey = 380 + Math.cos(t * 1.5 + i) * 10; g.fillStyle = '#ff4d00'; g.fillRect(ex, ey, 26, 26); g.fillStyle = '#12050a'; g.fillRect(ex + 6, ey + 8, 4, 6); g.fillRect(ex + 16, ey + 8, 4, 6); }
-  } },
-  { title: 'Taj Mahal & Temple', kind: 'LEGO Lab · 672 Pieces', desc: 'Rainbow dome, four tall corner minaret towers, and intricate brick arches!', draw(g, w, h, t) {
-    g.fillStyle = '#160d29'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#ffd500'; g.font = '700 14px "Geist Mono"'; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText('WONDERS OF THE WORLD · 672 PIECES · 2 HR 15 MIN', 24, 20);
-    g.fillStyle = '#fff'; g.font = '700 58px "Geist"'; g.fillText('TAJ MAHAL', 24, 54); g.fillStyle = '#ff8fc4'; g.fillText('& TEMPLE', 24, 116);
-    // Dome + 4 towers illustration
-    g.fillStyle = '#ffd500'; g.beginPath(); g.arc(320, 310, 75, Math.PI, 0); g.fill();
-    g.fillStyle = '#e3000b'; g.fillRect(230, 310, 180, 110);
-    g.fillStyle = '#1e50c8'; for (const tx of [140, 190, 420, 470]) { g.fillRect(tx, 220, 26, 200); g.fillStyle = '#ffd500'; g.beginPath(); g.arc(tx + 13, 220, 15, Math.PI, 0); g.fill(); g.fillStyle = '#1e50c8'; }
-    g.fillStyle = '#fff'; g.font = '600 14px "Geist Mono"'; g.fillText('BUILT RAINBOW-STYLE FROM EVERY COLOR IN THE BOX!', 24, 440);
-  } },
-  { title: 'Golem & Mega Spaceship', kind: 'Original Freestyle Creations', desc: '478-piece rainbow-wing Spaceship & 123-piece Iron Golem warrior with 3 swords!', draw(g, w, h, t) {
-    g.fillStyle = '#0c1f17'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#3ad17a'; g.font = '700 14px "Geist Mono"'; g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText('100% ORIGINAL FREESTYLE BUILDS · NO INSTRUCTIONS!', 24, 20);
-    g.fillStyle = '#fff'; g.font = '700 54px "Geist"'; g.fillText('IRON GOLEM &', 24, 56); g.fillStyle = '#ffd500'; g.fillText('MEGA SPACESHIP', 24, 114);
-    g.fillStyle = '#163829'; g.fillRect(24, 190, 280, 220); g.fillRect(336, 190, 280, 220);
-    g.fillStyle = '#ffd500'; g.font = '700 24px "Geist"'; g.fillText('GOLEM WARRIOR', 44, 212); g.fillText('MEGA SPACESHIP', 356, 212);
-    g.fillStyle = '#e6e6e6'; g.font = '600 14px "Geist Mono"';
-    g.fillText('123 PCS · 41 MIN', 44, 254); g.fillText('3 SWORDS + 3 GUNS', 44, 284); g.fillText('ARMOR & SHIELD', 44, 314);
-    g.fillText('478 PCS · 60 MIN', 356, 254); g.fillText('GIANT RAINBOW WINGS', 356, 284); g.fillText('FREESTYLE COCKPIT', 356, 314);
-  } },
-];
+/* ——— The old CRT builder + the seven canvas 'portfolio' screens were
+   removed (Nishant, Dec 29, 2026): the whole CRT stack is gone from the
+   tatami bay, replaced by one lyric speaker — see the speaker build in
+   the tatami bay section below. TV mode is unreachable now (tvHit stays
+   empty, no CRTs to click), so the mode code below simply never fires. ——— */
 /* ---------- neon sign, TVs, scribble ---------- */
 const tvTextures = [];
 const TV = [];
@@ -3531,6 +3391,36 @@ function animateJetpackFlames(pack,enabled,thrust,t){
 }
 function makeJetpack(owner,color){const g=new THREE.Group();owner.add(g);g.position.set(-.12,.4,0);const tank=std({color,metalness:.25,roughness:.48});rbox(.09,.32,.36,.035,tank,-.04,0,0,g);for(const z of [-.21,.21]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.065,.07,.34,12),tank);c.position.set(-.04,0,z);g.add(c);const nozzle=new THREE.Mesh(new THREE.ConeGeometry(.05,.1,12),std({color:0xffad48,emissive:0xff7618,emissiveIntensity:1}));nozzle.position.set(-.04,-.22,z);nozzle.rotation.z=Math.PI;nozzle.visible=false;g.add(nozzle);g.userData.flames??=[];g.userData.flames.push(nozzle);}return g;}
 const vihaanJetpack=makeJetpack(personGroup,0x34465c),ahaanJetpack=makeJetpack(ahaanGroup,0x2583d8);
+/* ——— Broom flight (Nishant, Dec 29, 2026): Vihaan's broomstick. It reuses
+   the jetpack flight state wholesale (Shift toggles, Space rises, arrows
+   steer, same ceiling + camera lift) — only the ride changes: jetpack put
+   away, broom out, seated astride with the sitting pose's forward lean. ——— */
+const broomGroup = new THREE.Group(); broomGroup.position.set(0, 0.40, 0); broomGroup.visible = false; personGroup.add(broomGroup);
+{
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.024, 1.5, 10), std({ color: 0x8a5a2b, roughness: 0.62 }));
+  shaft.rotation.z = Math.PI / 2; shaft.position.set(-0.08, 0, 0); shaft.castShadow = true; broomGroup.add(shaft);
+  const straw = std({ color: 0xc9a227, roughness: 1 });
+  const bristle = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.36, 12), straw);
+  bristle.rotation.z = -Math.PI / 2; bristle.position.set(-0.95, 0, 0); bristle.castShadow = true; broomGroup.add(bristle);
+  for (const tilt of [-0.16, 0.16]) {
+    const fan = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.3, 10), straw);
+    fan.rotation.z = -Math.PI / 2; fan.rotation.x = tilt; fan.position.set(-0.93, 0, tilt * 0.22); broomGroup.add(fan);
+  }
+  const binding = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.07, 10), std({ color: 0x5a3a14, roughness: 0.7 }));
+  binding.rotation.z = Math.PI / 2; binding.position.set(-0.76, 0, 0); broomGroup.add(binding);
+}
+const broom = { on: false, landing: false, group: broomGroup };
+function setBroom(on) {
+  if (on) {
+    broom.on = true; broom.landing = false;
+    broomGroup.visible = true; vihaanJetpack.visible = false;
+    vihaanState.flight = true;
+  } else {
+    if (!broom.on) return;
+    broom.on = false; broom.landing = true; // the broom stays under him until he touches down
+    vihaanState.flight = false; vihaanState.flightRiseHeld = false;
+  }
+}
 // A small woven rug warms the open lounge without creating a movement obstacle.
 rbox(2.5,.035,1.55,.12,std({color:0x79543f,roughness:.96}),5.45,.018,-2.35);
 rbox(2.28,.018,1.33,.08,std({color:0xc49a69,roughness:.96}),5.45,.045,-2.35);
@@ -3608,43 +3498,42 @@ if(TV[0]){skateboard.parked={x:TV[0].group.position.x,y:TV[0].group.position.y+T
   neonSwitch.hitMesh = hitMesh;
   neonStringHit.push(hitMesh);
   updateNeonStringVisuals();
-  /* The heights used to be hand-set, which left the upper sets hanging in the air.
-     Each box is now dropped instead: it falls until it lands on the tatami or on
-     whatever it overlaps below, and a box that leans is lifted by the drop of its
-     low corner so it rests on that corner rather than sinking through. */
-  const tvs = [                       // ground row first, then the ones that stack
-    [4.05, 0.70, 0.58, 'black'], [4.85, 0.86, 0.68, 'wood'],
-    [5.80, 0.80, 0.62, 'beige'], [6.65, 0.70, 0.55, 'beige'],
-    [4.35, 0.62, 0.50, 'grey'],  [5.20, 0.76, 0.60, 'black'], [6.10, 0.80, 0.64, 'wood'],
-  ];
-  const TATAMI = 0.012, rested = [];
-  tvs.forEach(([x, w, h, style], i) => {
-    const d = 0.62; const rot = rr(-0.2, 0.2); const tilt = rr(-0.02, 0.02);
-    let base = TATAMI, z = -2.75 + rr(-0.15, 0.15), support = null;
-    for (const r of rested) {
-      const ov = Math.min(x + w / 2, r.x + r.w / 2) - Math.max(x - w / 2, r.x - r.w / 2);
-      if (ov > 0.08 && r.top > base) { base = r.top; support = r; }
+  /* ——— COTODAMA-style lyric speaker (Nishant, Dec 29, 2026): the stack of
+     seven CRTs that stood on this tatami bay is gone. In its place, one
+     Night Black lyric speaker on a low plinth, showing a still moment of
+     Vihaan's Trolls song. The lyric glass is a poster, not a screen — it
+     never scrolls, fades or flickers. ——— */
+  const lyricTex = canvasTex(1024, 1024, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#17171c'); bg.addColorStop(0.55, '#0c0c10'); bg.addColorStop(1, '#060607');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    for (const sm of [[300, 330, 300, 0.10], [740, 560, 340, 0.08], [480, 800, 280, 0.06]]) {
+      const rg = g.createRadialGradient(sm[0], sm[1], 0, sm[0], sm[1], sm[2]);
+      rg.addColorStop(0, 'rgba(255,236,200,' + sm[3] + ')'); rg.addColorStop(1, 'rgba(255,236,200,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, w, h);
     }
-    if (support) z = support.z + rr(-0.04, 0.04);      // sit square on the box below
-    const lift = Math.abs(Math.sin(tilt)) * w / 2;     // a leaning box stands on one corner
-    const y = base + h / 2 + lift;
-    rested.push({ x, w, z, top: base + h + lift });
-    const g = new THREE.Group(); g.position.set(x - 0.15, y, z); g.rotation.y = rot; g.rotation.z = tilt; scene.add(g);
-    const site = PORTFOLIO[i % PORTFOLIO.length];
-    const ctex = canvasTex(640, 480, (gg, cw, ch) => { gg.fillStyle = '#000'; gg.fillRect(0, 0, cw, ch); });
-    const built = makeCRT(g, w, h, d, style, ctex, i);
-    built.body.userData.tv = i; built.bezel.userData.tv = i; tvHit.push(built.body, built.bezel);
-    const stex = (i % 2 ? staticTexB : staticTexA).clone(); stex.offset.set(rand(), rand()); stex.wrapS = stex.wrapT = THREE.RepeatWrapping; stex.repeat.set(0.9, 0.9); tvTextures.push(stex);
-    built.snow.material.map = stex; built.snow.material.needsUpdate = true;
-    const sl = new THREE.PointLight(0xdfe8ff, 0.7, 2.2, 2); sl.position.set(built.screenX, built.screenY, d / 2 + 0.25); g.add(sl);
-    TV.push({ group: g, body: built.body, screen: built.screen, snow: built.snow, tex: ctex, ctx: ctex.userData.ctx, site, light: sl, w, h, d, snowLevel: 0.7, screenPos: V3(built.screenX, built.screenY, d / 2 - 0.03) });
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '600 34px "Geist Mono", monospace'; g.fillStyle = '#ffcf87';
+    g.fillText('♪  C A N ’ T   S T O P   T H E   F E E L I N G !', w / 2, 118);
+    g.font = 'italic 600 84px Georgia, "Times New Roman", serif';
+    g.shadowColor = 'rgba(255,190,90,0.85)'; g.shadowBlur = 34; g.fillStyle = '#fff6e2';
+    g.fillText('I got this feelin’', w / 2, 330);
+    g.fillText('inside my bones', w / 2, 448);
+    g.font = 'italic 600 66px Georgia, "Times New Roman", serif'; g.shadowBlur = 26;
+    g.fillText('It goes electric, wavey', w / 2, 592);
+    g.fillText('when I turn it on', w / 2, 700);
+    g.shadowBlur = 0;
+    g.font = '600 26px "Geist Mono", monospace'; g.fillStyle = 'rgba(230,230,230,0.55)';
+    g.fillText('J U S T I N   T I M B E R L A K E   ·   T R O L L S', w / 2, 868);
+    g.font = '600 22px "Geist Mono", monospace'; g.fillStyle = 'rgba(255,207,135,0.6)';
+    g.fillText('♪ LIVING WITH LYRICS ♪', w / 2, 918);
   });
-  // Set the board on the first CRT after the TV groups have been created.
-  if(TV[0]&&typeof skateboard!=='undefined'){
-    skateboard.parked={x:TV[0].group.position.x,y:TV[0].group.position.y+TV[0].h/2+.01,z:TV[0].group.position.z};
-    skateboard.group.position.set(skateboard.parked.x,skateboard.parked.y,skateboard.parked.z);
-  }
-  rbox(0.08, 0.03, 0.06, 0.01, knobM, 5.05, 1.4, -2.85); const ant = cyl(0.004, 0.003, 0.55, matSteel, 4.93, 1.64, -2.85, undefined, 6); ant.rotation.z = 0.45; const ant2 = cyl(0.004, 0.003, 0.55, matSteel, 5.17, 1.64, -2.85, undefined, 6); ant2.rotation.z = -0.45;
+  const lyricSpeaker = new THREE.Group(); lyricSpeaker.position.set(5.42, 0, -2.78); scene.add(lyricSpeaker);
+  box(1.42, 0.09, 0.56, std({ color: 0x17181c, roughness: 0.55 }), 0, 0.057, 0, lyricSpeaker);
+  rbox(1.18, 1.18, 0.34, 0.03, std({ color: 0x0b0b0e, roughness: 0.42, metalness: 0.18 }), 0, 0.692, 0, lyricSpeaker);
+  const spkGlass = plane(1.06, 1.06, basic({ map: lyricTex, toneMapped: false }), 0, 0.692, 0.176, lyricSpeaker);
+  spkGlass.castShadow = false;
+  const spkGlow = new THREE.PointLight(0xffe2b0, 1.2, 3.4, 2); spkGlow.position.set(0, 0.72, 0.8); lyricSpeaker.add(spkGlow);
   const tl = new THREE.PointLight(0xdfe8ff, 3, 6, 2); tl.position.set(5.2, 1.0, -1.7); scene.add(tl);
   const pts = [[5.0, 4.6, -2.4], [5.5, 5.3, -2.5], [6.2, 4.8, -2.4], [6.0, 5.7, -2.6], [6.8, 5.2, -2.5], [7.3, 6.0, -2.6], [7.1, 4.9, -2.4]].map(p => V3(...p));
   const curve = new THREE.CatmullRomCurve3(pts);
@@ -3661,10 +3550,12 @@ ball.mesh.position.copy(ball.homeSpot);ball.mesh.visible = true;
 
 /* ---------- lights ---------- */
 /* Daylight: a low sun raking in from the courtyard side, a bright sky dome and a
-   warm bounce off all that timber. The old rig was three warm lamps in the dark. */
-scene.add(new THREE.AmbientLight(0xdde4ec, 0.5));
-scene.add(new THREE.HemisphereLight(0xcfe0f2, 0x8a6a44, 0.85));
-const sun = new THREE.DirectionalLight(0xffeccd, 2.7);
+   warm bounce off all that timber. The old rig was three warm lamps in the dark.
+   Brightened again Dec 29, 2026 — Nishant: the room still felt dark and lit by
+   artificial lights. Stronger sky dome + sun, exposure up to 1.28: sunny morning. */
+scene.add(new THREE.AmbientLight(0xeaf2fb, 1.05));
+scene.add(new THREE.HemisphereLight(0xd9ecff, 0x9a7c56, 1.55));
+const sun = new THREE.DirectionalLight(0xfff1d6, 3.6);
 sun.position.set(7.5, 9.5, 6.0); sun.target.position.set(-1.0, 0.6, -2.4); scene.add(sun, sun.target);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.left = -14; sun.shadow.camera.right = 14;
@@ -4303,7 +4194,7 @@ window.addEventListener('keydown', (e) => {
   if(state.mode==='home'&&twoPlayerMode&&e.key.toLowerCase()==='e'){
     e.preventDefault();interactNearAhaan();return;
   }
-  if(state.mode==='home'&&e.key==='Shift'&&!e.repeat){vihaanState.flight=!vihaanState.flight;if(!vihaanState.flight)vihaanState.flightRiseHeld=false;}
+  if(state.mode==='home'&&e.key==='Shift'&&!e.repeat){if(broom.on)setBroom(false);else{vihaanState.flight=!vihaanState.flight;if(!vihaanState.flight)vihaanState.flightRiseHeld=false;}}
   if(state.mode==='home'&&twoPlayerMode&&e.key.toLowerCase()==='q'&&!e.repeat){ahaanState.flight=!ahaanState.flight;if(!ahaanState.flight)ahaanState.flightRiseHeld=false;}
   if(state.mode==='home'&&e.code==='Space'&&vihaanState.flight){e.preventDefault();vihaanState.flightRiseHeld=true;}
   if(state.mode==='home'&&twoPlayerMode&&e.key.toLowerCase()==='r'&&ahaanState.flight){ahaanState.flightRiseHeld=true;}
@@ -4346,7 +4237,8 @@ window.addEventListener('keydown', (e) => {
 });
 document.getElementById('world-interaction')?.addEventListener('click',e=>{const prompt=e.currentTarget;updateWorldInteraction();if(prompt.hidden)return;if(prompt.dataset.player==='ahaan')interactNearAhaan();else if(prompt.dataset.player==='vihaan')interactNearVihaan();});
 document.getElementById('aab-two-player')?.addEventListener('click',()=>setTwoPlayerMode(!twoPlayerMode));
-document.getElementById('btn-flight-vihaan')?.addEventListener('click',()=>{vihaanState.flight=!vihaanState.flight;if(!vihaanState.flight)vihaanState.flightRiseHeld=false;});
+document.getElementById('btn-flight-vihaan')?.addEventListener('click',()=>{if(broom.on){setBroom(false);vihaanState.flight=true;}else{vihaanState.flight=!vihaanState.flight;if(!vihaanState.flight)vihaanState.flightRiseHeld=false;}});
+document.getElementById('btn-broom')?.addEventListener('click',()=>{setBroom(!broom.on);});
 document.getElementById('btn-flight-ahaan')?.addEventListener('click',()=>{if(twoPlayerMode){ahaanState.flight=!ahaanState.flight;if(!ahaanState.flight)ahaanState.flightRiseHeld=false;}});
 function bindTouchRise(buttonId,player){
   const button=document.getElementById(buttonId);if(!button)return;
@@ -4482,9 +4374,8 @@ function render(now) {
   if (typeof updateVihaanMovement === 'function') {
     updateVihaanMovement(dt, t);
   }
-  gameStep(dt); gameDraw(t);
+  gameStep(dt); gameDraw(game.on ? t : 0); // attract screen is a still poster until someone plays (Dec 29, 2026)
   if (frame % 2 === 1) { drawMarquee(t); drawTicker(t); }
-  if (frame % 4 === 2) drawPhone(t);
   // Pull string physics & comfortable warm neon lighting (reduced brightness & interactive toggle)
   stepNeonSwitch(dt);
   if (neon.plane && neonSwitch.flickerT <= 0) {

@@ -84,3 +84,30 @@ html[data-theme="light"] .sblvl-footer{background:#efe7d6;color:#44536b}
 html[data-theme="light"] .sblvl-footer-brand{color:#172237}
 html[data-theme="light"] .sblvl-footer-brand i{color:#d97706}
 html[data-theme="light"] .sblvl-footer-bot{color:#71829e}
+   SUNROOF — a glass roof across the top of the hero band
+   (Nishant, Dec 29, 2026: "add complete sun roof on top").
+   Pure CSS gradients — no images, no JavaScript, no animation:
+   the sun, the moon and the light beams are perfectly still.
+   Base (dark) = moonroof; html[data-theme="light"] = sunroof.
+   ============================================================ */
+.sblvl-hero-band.has-sunroof{padding-top:0}
+.sunroof{position:relative;height:clamp(104px,13vw,160px);overflow:hidden;background:linear-gradient(180deg,#04060f 0%,#0a1730 55%,#12283f 100%);border-bottom:10px solid #131c2c}
+.sunroof-sky{position:absolute;inset:0}
+.sunroof-orb{position:absolute;top:24%;right:15%;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#ffffff,#dfe9f5 55%,#b7c8de);box-shadow:0 0 34px 10px rgba(185,212,255,.45),inset -13px -7px 0 rgba(139,164,198,.35)}
+.sunroof-stars{position:absolute;inset:0;background-repeat:no-repeat;background-image:radial-gradient(2px 2px at 10% 32%,#ffffff,transparent 62%),radial-gradient(1.6px 1.6px at 24% 64%,#eaf2ff,transparent 62%),radial-gradient(2px 2px at 38% 20%,#ffffff,transparent 62%),radial-gradient(1.4px 1.4px at 52% 58%,#dbe8ff,transparent 62%),radial-gradient(1.8px 1.8px at 63% 30%,#ffffff,transparent 62%),radial-gradient(1.4px 1.4px at 74% 66%,#eaf2ff,transparent 62%),radial-gradient(1.7px 1.7px at 88% 22%,#ffffff,transparent 62%),radial-gradient(1.3px 1.3px at 5% 72%,#dbe8ff,transparent 62%),radial-gradient(1.5px 1.5px at 95% 58%,#ffffff,transparent 62%)}
+.sunroof::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,transparent calc(50% - 4px),#131c2c calc(50% - 4px),#131c2c calc(50% + 4px),transparent calc(50% + 4px)),repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 4px),#131c2c calc(25% - 4px),#131c2c 25%);box-shadow:inset 0 0 0 6px #131c2c,inset 0 -16px 26px rgba(0,0,0,.4)}
+.sunroof::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(112deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.03) 30%,transparent 46%)}
+.sunroof-light{position:absolute;left:0;right:0;top:clamp(104px,13vw,160px);height:600px;z-index:0;pointer-events:none;overflow:hidden}
+.sunroof-light::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 72% 100% at 78% 0%,rgba(165,198,255,.15),transparent 70%)}
+.sunroof-light .beam{position:absolute;top:-10px;height:560px;background:linear-gradient(90deg,transparent,rgba(175,208,255,.10) 32%,rgba(175,208,255,.10) 68%,transparent);-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 88%);mask-image:linear-gradient(180deg,#000 0%,transparent 88%);transform-origin:top center}
+.sunroof-light .beam-a{right:21%;width:150px;transform:rotate(15deg)}
+.sunroof-light .beam-b{right:9%;width:92px;transform:rotate(23deg)}
+.sunroof-light .beam-c{right:33%;width:70px;transform:rotate(8deg)}
+@media(max-width:560px){.sunroof-orb{width:40px;height:40px}.sunroof-light .beam-a{width:96px}.sunroof-light .beam-b{width:64px}.sunroof-light .beam-c{width:52px}}
+/* Day: the roof opens to a bright sky and the sun pours in */
+html[data-theme="light"] .sunroof{background:linear-gradient(180deg,#63b8f2 0%,#a2dbfa 46%,#ffeec2 100%);border-bottom-color:#7a5a26}
+html[data-theme="light"] .sunroof::before{background:linear-gradient(180deg,transparent calc(50% - 4px),#7a5a26 calc(50% - 4px),#7a5a26 calc(50% + 4px),transparent calc(50% + 4px)),repeating-linear-gradient(90deg,transparent 0,transparent calc(25% - 4px),#7a5a26 calc(25% - 4px),#7a5a26 25%);box-shadow:inset 0 0 0 6px #7a5a26,inset 0 -12px 22px rgba(122,90,38,.28)}
+html[data-theme="light"] .sunroof-orb{background:radial-gradient(circle at 40% 35%,#fffef4,#ffe066 55%,#ffb52e);box-shadow:0 0 54px 24px rgba(255,196,64,.55),0 0 130px 70px rgba(255,170,40,.28)}
+html[data-theme="light"] .sunroof-stars{opacity:0}
+html[data-theme="light"] .sunroof-light::before{background:radial-gradient(ellipse 72% 100% at 78% 0%,rgba(255,196,64,.32),transparent 70%)}
+html[data-theme="light"] .sunroof-light .beam{background:linear-gradient(90deg,transparent,rgba(255,206,84,.30) 32%,rgba(255,206,84,.30) 68%,transparent)}

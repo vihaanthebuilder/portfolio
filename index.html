@@ -2,12 +2,6 @@
 <html lang="en">
 <head>
 <script>function __threeuiStorageImage(...args){const image=new Image(...args);const property=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(image,"src",{configurable:true,get(){return property.get.call(this)},set(value){try{const url=new URL(value,document.baseURI);if(this.crossOrigin===null&&(url.href.startsWith("https://ublctyddhtbgaersvxxb.supabase.co/storage/v1/object/public/threeui-media/scene-images/")||url.origin===new URL(document.baseURI).origin))this.crossOrigin="anonymous"}catch{}property.set.call(this,value)}});return image;}</script>
-<script>
-/* Home-page motion is OFF by default (Nishant, Dec 29, 2026): the page is
-   static unless Vihaan turns it on with the ✨ Motion button in the top nav.
-   Only a saved 'on' adds .motion-on here, before first paint — no flash. */
-try{if(localStorage.getItem('vihaan-motion')==='on')document.documentElement.classList.add('motion-on')}catch(e){}
-</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script>
@@ -91,6 +85,7 @@ try{if(localStorage.getItem('vihaan-motion')==='on')document.documentElement.cla
     <button type="button" class="aab-btn" id="btn-action-sit" title="Sit down on step beside LEGO builds & trophy">🏠 SIT ON STAIRS</button>
     <button type="button" class="aab-btn" id="btn-action-hoop" title="Walk to the basketball court and shoot hoops">🏀 HOOP</button>
     <button type="button" class="aab-btn" id="btn-action-arcade" title="Walk to arcade cabinet">🕹️ ARCADE</button>
+    <button type="button" class="aab-btn" id="btn-broom" aria-pressed="false" title="Fly around the room on a broomstick — Space to rise, arrows to steer">🧹 BROOM</button>
     <button type="button" class="aab-btn" id="btn-flight-vihaan" aria-pressed="false">🚀 VIHAAN FLIGHT: OFF</button>
     <button type="button" class="aab-btn" id="btn-flight-ahaan" aria-pressed="false" hidden>🚀 AHAAN FLIGHT: OFF</button>
     <button type="button" class="aab-btn flight-rise-touch" id="btn-rise-vihaan" aria-label="Hold to fly higher as Vihaan" hidden>⬆️ HOLD TO RISE · VIHAAN</button>
@@ -205,7 +200,6 @@ try{if(localStorage.getItem('vihaan-motion')==='on')document.documentElement.cla
     </div>
     <div class="right">
       <button class="theme-toggle" id="theme-toggle" type="button" title="Day / night mode" aria-label="Switch between day and night mode"><span class="tt-ic" aria-hidden="true">☀️</span><span class="tt-tx">Light</span></button>
-      <button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false" title="Turn the home page animations on or off">✨ Motion <span class="mt-state">Off</span></button>
       <button class="nft-trigger arcade" id="nft-card-btn" type="button" title="Open Vihaan's 3D Top Trumps Super Card">🃏 CARD</button>
       <button class="mobile-menu-btn arcade metal" id="mobile-nav-toggle" type="button" aria-label="Open Navigation Menu" aria-expanded="false" title="Explore Pages"><span class="m-ic">☰</span> <b>MENU</b></button>
       <button class="term arcade metal" id="termstatus" aria-pressed="false" title="Open Vihaan's machine-readable CRT index"><span class="led"></span><span class="prompt">vihaan@world</span><span class="txt">online</span><span class="cur"></span></button>
@@ -431,7 +425,9 @@ try{if(localStorage.getItem('vihaan-motion')==='on')document.documentElement.cla
 
 <!-- ================= BELOW-THE-FOLD SUBLEVEL STUDIO LAYOUT & HALL OF FAME ================= -->
 <div id="layout">
-  <section class="sblvl-hero-band">
+  <section class="sblvl-hero-band has-sunroof">
+    <div class="sunroof" aria-hidden="true"><div class="sunroof-sky"><i class="sunroof-orb"></i><i class="sunroof-stars"></i></div></div>
+    <div class="sunroof-light" aria-hidden="true"><i class="beam beam-a"></i><i class="beam beam-b"></i><i class="beam beam-c"></i></div>
     <div class="vrules" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="grid-layout">
       <div class="eyebrow"><span>00 // VIHAAN.08 — BUILDER · CHESS TACTICIAN · CREATOR</span><hr class="rule" /><span>AGE 8 · BENTONVILLE</span></div>
@@ -1400,57 +1396,6 @@ window.__sheet = {group, mat, uni, renderer, scene, camera, mesh,
   if (Date.now() >= roomLifePromptsPublishDate && Date.now() - roomLifePromptsPublishDate < 7 * 24 * 60 * 60 * 1000) {
     document.querySelector('#room-life-prompts-new')?.removeAttribute('hidden');
   }
-})();
-</script>
-<script>
-/* Animation pass (UX-PLAN-ANIMATION.md): hero title letter-by-letter reveal,
-   behind Vihaan's ✨ Motion toggle (Nishant, Dec 29, 2026). The title's own
-   text is split into per-letter spans at runtime — the markup and the words
-   never change, and spaces stay real spaces so the line wraps normally —
-   but ONLY while motion is on. Turning motion off settles the letters
-   instantly (CSS under html:not(.motion-on)); turning it back on replays
-   the reveal. Under reduced motion the title is simply the title. */
-(() => {
-  const root = document.documentElement;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const h1 = document.querySelector('.sblvl-hero-band .f-h0');
-  let splitDone = false;
-  const splitTitle = () => {
-    if (splitDone || !h1) return;
-    splitDone = true;
-    let i = 0;
-    const split = node => {
-      [...node.childNodes].forEach(child => {
-        if (child.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          for (const ch of child.textContent) {
-            if (ch === ' ') { frag.appendChild(document.createTextNode(' ')); continue; }
-            const s = document.createElement('span');
-            s.className = 'ltr'; s.style.setProperty('--i', i++); s.textContent = ch;
-            frag.appendChild(s);
-          }
-          node.replaceChild(frag, child);
-        } else if (child.nodeType === 1) split(child);
-      });
-    };
-    split(h1);
-  };
-  if (root.classList.contains('motion-on') && !reduce) splitTitle();
-  const btn = document.getElementById('motion-toggle');
-  if (!btn) return;
-  const paint = () => {
-    const on = root.classList.contains('motion-on');
-    btn.setAttribute('aria-pressed', String(on));
-    btn.querySelector('.mt-state').textContent = on ? 'On' : 'Off';
-  };
-  paint();
-  btn.addEventListener('click', () => {
-    const on = !root.classList.contains('motion-on');
-    root.classList.toggle('motion-on', on);
-    try { localStorage.setItem('vihaan-motion', on ? 'on' : 'off'); } catch (e) {}
-    if (on && !reduce) splitTitle();
-    paint();
-  });
 })();
 </script>
 </body>
