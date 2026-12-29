@@ -1,0 +1,86 @@
+/* ============================================================
+   Home page: Day/Night mode
+   - Day theme is opt-in via html[data-theme="light"], sharing the
+     same `vihaan-theme` localStorage key as the chess pages.
+     The home page default (no stored choice) stays dark.
+   ============================================================ */
+
+/* ---------- Day / night toggle button (in #topnav .right) ---------- */
+#topnav .theme-toggle{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:2px;font-family:var(--mono);font-size:11px;line-height:1;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:rgba(226,226,224,.85);background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);transition:background .2s,color .2s;white-space:nowrap;cursor:pointer}
+#topnav .theme-toggle:hover{background:rgba(255,255,255,.08);color:#f2f2f0}
+/* The pillbar's content was already at its 1180px cap; give the home
+   bar a little more room on desktop so the new toggle fits, and let
+   the toggle go icon-only in the tightest band. (Home page only —
+   this stylesheet loads nowhere else.) */
+@media (min-width:1251px){
+  #topnav .pillbar{width:min(1272px,calc(100% - 24px))}
+}
+@media (min-width:1251px) and (max-width:1295px){
+  #topnav .theme-toggle{padding:0 8px}
+  #topnav .theme-toggle .tt-tx{display:none}
+}
+
+/* ============================================================
+   DAY MODE — html[data-theme="light"]
+   Warm paper like the chess pages (#f7f1e7), ink #172237.
+   ============================================================ */
+html[data-theme="light"] body{background:#f7f1e7}
+html[data-theme="light"] #layout{background:#f7f1e7;color:#172237;--line:rgba(23,34,55,.14);--line-soft:rgba(23,34,55,.07);--w1:#172237;--w2:#44536b;--g1:#71829e}
+
+/* Nav pillbar goes light glass */
+html[data-theme="light"] #topnav .pillbar{background:rgba(255,253,248,.85);box-shadow:0 20px 38px rgba(87,57,17,.18),inset 0 1px 0 rgba(255,255,255,.65)}
+html[data-theme="light"] #topnav .ex-b{background:linear-gradient(180deg,#e9dfc9,#d8cdb0)}
+html[data-theme="light"] #topnav .logo,html[data-theme="light"] .wordmark{color:#172237}
+html[data-theme="light"] #topnav .wordmark i{color:#d97706}
+html[data-theme="light"] #topnav .center a{color:rgba(23,34,55,.7)}
+html[data-theme="light"] #topnav .center a:hover{background:rgba(23,34,55,.06);color:#172237}
+html[data-theme="light"] #topnav .center a.active{box-shadow:inset 0 0 0 1px rgba(23,34,55,.18);color:#172237;background:rgba(23,34,55,.06)}
+html[data-theme="light"] #topnav .term{background:rgba(255,255,255,.55);color:rgba(23,34,55,.85);box-shadow:inset 0 0 0 1px rgba(23,34,55,.14)}
+html[data-theme="light"] #topnav .term .prompt{color:rgba(23,34,55,.5)}
+html[data-theme="light"] #topnav .term .txt{color:#172237}
+html[data-theme="light"] #topnav .term .cur{background:#172237}
+html[data-theme="light"] #topnav .icon{background:rgba(255,255,255,.5);color:#2a3850;box-shadow:inset 0 0 0 1px rgba(23,34,55,.14)}
+html[data-theme="light"] #topnav .icon:hover{background:rgba(255,255,255,.85)}
+html[data-theme="light"] #topnav .cnr{border-color:rgba(23,34,55,.28)}
+html[data-theme="light"] #topnav .theme-toggle{background:rgba(255,255,255,.55);color:rgba(23,34,55,.85);box-shadow:inset 0 0 0 1px rgba(23,34,55,.14)}
+html[data-theme="light"] #topnav .theme-toggle:hover{background:rgba(255,255,255,.9);color:#172237}
+
+/* Grouped nav (sub-navs.js) goes light */
+html[data-theme="light"] #topnav .subnav-trigger{color:rgba(23,34,55,.75)}
+html[data-theme="light"] #topnav .subnav-trigger:hover,html[data-theme="light"] #topnav .subnav-group.is-open>.subnav-trigger,html[data-theme="light"] #topnav .subnav-group.contains-current>.subnav-trigger{color:#b97d06;background:rgba(217,119,6,.08);border-color:rgba(217,119,6,.25)}
+html[data-theme="light"] .subnav-menu{background:rgba(255,253,248,.97);border-color:rgba(217,119,6,.3);box-shadow:0 14px 32px rgba(87,57,17,.25)}
+html[data-theme="light"] .subnav-link{color:rgba(23,34,55,.85)}
+html[data-theme="light"] .subnav-link:hover,html[data-theme="light"] .subnav-link:focus-visible,html[data-theme="light"] .subnav-menu .is-current>.subnav-link{color:#b97d06;background:rgba(217,119,6,.1)}
+
+/* Mobile drawer goes light */
+html[data-theme="light"] .mnd-panel{background:#fffdf8;color:#172237;border-color:rgba(217,119,6,.45);box-shadow:0 24px 60px rgba(87,57,17,.35)}
+html[data-theme="light"] .mnd-subtitle,html[data-theme="light"] .mnd-desc{color:#5b6b82}
+html[data-theme="light"] .mnd-link{color:#172237}
+html[data-theme="light"] .mnd-panel .subnav-trigger{color:rgba(23,34,55,.78)}
+
+/* Hero band */
+html[data-theme="light"] .sblvl-hero-band{background:#f7f1e7;color:#172237}
+html[data-theme="light"] .sblvl-hero-band .f-h0{color:#172237}
+html[data-theme="light"] .sblvl-hero-band .f-h0 .pop{color:#d97706}
+html[data-theme="light"] .sblvl-hero-band .lede{color:#44536b}
+html[data-theme="light"] .sblvl-hero-band .lede b{color:#172237}
+html[data-theme="light"] .sblvl-hero-band .framed{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.3));border-color:rgba(23,34,55,.16)}
+html[data-theme="light"] .sblvl-hero-band .framed .corner{border-color:rgba(23,34,55,.4)}
+
+/* Hall of Fame */
+html[data-theme="light"] .sblvl-hof-section{background:#f7f1e7;color:#172237}
+html[data-theme="light"] .sblvl-hof-head h2{color:#172237}
+html[data-theme="light"] .sblvl-hof-head h2 .pop{color:#d97706}
+html[data-theme="light"] .sblvl-hof-head p{color:#44536b}
+html[data-theme="light"] .sblvl-hof-card{background:linear-gradient(180deg,#fffdf8,#fbf5e8);border-color:rgba(217,119,6,.35);box-shadow:0 16px 40px rgba(87,57,17,.14)}
+html[data-theme="light"] .sblvl-hof-card:hover{box-shadow:0 24px 52px rgba(87,57,17,.2),0 0 26px rgba(255,213,0,.25)}
+html[data-theme="light"] .sblvl-hof-pill{background:rgba(217,119,6,.1);border-color:rgba(217,119,6,.35);color:#a35c00}
+html[data-theme="light"] .sblvl-hof-quote{color:#2a3850}
+html[data-theme="light"] .sblvl-hof-foot{border-top-color:rgba(23,34,55,.12);color:#5b6b82}
+html[data-theme="light"] .sblvl-hof-foot span:last-child{color:#d97706}
+
+/* Footer */
+html[data-theme="light"] .sblvl-footer{background:#efe7d6;color:#44536b}
+html[data-theme="light"] .sblvl-footer-brand{color:#172237}
+html[data-theme="light"] .sblvl-footer-brand i{color:#d97706}
+html[data-theme="light"] .sblvl-footer-bot{color:#71829e}
