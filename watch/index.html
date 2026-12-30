@@ -121,6 +121,7 @@ function esc(s) {
 }
 
 function updateWatched() {
+  renderChips();
   var count = list.filter(function (v) { return watchProgress.has(v.youtubeId); }).length;
   document.getElementById('watchCount').textContent = 'Watched ' + count + ' of ' + list.length;
   gridEl.querySelectorAll('.vid').forEach(function (card) {
@@ -139,13 +140,14 @@ function toggleWatched(id) {
 function renderChips() {
   chipsEl.innerHTML = '';
   CATS.forEach(function (cat) {
-    var n = cat === "All" ? list.length : list.filter(function (v) { return v.category === cat; }).length;
-    if (!n) return;
+    var videos = cat === "All" ? list : list.filter(function (v) { return v.category === cat; });
+    if (!videos.length) return;
+    var watched = videos.filter(function (v) { return watchProgress.has(v.youtubeId); }).length;
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip' + (cat === activeCat ? ' on' : '');
-    b.textContent = (CAT_ICONS[cat] ? CAT_ICONS[cat] + ' ' : '🎬 ') + cat + ' (' + n + ')';
-    b.addEventListener('click', function () { activeCat = cat; renderChips(); renderGrid(); });
+    b.textContent = (CAT_ICONS[cat] ? CAT_ICONS[cat] + ' ' : '🎬 ') + cat + ' (' + watched + '/' + videos.length + ')';
+    b.addEventListener('click', function () { activeCat = cat; renderGrid(); });
     chipsEl.appendChild(b);
   });
 }
@@ -203,7 +205,6 @@ function play(v) {
   playerBox.scrollIntoView({ block: 'start' });
 }
 
-renderChips();
 renderGrid();
 watchProgress.sync(updateWatched);
 </script>
