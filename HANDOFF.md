@@ -2472,4 +2472,8 @@ Prepended King & Pawns, 3 Rules to Attack, Caro-Kann Defense and Double Attack i
 
 ## TSK-20261230-0005 — Slowing Down (Dec 30, 2026)
 
-Prepended GothamChess calculation and game analysis in that order. Both use Slowing Down per Nishant’s correction. The previous 30 entries remain in order. All shows 32 videos. The fixed CATS list in watch/index.html omits Slowing Down, so there is no dedicated filter. Renderer and styles remain unchanged.
+Integrated Beerus’s d72aaf9. The two GothamChess lessons on calculation and analysis follow the Magnus pick. The original 30 entries remain in order. Added only the name Slowing Down to CATS so the existing category counter includes all three videos.
+
+## TSK-20261230-0006 — Magnus (Dec 30, 2026)
+
+The first entry is ChessKid’s How to Play Chess Like Magnus! (lnelyyvEOiI, 8:29). The shelf now has 33 distinct videos, including three under Slowing Down. Trunks’ partition patch (f78aa4c, TSK-20261230-0004) moves marked cards into Watched and restores their list positions when unmarked. Progress storage and styling are unchanged.
