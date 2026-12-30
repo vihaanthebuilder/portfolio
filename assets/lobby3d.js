@@ -2659,6 +2659,11 @@ function updateFeet(dt, moved) {
   const v = vihaanState, feet = vihaanRig.feet;
   for (const f of feet) if (!f.position) { f.position = footDestination(f.side); f.yaw = v.yaw; }
   v.nextFoot ??= 0;
+  const scale = personGroup.scale.y;
+  const step = 0.30 * scale;
+  const moving = moved > 0.0001;
+  const plantLead = 0.04 * scale + step / 2;
+  if (!moving) v.stepCarry = 0;
   // Only one foot swings at a time. Stance feet stay fixed in world coordinates.
   if (!feet.some(f => f.swing)) {
     let chosen = v.nextFoot;
@@ -2669,18 +2674,50 @@ function updateFeet(dt, moved) {
         0.2 * Math.abs(Math.atan2(Math.sin(v.yaw - f.yaw), Math.cos(v.yaw - f.yaw))));
       chosen = offsets[1] > offsets[0] ? 1 : 0;
     }
-    const f = feet[chosen], target = footDestination(f.side, moved > 0.0001 ? 0.23 : 0);
+    const f = feet[chosen];
+    // At touchdown the hip should be halfway between the two plants.
+    // Account for travel already made this frame and past the last plant.
+    const elapsed = moved + (v.stepCarry || 0);
+    const lead = plantLead + step - elapsed;
+    let target = footDestination(f.side, moving ? lead : 0);
+    const level = moving && !onStairs(v.x, v.z) && !onStairs(target.x, target.z)
+      && target.y === f.position.y && target.y === groundHeightAt(v, v.x, v.z);
+    if (moving && !level) target = footDestination(f.side, 0.23);
     const trailing = Math.hypot(f.position.x - target.x, f.position.z - target.z);
     const yawDifference = Math.abs(Math.atan2(Math.sin(v.yaw - f.yaw), Math.cos(v.yaw - f.yaw)));
     if (!v.isSitting && (trailing > (moved > 0.0001 ? 0.26 : 0.06) || (moved <= 0.0001 && yawDifference > 0.12))) {
       const height = Math.max(f.position.y, target.y, getWalkHeight(v.x, v.z));
       f.yaw = moved > 0.0001 && (v.moveDX || v.moveDZ) ? Math.atan2(-v.moveDZ, v.moveDX) : v.yaw;
       f.swing = { from: f.position.clone(), to: target, t: 0, height, duration: onStairs(v.x, v.z) ? 0.32 : 0.22 };
+      if (level) {
+        f.swing.step = step;
+        f.swing.distance = v.stepCarry || 0;
+      }
+      v.stepCarry = 0;
       v.nextFoot = 1 - chosen;
     }
   }
   for (const f of feet) if (f.swing) {
-    const sw = f.swing; sw.t = Math.min(1, sw.t + dt / sw.duration);
+    const sw = f.swing;
+    if (sw.step) {
+      // Distance drives the swing. Finish a stopped step without waiting for input.
+      const previous = THREE.MathUtils.smoothstep(sw.t, 0, 1);
+      sw.distance += moving ? moved : dt * sw.step / sw.duration;
+      sw.t = Math.min(1, sw.distance / sw.step);
+      // Steer only the airborne shoe on turns and shorten the reach on stops.
+      const landing = footDestination(f.side, moving ? plantLead + sw.step - sw.distance : 0);
+      if (sw.t < 0.8 && landing.y === sw.from.y && !onStairs(landing.x, landing.z)) sw.to = landing;
+      const progress = THREE.MathUtils.smoothstep(sw.t, 0, 1);
+      f.position.lerp(sw.to, previous < 1 ? (progress - previous) / (1 - previous) : 1);
+      f.position.y = sw.from.y + 0.075 * scale * Math.sin(Math.PI * sw.t) ** 2;
+      if (sw.t === 1) {
+        v.stepCarry = moving ? sw.distance - sw.step : 0;
+        f.position.copy(sw.to);
+        f.swing = null;
+      }
+      continue;
+    }
+    sw.t = Math.min(1, sw.t + dt / sw.duration);
     // Lift vertically before crossing a riser, then lower onto the target tread.
     const travel = THREE.MathUtils.smoothstep(sw.t, 0.22, 0.78);
     f.position.lerpVectors(sw.from, sw.to, travel);
@@ -2692,7 +2729,6 @@ function updateFeet(dt, moved) {
   // Choose the highest comfortable pelvis reachable by BOTH actual ankles.
   // A lower planted stair foot limits elevation until the body moves above it;
   // on a level landing both legs extend naturally rather than holding a squat.
-  const scale = personGroup.scale.y;
   let reachableY = Infinity;
   for (const f of feet) {
     const hipX = v.x + Math.cos(v.yaw) * 0.04 * scale + Math.sin(v.yaw) * f.side * 0.105 * scale;
@@ -2707,14 +2743,9 @@ function updateFeet(dt, moved) {
   // feet pass each other and settles again at each plant. Small, even,
   // and driven by the steps themselves - never a free-running wobble.
   let bobY = 0;
-  if (moved > 0.0001 && feet[0].position && feet[1].position) {
-    const fx = Math.cos(v.yaw), fz = -Math.sin(v.yaw);
-    const r0 = (feet[0].position.x - v.x) * fx + (feet[0].position.z - v.z) * fz;
-    const r1 = (feet[1].position.x - v.x) * fx + (feet[1].position.z - v.z) * fz;
-    const split = Math.min(1, Math.abs(r0 - r1) / 0.34);
-    bobY = 0.010 * (1 - split);
-  }
-  const standY = v.standY + bobY;
+  const swing = feet.find(f => f.swing)?.swing;
+  if (swing) bobY = 0.018 * scale * Math.sin(Math.PI * swing.t) ** 2;
+  const standY = Math.min(reachableY, v.standY + bobY);
   const sitY = v.seat === 'table' ? 0.095 : (v.seat === 'quad' || v.seat === 'skateboard' ? getWalkHeight(v.x, v.z) + 0.73 : BASE + 0.015);
   vihaanRig.sitProgress = THREE.MathUtils.damp(vihaanRig.sitProgress, v.isSitting ? 1 : 0, 12, dt);
   const sp = vihaanRig.sitProgress;

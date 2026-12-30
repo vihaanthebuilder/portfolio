@@ -2481,3 +2481,9 @@ The first entry is ChessKid’s How to Play Chess Like Magnus! (lnelyyvEOiI, 8:2
 ## TSK-20261230-0007 — Mental Prep (Dec 30, 2026)
 
 Added ClassDojo’s Growth Mindset (2 of 5) and TED-Ed’s The benefits of a good night's sleep at the top, in that order. Mental Prep now has nine videos. The shelf has 35 unique IDs and retains the previous 33 entries in order.
+
+## TSK-20261230-0009 — Lobby walking physics (Dec 30, 2026)
+
+Vihaan’s stance shoes held their ground, but the fixed 0.23 lead and 0.22 s swing put touchdown 0.023 units behind the hip at 60 fps and 1.019 units/s. The pelvis dipped 0.045 units. Level steps now advance with actual travel (0.24 per step, 0.48 same-foot stride), steer the raised shoe and lift the pelvis 0.0144 at mid-step within leg reach. Stairs retain tread targeting and riser clearance.
+
+Local Three.js simulation checked straight movement, turns, stops and planted soles at 20/30/60/120 fps. At 60 fps touchdown is 0.104–0.118 ahead of the hip. Maximum measured planted drift was below 2e-15 world units. Live verification pending publication.
