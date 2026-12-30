@@ -41,7 +41,17 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:14px}
   .vid{text-align:left;font:inherit;color:var(--ink);background:var(--card);border:3px solid var(--line);
        border-radius:18px;padding:0 0 14px;overflow:hidden;cursor:pointer;box-shadow:0 4px 0 var(--line);width:100%}
-  .vid:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+  .vid{display:flex;flex-direction:column}
+  .play-card{background:none;border:0;padding:0;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+  .play-card:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
+  #watchCount{display:inline-block;margin-top:10px;color:var(--good);font-weight:800}
+  .watched-toggle{margin:auto 14px 0;min-height:44px;border:2px solid var(--good);border-radius:999px;
+                  color:var(--good);background:white;font:inherit;font-weight:800;cursor:pointer}
+  .watched .watched-toggle{background:var(--good);color:white}
+  .watched .thumb img{opacity:.7}
+  .watched .thumb::after{content:"✓";position:absolute;right:8px;top:8px;background:var(--good);color:white;
+                         border:2px solid white;border-radius:50%;width:30px;line-height:30px;text-align:center;font-weight:900}
+  .play-card:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
   .vid.playing{border-color:var(--accent);box-shadow:0 4px 0 var(--accent)}
   .thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;background:#000}
   .thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -51,7 +61,7 @@
               font-size:.82rem;font-weight:800;border-radius:8px;padding:2px 8px}
   .thumb .cat{position:absolute;left:8px;top:8px;background:var(--chip);color:var(--muted);
               font-size:.78rem;font-weight:800;border-radius:999px;padding:3px 10px;border:2px solid var(--line)}
-  .vid .body{display:block;padding:12px 14px 0}
+  .vid .body{display:block;padding:12px 14px}
   .vid h3{margin:0 0 4px;font-size:1.08rem;line-height:1.3}
   .vid .chan{color:var(--muted);font-weight:700;font-size:.95rem}
   .vid .why{display:block;margin-top:8px;font-size:.98rem;line-height:1.4}
@@ -68,6 +78,7 @@
   <header class="top">
     <h1>📺 Watch Cool Stuff</h1>
     <p>Super videos about chess, maths, LEGO, space and more!</p>
+    <span id="watchCount" role="status"></span>
   </header>
 
   <div class="picked">⭐ Every video on this shelf was picked by Papa and Goku — only the good stuff, just for you!</div>
@@ -88,9 +99,10 @@
 </div>
 
 <script src="../assets/watch-list.js"></script>
+<script src="progress.js"></script>
 <script>
-var CATS = ["All", "Chess", "Fix My Game", "Mental Prep", "Maths", "Talks", "LEGO", "Space & Science", "Animals & Nature"];
-var CAT_ICONS = { "Chess": "♟️", "Fix My Game": "🛠️", "Mental Prep": "🧠", "Maths": "🦘", "Talks": "🧩", "LEGO": "🧱", "Space & Science": "🚀", "Animals & Nature": "🦁" };
+var CATS = ["All", "Young Champions", "Chess", "Fix My Game", "Mental Prep", "Maths", "Talks", "LEGO", "Space & Science", "Animals & Nature"];
+var CAT_ICONS = { "Young Champions": "🏆", "Chess": "♟️", "Fix My Game": "🛠️", "Mental Prep": "🧠", "Maths": "🦘", "Talks": "🧩", "LEGO": "🧱", "Space & Science": "🚀", "Animals & Nature": "🦁" };
 var list = window.WATCH_LIST || [];
 var activeCat = "All";
 var playingId = null;
@@ -106,6 +118,22 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
   });
+}
+
+function updateWatched() {
+  var count = list.filter(function (v) { return watchProgress.has(v.youtubeId); }).length;
+  document.getElementById('watchCount').textContent = 'Watched ' + count + ' of ' + list.length;
+  gridEl.querySelectorAll('.vid').forEach(function (card) {
+    var checked = watchProgress.has(card.dataset.id);
+    card.classList.toggle('watched', checked);
+    card.querySelector('.watched-toggle').setAttribute('aria-pressed', String(checked));
+  });
+}
+
+function toggleWatched(id) {
+  watchProgress.toggle(id);
+  watchProgress.sync(updateWatched);
+  updateWatched();
 }
 
 function renderChips() {
@@ -127,11 +155,13 @@ function renderGrid() {
   var shown = list.filter(function (v) { return activeCat === "All" || v.category === activeCat; });
   emptyNote.hidden = shown.length > 0;
   shown.forEach(function (v) {
-    var card = document.createElement('button');
-    card.type = 'button';
+    var card = document.createElement('article');
+    var playButton = document.createElement('button');
+    playButton.type = 'button';
+    playButton.className = 'play-card';
     card.className = 'vid' + (v.youtubeId === playingId ? ' playing' : '');
-    card.setAttribute('aria-label', 'Play: ' + v.title);
-    card.innerHTML =
+    playButton.setAttribute('aria-label', 'Play: ' + v.title);
+    playButton.innerHTML =
       '<span class="thumb">' +
         '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + v.youtubeId + '/hqdefault.jpg">' +
         '<span class="cat">' + esc(v.category) + '</span>' +
@@ -143,9 +173,18 @@ function renderGrid() {
         '<span class="chan">' + esc(v.channel) + '</span>' +
         '<span class="why">' + esc(v.whyCool) + '</span>' +
       '</span>';
-    card.addEventListener('click', function () { play(v); });
+    playButton.addEventListener('click', function () { play(v); });
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'watched-toggle';
+    toggle.textContent = '✓ Watched';
+    toggle.setAttribute('aria-label', 'Watched: ' + v.title);
+    card.dataset.id = v.youtubeId;
+    toggle.addEventListener('click', function () { toggleWatched(v.youtubeId); });
+    card.append(playButton, toggle);
     gridEl.appendChild(card);
   });
+  updateWatched();
 }
 
 function play(v) {
@@ -166,6 +205,7 @@ function play(v) {
 
 renderChips();
 renderGrid();
+watchProgress.sync(updateWatched);
 </script>
 </body>
 </html>

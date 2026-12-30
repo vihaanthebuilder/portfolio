@@ -2,6 +2,7 @@
 // To add a video, add ONE line to this list. That's it!
 // Fields: youtubeId, title, channel, category, duration, whyCool, addedDate
 window.WATCH_LIST = [
+  { youtubeId: "xAxoOERmvKk", title: "🔥 11-year-old Bodhana Sivanandan defeats 3x Women's World Blitz Champion Bibisara Assaubayeva", channel: "FIDE chess", category: "Young Champions", duration: "0:18", whyCool: "She is 11 and beat the world champion. Watch how calm she stays!", addedDate: "2026-12-29" },
   { youtubeId: "Qdyik5UwBtM", title: "Learn to CRUSH with 1. e4", channel: "GothamChess", category: "Chess", duration: "11:39", whyCool: "Levy shows how to attack with 1. e4 — the first move you already love to play!", addedDate: "2026-12-29" },
   { youtubeId: "aiy9m12Q3aU", title: "Basic Opening Chess Trap | KID | 8-year-old KID learns KID", channel: "ChessBase India", category: "Chess", duration: "4:11", whyCool: "A kid learns the King's Indian trap step by step — now you'll spot it before it spots you!", addedDate: "2026-12-29" },
   { youtubeId: "jVMSYAmbYks", title: "Gukesh vs Ding Liren | Game 11 | WC 2024", channel: "ChessBase India", category: "Chess", duration: "15:48", whyCool: "Gukesh, the World Champion from India, wins a giant game — watch how a champion thinks!", addedDate: "2026-12-29" },
