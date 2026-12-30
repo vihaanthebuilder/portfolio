@@ -1,3 +1,7 @@
+## Watch shelf partition · Dec 30, 2026 · TSK-20261230-0004
+
+The Watch page splits the active category into unwatched cards and a Watched section below. Both follow the original list order. Unticking returns a card to its original position. The heading hides when the filter has no watched cards. Category fractions and the top counter still use the full list. No changes to video data, saved marks or bridge sync.
+
 ## Remove bottom nav — DISPATCHED to drv15 (Dec 2, 2026)
 
 - Brief: `FEATURE-BRIEF-remove-bottom-nav.md` (Nishant, Nov 27, 2026, from a live-site screenshot). Remove the bottom nav row of pills entirely (LEGO LAB, CRUISE SHIP, SPELLING BEE, HALL OF FAME, CHESS, GAME ROOM, AUTHOR'S ROOM, NOTEBOOK, GOALS, BADGES, GAMES, COMICS, CARD...).
