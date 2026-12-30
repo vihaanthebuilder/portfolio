@@ -2461,3 +2461,7 @@ Four briefs written and staged in this folder on Nov 16, 2026 (VM copies in ~/wo
 ## TSK-20261230-0002 — Watch category progress (Dec 30, 2026)
 
 Watch filters now show watched/total instead of total alone. All counts the full shelf. Each category counts its own videos even while another filter is active. The same update that refreshes the top counter refreshes the tags after a toggle or a progress sync. The nine category totals sum to 26. The list, card markup and styles are unchanged.
+
+## TSK-20261230-0003 — Extra chess batch (Dec 30, 2026)
+
+Prepended King & Pawns, 3 Rules to Attack, Caro-Kann Defense and Double Attack in that order. Verified 30 distinct video IDs, with the original 26 entries unchanged and in order. Chess and Fix My Game now have six videos each. No categories, renderer or styles changed.
