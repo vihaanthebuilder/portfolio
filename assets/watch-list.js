@@ -2,6 +2,7 @@
 // To add a video, add ONE line to this list. That's it!
 // Fields: youtubeId, title, channel, category, duration, whyCool, addedDate
 window.WATCH_LIST = [
+  { youtubeId: "lnelyyvEOiI", title: "How to Play Chess Like Magnus!", channel: "ChessKid", category: "Slowing Down", duration: "8:29", whyCool: "Magnus, the World Champion, wins by staying CALM and patient — no rushing, ever! Watch how a grandmaster thinks slowly and strikes only when he is ready.", addedDate: "2026-12-30" },
   { youtubeId: "mCsc24k-Q8M", title: "EASY CHESS ENDGAMES: King & Pawns", channel: "GothamChess", category: "Chess", duration: "21:14", whyCool: "When only kings and pawns are left, the KING becomes a fighter — learn the square rule and win the race!", addedDate: "2026-12-30" },
   { youtubeId: "Vf-LZLX-Vis", title: "Middlegame Chess: 3 Rules to Attack!", channel: "IM Chessbrain", category: "Fix My Game", duration: "13:07", whyCool: "Ready to attack like a champion? Bring more pieces and strike with tempo — 3 rules that turn your pieces into an army!", addedDate: "2026-12-30" },
   { youtubeId: "rmbU97iftC8", title: "Learn the Caro-Kann Defense | 10-Minute Chess Openings", channel: "GothamChess", category: "Chess", duration: "9:26", whyCool: "The Caro-Kann is Blacks super-solid shield against 1. e4 — learn its plans so you can play it AND crack it!", addedDate: "2026-12-30" },
