@@ -1,3 +1,7 @@
+## Watch shelf partition · Dec 30, 2026 · TSK-20261230-0004
+
+The Watch page splits the active category into unwatched cards and a Watched section below. Both follow the original list order. Unticking returns a card to its original position. The heading hides when the filter has no watched cards. Category fractions and the top counter still use the full list. No changes to video data, saved marks or bridge sync.
+
 ## Remove bottom nav — DISPATCHED to drv15 (Dec 2, 2026)
 
 - Brief: `FEATURE-BRIEF-remove-bottom-nav.md` (Nishant, Nov 27, 2026, from a live-site screenshot). Remove the bottom nav row of pills entirely (LEGO LAB, CRUISE SHIP, SPELLING BEE, HALL OF FAME, CHESS, GAME ROOM, AUTHOR'S ROOM, NOTEBOOK, GOALS, BADGES, GAMES, COMICS, CARD...).
@@ -2465,3 +2469,11 @@ Watch filters now show watched/total instead of total alone. All counts the full
 ## TSK-20261230-0003 — Extra chess batch (Dec 30, 2026)
 
 Prepended King & Pawns, 3 Rules to Attack, Caro-Kann Defense and Double Attack in that order. Verified 30 distinct video IDs, with the original 26 entries unchanged and in order. Chess and Fix My Game now have six videos each. No categories, renderer or styles changed.
+
+## TSK-20261230-0005 — Slowing Down (Dec 30, 2026)
+
+Integrated Beerus’s d72aaf9. The two GothamChess lessons on calculation and analysis follow the Magnus pick. The original 30 entries remain in order. Added only the name Slowing Down to CATS so the existing category counter includes all three videos.
+
+## TSK-20261230-0006 — Magnus (Dec 30, 2026)
+
+The first entry is ChessKid’s How to Play Chess Like Magnus! (lnelyyvEOiI, 8:29). The shelf now has 33 distinct videos, including three under Slowing Down. Trunks’ partition patch (f78aa4c, TSK-20261230-0004) moves marked cards into Watched and restores their list positions when unmarked. Progress storage and styling are unchanged.
