@@ -1,3 +1,7 @@
+## Chat quick replies · Dec 30, 2026 · TSK-20261230-0008
+
+Chess and spelling questions now sit below the message composer in their own wrapping, scrollable area. Their font is 0.78rem, down from 0.88rem. Music and Lights stay in place. Both questions retain their original IDs, handlers and prompts. Rechecked the composer order, both handlers and 0.78rem font with the DOM test after integrating c5403e9.
+
 ## Watch shelf partition · Dec 30, 2026 · TSK-20261230-0004
 
 The Watch page splits the active category into unwatched cards and a Watched section below. Both follow the original list order. Unticking returns a card to its original position. The heading hides when the filter has no watched cards. Category fractions and the top counter still use the full list. No changes to video data, saved marks or bridge sync.
@@ -2481,3 +2485,9 @@ The first entry is ChessKid’s How to Play Chess Like Magnus! (lnelyyvEOiI, 8:2
 ## TSK-20261230-0007 — Mental Prep (Dec 30, 2026)
 
 Added ClassDojo’s Growth Mindset (2 of 5) and TED-Ed’s The benefits of a good night's sleep at the top, in that order. Mental Prep now has nine videos. The shelf has 35 unique IDs and retains the previous 33 entries in order.
+
+## TSK-20261230-0009 — Lobby walking physics (Dec 30, 2026)
+
+Vihaan’s stance shoes held their ground, but the fixed 0.23 lead and 0.22 s swing put touchdown 0.023 units behind the hip at 60 fps and 1.019 units/s. The pelvis dipped 0.045 units. Level steps now advance with actual travel (0.24 per step, 0.48 same-foot stride), steer the raised shoe and lift the pelvis 0.0144 at mid-step within leg reach. Stairs retain tread targeting and riser clearance.
+
+Local Three.js simulation checked straight movement, turns, stops and planted soles at 20/30/60/120 fps. At 60 fps touchdown is 0.104–0.118 ahead of the hip. Maximum measured planted drift was below 2e-15 world units. Rechecked after integrating 49329cc. The peak bob is computed as 0.018 × 0.80 = 0.0144 before the leg-reach limit.
