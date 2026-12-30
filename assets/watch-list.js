@@ -2,6 +2,8 @@
 // To add a video, add ONE line to this list. That's it!
 // Fields: youtubeId, title, channel, category, duration, whyCool, addedDate
 window.WATCH_LIST = [
+  { youtubeId: "rg_MeWhJW7I", title: "Growth Mindset (2 of 5) | Social Emotional Learning for kids", channel: "ClassDojo", category: "Mental Prep", duration: "2:57", whyCool: "Mojo learns the MAGIC of mistakes — a mistake in a game is not the end, it is how your brain grows stronger!", addedDate: "2026-12-30" },
+  { youtubeId: "gedoSfZvBgE", title: "The benefits of a good night's sleep - Shai Marcu", channel: "TED-Ed", category: "Mental Prep", duration: "5:45", whyCool: "While you sleep, your brain files away everything you learned — sleep is a chess superpower!", addedDate: "2026-12-30" },
   { youtubeId: "lnelyyvEOiI", title: "How to Play Chess Like Magnus!", channel: "ChessKid", category: "Slowing Down", duration: "8:29", whyCool: "Magnus, the World Champion, wins by staying CALM and patient — no rushing, ever! Watch how a grandmaster thinks slowly and strikes only when he is ready.", addedDate: "2026-12-30" },
   { youtubeId: "9Ga9dP3bvN8", title: "How To Calculate In Chess", channel: "GothamChess", category: "Slowing Down", duration: "32:02", whyCool: "Champs never grab the first move they see — Levy teaches you to CALCULATE: look deep, think first, then move.", addedDate: "2026-12-30" },
   { youtubeId: "ylpAHvPlafc", title: "How To Analyze Your Chess Games", channel: "GothamChess", category: "Slowing Down", duration: "32:58", whyCool: "After the game, slow right down and hunt your mistakes — that is where the next win hides!", addedDate: "2026-12-30" },

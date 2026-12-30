@@ -2477,3 +2477,7 @@ Integrated Beerus’s d72aaf9. The two GothamChess lessons on calculation and an
 ## TSK-20261230-0006 — Magnus (Dec 30, 2026)
 
 The first entry is ChessKid’s How to Play Chess Like Magnus! (lnelyyvEOiI, 8:29). The shelf now has 33 distinct videos, including three under Slowing Down. Trunks’ partition patch (f78aa4c, TSK-20261230-0004) moves marked cards into Watched and restores their list positions when unmarked. Progress storage and styling are unchanged.
+
+## TSK-20261230-0007 — Mental Prep (Dec 30, 2026)
+
+Added ClassDojo’s Growth Mindset (2 of 5) and TED-Ed’s The benefits of a good night's sleep at the top, in that order. Mental Prep now has nine videos. The shelf has 35 unique IDs and retains the previous 33 entries in order.
