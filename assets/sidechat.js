@@ -71,8 +71,6 @@
       <button id="scp-retry" type="button">🔄 Try again</button>
     </div>
     <div class="scp-chips" id="scp-chips">
-      <button class="scp-chip" id="scp-chip-chess" type="button">♟️ Analyze today's chess games and find improvement patterns</button>
-      <button class="scp-chip" id="scp-chip-spell" type="button">🐝 Spelling bee practice — give me 5 words</button>
       <button class="scp-chip" id="scp-chip-music" type="button" aria-expanded="false">🎵 Music</button>
       <button class="scp-chip" id="scp-chip-lights" type="button" aria-expanded="false">💡 Lights</button>
     </div>
@@ -103,6 +101,10 @@
       <div class="scp-composer">
         <textarea id="scp-text" rows="1" placeholder="Type your message…" autocomplete="off"></textarea>
         <button class="scp-sendbtn" type="submit" aria-label="Send" title="Send">➤</button>
+      </div>
+      <div class="scp-questions">
+        <button class="scp-chip" id="scp-chip-chess" type="button">♟️ Analyze today's chess games and find improvement patterns</button>
+        <button class="scp-chip" id="scp-chip-spell" type="button">🐝 Spelling bee practice — give me 5 words</button>
       </div>
     </form>
     <p class="scp-note">🏠 This chat works at home, on our own network.</p>`;

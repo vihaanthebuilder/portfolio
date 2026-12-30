@@ -1,3 +1,7 @@
+## Chat quick replies · Dec 30, 2026 · TSK-20261230-0008
+
+Chess and spelling questions now sit below the message composer in their own wrapping, scrollable area. Their font is 0.78rem, down from 0.88rem. Music and Lights stay in place. Both questions retain their original IDs, handlers and prompts.
+
 ## Watch shelf partition · Dec 30, 2026 · TSK-20261230-0004
 
 The Watch page splits the active category into unwatched cards and a Watched section below. Both follow the original list order. Unticking returns a card to its original position. The heading hides when the filter has no watched cards. Category fractions and the top counter still use the full list. No changes to video data, saved marks or bridge sync.
