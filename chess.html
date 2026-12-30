@@ -160,6 +160,21 @@
   .week-card .thinking-bar{height:12px}
   #view-days small{display:block;color:var(--ch-muted);margin-top:5px}
   .day-timeline{position:relative;display:grid;gap:16px}
+  .last-game-panel .lg-meta,.trap-panel .lg-meta{color:var(--ch-muted);font-size:14px}
+  .lg-board-wrap{margin:14px 0}
+  .lg-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,340px);margin:0 auto;aspect-ratio:1;border:5px solid #343a45;border-radius:4px;overflow:hidden;box-shadow:0 10px 28px #0007}
+  .lg-sq{position:relative;display:grid;place-items:center;aspect-ratio:1;font-family:Georgia,'Times New Roman',serif;font-size:clamp(20px,4.6vw,34px);line-height:1;color:#202630}
+  .lg-sq.light{background:#e5dec8}.lg-sq.dark{background:#729075}
+  .lg-sq i{font-style:normal}
+  .lg-sq .lg-coord{position:absolute;left:3px;top:2px;font:700 9px/1 'Geist Mono',monospace;opacity:.78}
+  .lg-sq .lg-coord-f{left:auto;top:auto;right:3px;bottom:2px}
+  .lg-sq.light .lg-coord{color:#557058}.lg-sq.dark .lg-coord{color:#e5dec8}
+  .lg-sq.hl-danger{box-shadow:inset 0 0 0 4px #e5484d}
+  .lg-sq.hl-warn{box-shadow:inset 0 0 0 4px #f5a623}
+  .lg-sq.hl-line{box-shadow:inset 0 0 0 3px #ffd166;background:#e9d8a6}
+  .lg-caption{font-size:14px;line-height:1.55;max-width:560px;margin:10px auto 0}
+  .lg-idea{border:1.5px solid #f5a623;background:rgba(245,166,35,.12);border-radius:14px;padding:12px 14px;margin:14px 0;line-height:1.55}
+  .lg-rule{border:1.5px solid #3ad17a;background:rgba(58,209,122,.10);border-radius:14px;padding:12px 14px;margin:14px 0;line-height:1.55}
   .day-timeline::before{content:"";position:absolute;inset:18px auto 0 17px;width:2px;background:var(--ch-line)}
   .tl-row{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px}
   .tl-dot{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;margin-top:12px;font-weight:900}
@@ -435,6 +450,35 @@
           <div class="grade-detail" aria-live="polite">Tap a dot to see that day.</div>
           <div class="grade-strip"></div>
           <p>Grade = thinking, not winning. 🟢 A: think 25s+ — slow, careful thinking · 🟡 B: a good day, one thing to fix · 🔴 C: too fast or a lesson repeated · ⚪ no games that day.</p>
+        </section>
+        <section class="panel last-game-panel" id="last-game-review" aria-label="My last game, the full story">
+          <h2>♟️ My Last Game — The Full Story</h2>
+          <p class="lg-meta">Tue Dec 29 · I played <b>White</b> vs <b>KSM2023</b> · a rated classical game on Lichess · 61 moves · I lost — but only ONE move did the damage!</p>
+          <p>For 29 moves I was playing <b>great</b> — Stockfish counted <b>44 ⭐ great moves</b>! The game was totally even. Then came the moment that changed everything…</p>
+          <div class="lg-board-wrap">
+            <div class="lg-board" role="img" aria-label="Chess position before move 30: Vihaan White, rooks on d4 and e3, Black bishop on f6 aims at the d4 rook"><span class="lg-sq light"><span class="lg-coord">8</span></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq light"><i>♜</i></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq dark"><span class="lg-coord">7</span></span><span class="lg-sq light"><i>♟</i></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"><i>♟</i></span><span class="lg-sq light"><i>♟</i></span><span class="lg-sq dark"><i>♚</i></span><span class="lg-sq light"></span><span class="lg-sq light"><span class="lg-coord">6</span></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"><i>♟</i></span><span class="lg-sq light"></span><span class="lg-sq dark hl-danger"><i>♝</i></span><span class="lg-sq light"><i>♟</i></span><span class="lg-sq dark"></span><span class="lg-sq dark"><span class="lg-coord">5</span><i>♟</i></span><span class="lg-sq light"></span><span class="lg-sq dark"><i>♜</i></span><span class="lg-sq light"><i>♙</i></span><span class="lg-sq dark hl-line"></span><span class="lg-sq light"><i>♙</i></span><span class="lg-sq dark"></span><span class="lg-sq light"><i>♟</i></span><span class="lg-sq light"><span class="lg-coord">4</span></span><span class="lg-sq dark"></span><span class="lg-sq light"><i>♙</i></span><span class="lg-sq dark hl-warn"><i>♖</i></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq dark"><span class="lg-coord">3</span></span><span class="lg-sq light"><i>♙</i></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"><i>♖</i></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq light"><i>♙</i></span><span class="lg-sq light"><span class="lg-coord">2</span><i>♙</i></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq light"><i>♗</i></span><span class="lg-sq dark"><i>♙</i></span><span class="lg-sq light"><i>♔</i></span><span class="lg-sq dark"></span><span class="lg-sq dark"><span class="lg-coord">1</span></span><span class="lg-sq light"><span class="lg-coord lg-coord-f">b</span></span><span class="lg-sq dark"><span class="lg-coord lg-coord-f">c</span></span><span class="lg-sq light"><span class="lg-coord lg-coord-f">d</span></span><span class="lg-sq dark"><span class="lg-coord lg-coord-f">e</span></span><span class="lg-sq light"><span class="lg-coord lg-coord-f">f</span></span><span class="lg-sq dark"><span class="lg-coord lg-coord-f">g</span></span><span class="lg-sq light"><span class="lg-coord lg-coord-f">h</span></span></div>
+            <p class="lg-caption">👀 <b>The moment — just before my move 30.</b> My rook twins stand on <b>d4</b> and <b>e3</b>. See Black's bishop on <b>f6</b> (red ring)? It is staring down its long road — the diagonal f6–e5–<b>d4</b> — straight at my rook!</p>
+          </div>
+          <p>🚨 <b>My move: 30.Rf4?</b> My rook stepped right ONTO the bishop's road. The bishop zoomed down it: <b>30...Bg5!</b> — now it attacked <b>both</b> my rooks at the same time. Two moves later it ATE one of them: <b>32...Bxe3!</b> I took the bishop back, but then my last rook had to trade too (34.Rxe8+). Suddenly it was <b>my bishop 🆚 his rook</b> — and a rook is stronger. His rook munched my pawns one by one, his a-pawn ran all the way home and became a queen (52...a1=Q), and checkmate arrived at move 61.</p>
+          <div class="lg-idea">🤖 <b>Stockfish's idea:</b> <b>30.Rdd3!</b> — keep the rook twins together in the middle, OFF the bishop's road. The game stays even. My rooks were perfectly happy where they were!</div>
+          <p>💪 <b>What I'm proud of:</b> I did NOT give up. I defended a lost ending for <b>26 more moves</b> — and the whole game had just <b>one</b> big oops in it. That's a fight to be proud of.</p>
+          <div class="lg-rule">🧠 <b>My new rule:</b> before I move a rook, I ask my new 4th question — <b>“Bishop ki line?”</b> Is my rook stepping onto a bishop's road? It's in my <a href="chess-lab/">Chess Lab routine</a> now!</div>
+          <p>🧩 This exact position is waiting in my <b>Mistake Puzzles</b> on the Studio — I can solve it at home and make the bishop miss next time!</p>
+        </section>
+        <section class="panel trap-panel" id="f2-trap-card" aria-label="Trap to watch: the f2 trick">
+          <h2>🪤 Trap to Watch: The f2 Trick</h2>
+          <p class="lg-meta">From my OTHER game today — vs <b>sammylife</b>, I played White and won 1-0… but my queen did NOT survive this game! 😱</p>
+          <p>My pawn got greedy. It ran all the way to e7 (5.dxe7) — and opened a trap door under my own king…</p>
+          <div class="lg-board-wrap">
+            <div class="lg-board" role="img" aria-label="Chess position after 5.dxe7: Black bishop on c5 aims at f2 next to the White king, White queen on d1"><span class="lg-sq light"><span class="lg-coord">8</span><i>♜</i></span><span class="lg-sq dark"><i>♞</i></span><span class="lg-sq light"><i>♝</i></span><span class="lg-sq dark"><i>♛</i></span><span class="lg-sq light"><i>♚</i></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"><i>♜</i></span><span class="lg-sq dark"><span class="lg-coord">7</span><i>♟</i></span><span class="lg-sq light"><i>♟</i></span><span class="lg-sq dark"><i>♟</i></span><span class="lg-sq light"></span><span class="lg-sq dark hl-line"><i>♙</i></span><span class="lg-sq light"><i>♟</i></span><span class="lg-sq dark"><i>♟</i></span><span class="lg-sq light"><i>♟</i></span><span class="lg-sq light"><span class="lg-coord">6</span></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq dark"><span class="lg-coord">5</span></span><span class="lg-sq light"></span><span class="lg-sq dark hl-danger"><i>♝</i></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq light"><span class="lg-coord">4</span></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq dark"><span class="lg-coord">3</span></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq dark"></span><span class="lg-sq light"><i>♘</i></span><span class="lg-sq dark"></span><span class="lg-sq light"></span><span class="lg-sq light"><span class="lg-coord">2</span><i>♙</i></span><span class="lg-sq dark"><i>♙</i></span><span class="lg-sq light"><i>♙</i></span><span class="lg-sq dark"></span><span class="lg-sq light"><i>♙</i></span><span class="lg-sq dark hl-danger"><i>♙</i></span><span class="lg-sq light"><i>♙</i></span><span class="lg-sq dark"><i>♙</i></span><span class="lg-sq dark"><span class="lg-coord">1</span><i>♖</i></span><span class="lg-sq light"><span class="lg-coord lg-coord-f">b</span><i>♘</i></span><span class="lg-sq dark"><span class="lg-coord lg-coord-f">c</span><i>♗</i></span><span class="lg-sq light hl-warn"><span class="lg-coord lg-coord-f">d</span><i>♕</i></span><span class="lg-sq dark"><span class="lg-coord lg-coord-f">e</span><i>♔</i></span><span class="lg-sq light"><span class="lg-coord lg-coord-f">f</span><i>♗</i></span><span class="lg-sq dark"><span class="lg-coord lg-coord-f">g</span></span><span class="lg-sq light"><span class="lg-coord lg-coord-f">h</span><i>♖</i></span></div>
+            <p class="lg-caption">👀 <b>Just after my 5.dxe7.</b> My pawn (on e7) is deep in his camp — but look at Black's bishop on <b>c5</b>: it is aiming at <b>f2</b>, the soft square right next to my king. And my queen on d1 is all alone…</p>
+          </div>
+          <p>💥 <b>5...Bxf2+!</b> The bishop SACRIFICED itself on f2! My king had to eat it (6.Kxf2) — and that dragged my king out into the open. Then came the killer: <b>6...Qxd1</b> — his queen took MY queen! 😱 His queen even went shopping afterwards: 7...Qxc2 and 8...Qxb2, gobbling two more pawns.</p>
+          <p>📜 <b>The honest ending:</b> the game stopped at move 15 — and on the board, Black was STILL winning (Stockfish says about −580 for me). So my 1-0 most likely came from his clock or connection, not from the board. The lesson is still mine to keep!</p>
+          <p>💪 <b>What I'm proud of:</b> after my queen fell, I didn't stop fighting — <b>10.Rd1</b> and <b>14.Rd2</b> were ⭐ great moves. Never give up!</p>
+          <div class="lg-rule">🛡️ <b>My new safety question:</b> <b>“If I take the checker, what else falls?”</b> Before eating a piece that gives check, look at what it uncovers!</div>
+          <div class="lg-idea">⚔️ <b>And I can USE this trick too!</b> If HIS pawn runs too far and leaves f2 (or f7) soft, MY bishop can dive in, drag HIS king out… and win HIS queen. Same trap — my turn next time! 😎</div>
+          <p style="margin-top:12px"><a class="btn btn-blue" href="chess-lab/f2-trap.html">📖 Open my f2 Trap Study →</a></p>
         </section>
         <div id="day-timeline" class="day-timeline"></div>
       </section>
@@ -889,11 +933,12 @@
     <script>document.getElementById('view-gamelab').classList.add('door-armed', 'lab-open');</script>
     <div class="lab-view active" id="labview-home">
 <div class="panel lab-glass" style="margin-bottom:22px">
-  <h3>🔬 My 3 Questions — Before EVERY Move</h3>
+  <h3>🔬 My 4 Questions — Before EVERY Move</h3>
   <div class="routine-chips">
     <span class="routine-chip">1 · Check?</span>
     <span class="routine-chip">2 · Break?</span>
     <span class="routine-chip">3 · Worst piece?</span>
+    <span class="routine-chip">4 · Bishop ki line?</span>
   </div>
   <p class="chart-note" style="margin-top:12px">🎯 <b>Practice Mission:</b> sit on hands ✋ count to 10 🔢 spend the clock bank! ⏰</p>
   <p style="margin-top:10px"><a class="btn btn-blue" href="chess-lab/">🧠 Practise my routine in the Chess Lab →</a></p>
@@ -1427,7 +1472,7 @@
       if (!labView || !center) return;
       var drawerLinks = document.querySelector('.mnd-links');
       var ROOMS = [
-        { id: 'labview-home',       icon: '🏠', label: 'Lab Home',    desc: 'My 3 Questions — think before every move' },
+        { id: 'labview-home',       icon: '🏠', label: 'Lab Home',    desc: 'My 4 Questions — think before every move' },
         { id: 'labview-quests',     icon: '🎯', label: 'My Quests',   desc: 'Clock Bank + Fried Liver Shield' },
         { id: 'labview-grade',      icon: '📊', label: 'Lab Grade',   desc: 'Lessons Used + Clock Growth' },
         { id: 'labview-tests',      icon: '🧪', label: 'Lab Tests',   desc: 'Find the better move!' },
