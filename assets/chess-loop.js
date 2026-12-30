@@ -87,15 +87,16 @@ const dailyGrades = [
   { date:'2026-12-24', games:4, W:2, D:1, L:1, moves:105, avg_s:27.1, median_s:21.0, grab_pct:1, grade:'B' },
   { date:'2026-12-25', games:4, W:1, D:2, L:1, moves:147, avg_s:22.9, median_s:17.0, grab_pct:4, grade:'B' },
   { date:'2026-12-27', games:3, W:3, D:0, L:0, moves:94, avg_s:24.6, median_s:19.5, grab_pct:0, grade:'B' },
-  { date:'2026-12-28', games:5, W:3, D:0, L:2, moves:166, avg_s:25.6, median_s:21.0, grab_pct:1, grade:'B' }
+  { date:'2026-12-28', games:5, W:3, D:0, L:2, moves:166, avg_s:25.6, median_s:21.0, grab_pct:1, grade:'B' },
+  { date:'2026-12-29', games:2, W:1, D:0, L:1, moves:74, avg_s:22.3, median_s:15.0, grab_pct:8, grade:'B' }
 ];
 
 // Pooled median and grab rate: A needs ≥25s and ≤10%, C means <15s or >25%.
 // Two or more C days pull a B week down to B−.
 const weekStats=[
- { id:'w-dec22', label:'This Week', range:'Dec 22–28', games:28, W:12, D:3, L:13, moves:837, avg_s:23.0, median_s:17.0, grab_pct:8, grade:'B−',
-   note:'Two too-fast days (Dec 22 & 23) pulled my grade down a notch. I finished the week strong! 💪',
-   days:['2026-12-22','2026-12-23','2026-12-24','2026-12-25','2026-12-26','2026-12-27','2026-12-28'] },
+ { id:'w-dec22', label:'This Week', range:'Dec 22–29', games:30, W:13, D:3, L:14, moves:911, avg_s:23.0, median_s:17.0, grab_pct:8, grade:'B−',
+   note:'Two too-fast days (Dec 22 & 23) pulled my grade down a notch. I finished the week strong — Dec 29 brought a win AND a brave fight! 💪',
+   days:['2026-12-22','2026-12-23','2026-12-24','2026-12-25','2026-12-26','2026-12-27','2026-12-28','2026-12-29'] },
  { id:'w-dec15', label:'Dec 15–21', range:'Dec 15–21', games:31, W:21, D:2, L:8, moves:1061, avg_s:22.4, median_s:16.0, grab_pct:12, grade:'B',
    note:'My busiest week — 31 games! My thinking time is climbing. 📈',
    days:['2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-19','2026-12-20','2026-12-21'] },
@@ -142,6 +143,7 @@ function dayCard(date){
       <p>⏱️ Thinking time: about <b>${Math.round(avg_s)} seconds</b> a move · my usual move: <b>${median_s} seconds</b></p>
       ${thinkingBar(median_s)}
       <small>⚡ Grab moves (under 5 sec): ${grab_pct}%</small>
+      ${date==='2026-12-29'?'<p style="margin-top:10px"><a href="#last-game-review">📖 Read the full story of my last game ↓</a></p>':''}
     </article>
   </div>`;
 }

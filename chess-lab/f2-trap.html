@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+(() => {
+  const root = document.documentElement;
+  const valid = value => value === 'dark' || value === 'light';
+  let theme = 'light';
+  try {
+    const preview = new URLSearchParams(location.search).get('theme');
+    const choice = valid(preview) ? preview : localStorage.getItem('vihaan-theme');
+    if (valid(choice)) theme = choice;
+  } catch {}
+  root.dataset.theme = theme;
+  document.addEventListener('DOMContentLoaded', () => {
+    const button = document.getElementById('theme-toggle');
+    const update = () => button.textContent = root.dataset.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    update();
+    button.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('vihaan-theme', root.dataset.theme); } catch {}
+      update();
+    });
+  });
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;600&display=swap" rel="stylesheet">
+<title>The f2 Trap — A Study 🪤 — Vihaan's Chess Lab</title>
+<style>
+  :root{
+    --ink:#263238; --paper:#fffdf7; --card:#ffffff; --accent:#d97706; --accent2:#2e7d32;
+    --soft:#ffe0b2; --line:#e0d7c6; --good:#2e7d32; --chip:#f1e8d8; --muted:#6d5c43;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Geist",system-ui,sans-serif;
+       background:linear-gradient(180deg,#fff8e1,#ffeec9);color:var(--ink);min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+  header.top{text-align:center;padding:10px 0 4px}
+  header.top h1{margin:0;font-size:2.2rem;color:var(--accent)}
+  header.top p{margin:6px 0 0;color:var(--muted)}
+  .backlink{display:inline-block;margin:8px 0;color:var(--accent2);font-weight:700;text-decoration:none}
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:26px;
+        box-shadow:0 2px 6px rgba(87,57,17,.08),0 18px 38px rgba(87,57,17,.14);margin:18px 0}
+  .card h2{margin-top:0;font-size:1.35rem}
+  .card p{line-height:1.55}
+  .btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .btn-big{display:inline-block;background:var(--accent);color:#fff;font-size:1.1rem;font-weight:700;
+           padding:14px 24px;border-radius:16px;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.18),0 12px 26px rgba(0,0,0,.16)}
+  .btn-big.green{background:var(--accent2)}
+  .theme-toggle{margin-top:10px;min-height:48px;padding:8px 16px;border:1.5px solid var(--line);box-shadow:0 2px 6px rgba(87,57,17,.08);
+    background:var(--card);color:var(--ink);font:inherit;font-weight:800;border-radius:999px;cursor:pointer}
+  .ev{font-size:1.05rem;line-height:1.55}
+  .ev strong{color:var(--accent)}
+  /* --- study boards --- */
+  .s-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,380px);margin:10px auto;aspect-ratio:1;border:5px solid #343a45;border-radius:4px;overflow:hidden;box-shadow:0 10px 28px #0007;user-select:none}
+  .s-sq{position:relative;display:grid;place-items:center;aspect-ratio:1;border:0;padding:0;font-family:Georgia,'Times New Roman',serif;font-size:clamp(22px,5vw,40px);line-height:1;color:#202630;background:none;cursor:default}
+  button.s-sq{cursor:pointer}
+  .s-sq.light{background:#e5dec8}.s-sq.dark{background:#729075}
+  .s-sq i{font-style:normal;pointer-events:none}
+  .s-sq .coord{position:absolute;left:3px;top:2px;font:700 9px/1 'Geist Mono',monospace;opacity:.78;pointer-events:none}
+  .s-sq .coord-f{left:auto;top:auto;right:3px;bottom:2px}
+  .s-sq.light .coord{color:#557058}.s-sq.dark .coord{color:#e5dec8}
+  .s-sq.is-selected{box-shadow:inset 0 0 0 4px #ffcf52}
+  .s-sq.is-last{box-shadow:inset 0 0 0 4px #b8d978}
+  .s-sq.hl-danger{box-shadow:inset 0 0 0 4px #e5484d}
+  .s-sq.hl-line{box-shadow:inset 0 0 0 3px #ffd166;background:#e9d8a6}
+  .s-sq .mark{position:absolute;right:2px;top:1px;font-size:13px;pointer-events:none}
+  .s-cap{max-width:560px;margin:8px auto 0;text-align:center;line-height:1.55;min-height:3.1em}
+  .s-nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .s-btn{min-height:48px;padding:10px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(87,57,17,.10)}
+  .s-btn:active{transform:translateY(1px)}
+  .s-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .s-btn:disabled{opacity:.45;cursor:default}
+  .s-fb{text-align:center;font-weight:700;min-height:1.6em;margin-top:8px;line-height:1.5}
+  .s-fb.good{color:var(--good)} .s-fb.try{color:var(--accent)}
+  .golden{border:1.5px solid #3ad17a;background:rgba(58,209,122,.10);border-radius:14px;padding:14px 16px;margin:16px 0;line-height:1.55;font-size:1.08rem}
+  .idea{border:1.5px solid #f5a623;background:rgba(245,166,35,.12);border-radius:14px;padding:12px 14px;margin:14px 0;line-height:1.55}
+  .puz{border-top:1.5px dashed var(--line);padding-top:18px;margin-top:22px}
+  .puz:first-of-type{border-top:0;padding-top:0;margin-top:6px}
+  .star{font-size:1.3rem}
+  .chap{display:inline-block;background:var(--chip);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:800;font-size:.85rem;color:var(--muted)}
+  @media (prefers-reduced-motion: no-preference){
+    .card{animation:pop .25s ease-out}
+    @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
+  }
+  html[data-theme="dark"]{
+    --paper:#0c0e13;--card:#151a24;--ink:#e6e6e6;--muted:#9aa3b2;--line:rgba(230,230,230,.14);
+    --accent:#ffab58;--accent2:#79d993;--chip:#222b39;--soft:#775333
+  }
+  html[data-theme="dark"] body{background:var(--paper)}
+  html[data-theme="dark"] .btn-big{color:var(--paper)}
+  html[data-theme="dark"] .card{box-shadow:0 2px 6px rgba(0,0,0,.35),0 18px 38px rgba(0,0,0,.5)}
+  html[data-theme="dark"] .s-btn{background:var(--chip);color:var(--ink)}
+  html[data-theme="dark"] .s-btn.primary{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+</style>
+<link rel="stylesheet" href="../assets/practice-modern.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="backlink" href="./">← Back to Chess Lab</a>
+  <header class="top">
+    <h1>🪤 The f2 Trap</h1>
+    <button type="button" id="theme-toggle" class="theme-toggle"></button>
+    <p>A study from my real game — how a bishop knocked on f2, dragged my king out… and my queen fell. Learn the trap, learn the escape, then spring it yourself!</p>
+  </header>
+
+  <div class="card">
+    <h2>📖 How this study works</h2>
+    <p class="ev"><strong>Chapter 1 · My Game</strong> — walk through my real game, then YOU find the trick.<br>
+    <strong>Chapter 2 · The Escape</strong> — what I could have done, and the golden question that saves queens.<br>
+    <strong>Chapter 3 · Now You Do It</strong> — three traps to solve yourself. Solve one clean = ⭐. Peek at a hint and the ⭐ sleeps — same rule as my Mistake Puzzles!</p>
+  </div>
+
+  <div class="card" id="ch1">
+    <span class="chap">CHAPTER 1 · MY GAME</span>
+    <h2>♟️ Vihaan vs sammylife — the day my queen fell</h2>
+    <p>Lichess, Dec 29. I played White. Step through the first moves with the buttons — and watch that bishop on c5. 👀</p>
+    <div id="ch1-board"></div>
+    <p class="s-cap" id="ch1-cap">Press ▶ Next to start the story.</p>
+    <div class="s-nav">
+      <button type="button" class="s-btn" id="ch1-start">⏮ Start</button>
+      <button type="button" class="s-btn" id="ch1-prev">◀ Back</button>
+      <button type="button" class="s-btn primary" id="ch1-next">Next ▶</button>
+    </div>
+    <div id="ch1-try" hidden>
+      <p class="s-fb try">🫵 YOUR TURN — you are BLACK now! I just pushed my pawn too far (5.dxe7). Find the trick: tap one of your pieces, then the square it should jump to!</p>
+      <div class="s-nav">
+        <button type="button" class="s-btn" id="ch1-hint">💡 Hint</button>
+      </div>
+    </div>
+    <p class="s-fb" id="ch1-fb" aria-live="polite"></p>
+    <div id="ch1-after" hidden>
+      <div class="idea">📜 <strong>The honest ending:</strong> the game stopped at move 15 — and on the board Black was STILL winning (Stockfish: about −580). My 1-0 most likely came from his clock or connection, not from the board. The lesson is still mine to keep!</div>
+      <p>💪 And after my queen fell, I did NOT give up — <strong>10.Rd1</strong> and <strong>14.Rd2</strong> were ⭐ great moves. Never give up!</p>
+    </div>
+  </div>
+
+  <div class="card" id="ch2">
+    <span class="chap">CHAPTER 2 · THE ESCAPE</span>
+    <h2>🛡️ What could I have done?</h2>
+    <p><strong>Escape 1 — don't open the trap door.</strong> Just before the greedy pawn run, Stockfish wanted <strong>5.Nc3!</strong> — develop the knight, guard the house. The engine scored ME better here (+2.0). The pawn on d6 was not running away — taking it could wait!</p>
+    <div id="ch2-board-a"></div>
+    <p class="s-cap">Before 5.dxe7 — the quiet knight move 5.Nc3! keeps everything safe.</p>
+    <p><strong>Escape 2 — after the bishop lands… there is none!</strong> Once 5...Bxf2+ lands, look at my king's doors: <strong>Ke2</strong> is blocked by my own pawn 🚫, <strong>Kf1</strong> is blocked by my own bishop 🚫, and <strong>Kd2</strong> is guarded by his queen 🚫. <strong>Kxf2 was the only legal move on the whole board!</strong> The time to stop a trap is BEFORE it lands.</p>
+    <div id="ch2-board-b"></div>
+    <p class="s-cap">After 5...Bxf2+ — every king door is shut except one: taking the bishop.</p>
+    <div class="golden">🛡️ <strong>MY GOLDEN QUESTION</strong> — before I take a checking piece, I ask:<br><strong>“If I take it, what else falls?”</strong></div>
+  </div>
+
+  <div class="card" id="ch3">
+    <span class="chap">CHAPTER 3 · NOW YOU DO IT</span>
+    <h2>⚔️ Spring the trap yourself!</h2>
+    <p>Three positions, one pattern: the bishop dives, the king must take, the queen falls. Twice you spring the trap — and once, you are sitting in it! Tap a piece, then its square. Solve clean to win the ⭐!</p>
+    <div id="ch3-list"></div>
+  </div>
+
+  <div class="card">
+    <p class="ev">🔍 <strong>Stockfish checked every trap in this study</strong> on Papa's Mac Studio — the winning move really wins the queen. No fake puzzles!</p>
+    <div class="btnrow">
+      <a class="btn-big green" href="./">🧠 Back to the Chess Lab</a>
+      <a class="btn-big" href="../chess.html#view-days">📅 Read my Last Game story</a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { Chess } from '../assets/chess-tactics/chess.js';
+
+const GLYPH = { wk:'♔', wq:'♕', wr:'♖', wb:'♗', wn:'♘', wp:'♙', bk:'♚', bq:'♛', br:'♜', bn:'♞', bp:'♟' };
+const FILES = 'abcdefgh';
+
+function renderBoard(el, game, opts = {}) {
+  const side = opts.orientation || 'white';
+  el.className = 's-board';
+  el.replaceChildren();
+  const board = game.board();
+  const last = opts.lastMove || null;
+  const hl = opts.highlights || {};
+  const marks = opts.marks || {};
+  for (let vr = 0; vr < 8; vr++) {
+    for (let vc = 0; vc < 8; vc++) {
+      const row = side === 'white' ? vr : 7 - vr;
+      const col = side === 'white' ? vc : 7 - vc;
+      const sq = FILES[col] + (8 - row);
+      const cell = board[row][col];
+      const b = document.createElement(opts.clickable ? 'button' : 'span');
+      b.type = 'button';
+      b.className = 's-sq ' + (((row + col) % 2 === 0) ? 'light' : 'dark');
+      if (last && (last.from === sq || last.to === sq)) b.classList.add('is-last');
+      if (opts.selected === sq) b.classList.add('is-selected');
+      if (hl[sq]) b.classList.add(hl[sq]);
+      b.dataset.square = sq;
+      if (vc === 0) { const c = document.createElement('span'); c.className = 'coord'; c.textContent = 8 - row; b.appendChild(c); }
+      if (vr === 7) { const c = document.createElement('span'); c.className = 'coord coord-f'; c.textContent = FILES[col]; b.appendChild(c); }
+      if (cell) { const i = document.createElement('i'); i.textContent = GLYPH[cell.color + cell.type]; b.appendChild(i); }
+      if (marks[sq]) { const m = document.createElement('span'); m.className = 'mark'; m.textContent = marks[sq]; b.appendChild(m); }
+      if (opts.clickable) b.addEventListener('click', () => opts.onSquare(sq));
+      el.appendChild(b);
+    }
+  }
+}
+
+function tryMove(game, from, to) {
+  try { return game.move({ from, to, promotion: 'q' }); } catch { return null; }
+}
+function legalTargets(game, from) {
+  try { return game.moves({ square: from, verbose: true }).map(m => m.to); } catch { return []; }
+}
+
+/* ---------------- Chapter 1 ---------------- */
+const CH1_MOVES = [
+  { uci: 'd2d4', cap: '1. d4 — my favourite first move!' },
+  { uci: 'e7e5', cap: '1... e5 — Black grabs the centre.' },
+  { uci: 'd4e5', cap: '2. dxe5 — take!' },
+  { uci: 'f8c5', cap: '2... Bc5 — the bishop comes out… and quietly aims at f2. Remember this bishop! 👀' },
+  { uci: 'g1f3', cap: '3. Nf3 — a good, developing move. ⭐' },
+  { uci: 'd7d6', cap: '3... d6 — Black guards his centre.' },
+  { uci: 'e5d6', cap: '4. exd6 — another take!' },
+  { uci: 'g8e7', cap: '4... Ne7 — the knight hops up, ready to take my pawn back.' },
+  { uci: 'd6e7', cap: '5. dxe7 — THE GREEDY PAWN! 😱 It ate the knight… and opened the trap door under my king. (Stockfish: this one move lost 6.4 pawns of goodness!)' },
+];
+const CH1_REVEAL = [
+  { uci: 'e1f2', cap: '6. Kxf2 — my king HAS to eat the bishop. (Chapter 2 shows why there was no other door!)' },
+  { uci: 'd8d1', cap: '6... Qxd1 — 👑💥 THE QUEEN FALLS! That was the whole trick!' },
+  { uci: 'c1g5', cap: '7. Bg5 — queen or no queen, I fight on!' },
+  { uci: 'd1c2', cap: '7... Qxc2 — 🍪 snack one! His queen starts eating my pawns.' },
+  { uci: 'b1d2', cap: '8. Nbd2 — I develop and guard what I can.' },
+  { uci: 'c2b2', cap: '8... Qxb2 — 🍪 snack two! Dessert as well.' },
+];
+const ch1 = {
+  game: new Chess(), step: 0, rstep: 0, phase: 'replay', selected: null, tries: 0,
+};
+const ch1Board = document.getElementById('ch1-board');
+const ch1Cap = document.getElementById('ch1-cap');
+const ch1Fb = document.getElementById('ch1-fb');
+const ch1Next = document.getElementById('ch1-next');
+const ch1Prev = document.getElementById('ch1-prev');
+const ch1Start = document.getElementById('ch1-start');
+
+function ch1LastMove() {
+  const h = ch1.game.history({ verbose: true });
+  return h.length ? h[h.length - 1] : null;
+}
+function ch1Render() {
+  renderBoard(ch1Board, ch1.game, {
+    orientation: ch1.phase === 'replay' ? 'white' : 'black',
+    clickable: ch1.phase === 'try',
+    selected: ch1.selected,
+    lastMove: ch1LastMove(),
+    onSquare: ch1Square,
+  });
+  ch1Prev.disabled = ch1.phase !== 'replay' || ch1.step === 0;
+  ch1Start.disabled = ch1.phase !== 'replay' || ch1.step === 0;
+  if (ch1.phase === 'replay') ch1Next.textContent = ch1.step >= CH1_MOVES.length ? '🫵 Your turn!' : 'Next ▶';
+  if (ch1.phase === 'reveal') ch1Next.textContent = 'Next ▶';
+  ch1Next.disabled = ch1.phase === 'done' || ch1.phase === 'try';
+}
+function ch1Square(sq) {
+  if (ch1.phase !== 'try') return;
+  const game = ch1.game;
+  if (!ch1.selected) {
+    const p = game.get(sq);
+    if (p && p.color === 'b') { ch1.selected = sq; ch1Render(); }
+    return;
+  }
+  if (sq === ch1.selected) { ch1.selected = null; ch1Render(); return; }
+  const from = ch1.selected;
+  const targets = legalTargets(game, from);
+  if (!targets.includes(sq)) {
+    const p = game.get(sq);
+    if (p && p.color === 'b') { ch1.selected = sq; ch1Render(); return; }
+    ch1Fb.className = 's-fb try'; ch1Fb.textContent = 'That piece cannot go there — try another square.';
+    return;
+  }
+  const uci = from + sq;
+  ch1.selected = null;
+  if (uci === 'c5f2') {
+    tryMove(game, from, sq);
+    ch1.phase = 'reveal';
+    ch1.rstep = 0;
+    document.getElementById('ch1-try').hidden = true;
+    ch1Cap.textContent = '💥 Bxf2+!! YOU FOUND THE TRICK! The bishop sacrifices itself — now press Next ▶ to see what happens…';
+    ch1Fb.className = 's-fb good'; ch1Fb.textContent = '⭐ Brilliant! That is exactly what sammylife played against me.';
+    ch1Render();
+  } else {
+    ch1.tries++;
+    tryMove(game, from, sq); game.undo();
+    ch1Fb.className = 's-fb try';
+    ch1Fb.textContent = ch1.tries > 1
+      ? 'Not that one either 🤔 — the bishop on c5 is itching to jump. Where is the soft square beside my king?'
+      : 'Not that one 🤔 — look at the bishop on c5… and the soft square right next to my king.';
+    ch1Render();
+  }
+}
+ch1Next.addEventListener('click', () => {
+  if (ch1.phase === 'replay') {
+    if (ch1.step < CH1_MOVES.length) {
+      const m = CH1_MOVES[ch1.step];
+      tryMove(ch1.game, m.uci.slice(0, 2), m.uci.slice(2, 4));
+      ch1.step++;
+      ch1Cap.textContent = m.cap;
+      if (ch1.step >= CH1_MOVES.length) {
+        ch1.phase = 'try';
+        document.getElementById('ch1-try').hidden = false;
+        ch1Cap.textContent = 'The board has flipped — you are Black now. Find the trick!';
+      }
+    }
+    ch1Render();
+  } else if (ch1.phase === 'reveal') {
+    const idx = ch1.rstep;
+    if (idx < CH1_REVEAL.length) {
+      const m = CH1_REVEAL[idx];
+      tryMove(ch1.game, m.uci.slice(0, 2), m.uci.slice(2, 4));
+      ch1.rstep++;
+      ch1Cap.textContent = m.cap;
+      if (idx === CH1_REVEAL.length - 1) {
+        ch1.phase = 'done';
+        document.getElementById('ch1-after').hidden = false;
+        ch1Cap.textContent = m.cap + ' — and that, champ, is the f2 trap. Now learn the escape! 🛡️';
+      }
+    }
+    ch1Render();
+  }
+});
+ch1Prev.addEventListener('click', () => {
+  if (ch1.phase === 'replay' && ch1.step > 0) {
+    ch1.game.undo(); ch1.step--;
+    ch1Cap.textContent = ch1.step === 0 ? 'Press ▶ Next to start the story.' : CH1_MOVES[ch1.step - 1].cap;
+    ch1Render();
+  }
+});
+ch1Start.addEventListener('click', () => {
+  if (ch1.phase !== 'replay') return;
+  ch1.game.reset(); ch1.step = 0;
+  ch1Cap.textContent = 'Press ▶ Next to start the story.';
+  ch1Render();
+});
+document.getElementById('ch1-hint').addEventListener('click', () => {
+  renderBoard(ch1Board, ch1.game, {
+    orientation: 'black', clickable: true, selected: ch1.selected, lastMove: ch1LastMove(),
+    highlights: { c5: 'hl-danger', f2: 'hl-danger' }, onSquare: ch1Square,
+  });
+  ch1Fb.className = 's-fb try';
+  ch1Fb.textContent = '💡 The bishop on c5 (red ring) is aiming at f2 (red ring) — the soft square beside my king!';
+});
+ch1Render();
+
+/* ---------------- Chapter 2 (static boards) ---------------- */
+renderBoard(document.getElementById('ch2-board-a'),
+  new Chess('rnbqk2r/ppp1nppp/3P4/2b5/8/5N2/PPP1PPPP/RNBQKB1R w KQkq - 1 5'),
+  { orientation: 'white', highlights: { b1: 'hl-line', c3: 'hl-line' } });
+renderBoard(document.getElementById('ch2-board-b'),
+  new Chess('rnbqk2r/ppp1Pppp/8/8/8/5N2/PPP1PbPP/RNBQKB1R w KQkq - 0 6'),
+  { orientation: 'white', highlights: { f2: 'hl-danger' }, marks: { e2: '🚫', f1: '🚫', d2: '🚫' } });
+
+/* ---------------- Chapter 3 (practice traps) ---------------- */
+const PUZZLES = [
+  {
+    id: 'f2p1', title: 'Trap 1 · You are BLACK ⚫', side: 'black',
+    fen: 'rnbqk2r/ppp2ppp/8/2b1p3/4P3/5N2/PPP1PPPP/RNBQKB1R b KQkq - 0 1',
+    solution: 'c5f2', follow: ['e1f2', 'd8d1'],
+    hintSquares: { c5: 'hl-danger', f2: 'hl-danger' },
+    why: '💥 …Bxf2+! His king MUST take — every other door is blocked — and then …Qxd1 takes the queen. Exactly my game, in different clothes!',
+  },
+  {
+    id: 'f2p2', title: 'Trap 2 · You are WHITE ⚪', side: 'white',
+    fen: 'rnbqkb1r/ppp1pppp/5n2/4p3/2B1P3/8/PPP2PPP/RNBQK2R w KQkq - 0 1',
+    solution: 'c4f7', follow: ['e8f7', 'd1d8'],
+    hintSquares: { c4: 'hl-danger', f7: 'hl-danger' },
+    why: '💥 Bxf7+! His king MUST take — e7 is blocked by his own pawn and f8 by his own bishop — and then Qxd8 takes the queen. Same trap, other colour!',
+  },
+  {
+    id: 'f2p3', title: 'Trap 3 · You are WHITE — DEFEND! ⚪🛡️', side: 'white',
+    fen: 'rnbqk2r/ppp2ppp/8/8/4P3/5N2/PPP1PbPP/RNBQKB1R w KQkq - 0 6',
+    solution: 'e1f2', follow: ['d8d1'],
+    hintSquares: { f2: 'hl-danger', e1: 'hl-line' },
+    hintText: '💡 Your king must EAT the bishop — check every door: it is the only one that is open!',
+    tryText: 'Not that one 🤔 — your king is in check! Look at every door around him: which one is actually open?',
+    why: '👑 Kxf2 — the ONLY legal move on the whole board! Every other door was blocked by my own pieces or guarded by his queen. The queen still falls (…Qxd1) — that is why the golden question comes BEFORE the bishop lands: “If I take it, what else falls?”',
+  },
+];
+const store = (() => {
+  try { return JSON.parse(localStorage.getItem('vihaanF2Study_v1') || '{"solved":[],"hinted":[]}'); }
+  catch { return { solved: [], hinted: [] }; }
+})();
+function saveStore() { try { localStorage.setItem('vihaanF2Study_v1', JSON.stringify(store)); } catch {} }
+
+const list = document.getElementById('ch3-list');
+for (const pz of PUZZLES) {
+  const wrap = document.createElement('div');
+  wrap.className = 'puz';
+  wrap.innerHTML = `<h3>${pz.title} <span class="star" data-star></span></h3>
+    <div data-board></div>
+    <p class="s-fb" data-fb aria-live="polite">Find the trick: tap a piece, then its square!</p>
+    <div class="s-nav"><button type="button" class="s-btn" data-hint>💡 Hint</button>
+    <button type="button" class="s-btn" data-reset>↺ Reset</button></div>`;
+  list.appendChild(wrap);
+  const game = new Chess(pz.fen);
+  const boardEl = wrap.querySelector('[data-board]');
+  const fb = wrap.querySelector('[data-fb]');
+  const starEl = wrap.querySelector('[data-star]');
+  let selected = null, done = store.solved.includes(pz.id), hinted = store.hinted.includes(pz.id);
+  function paint(extraHl = {}) {
+    renderBoard(boardEl, game, {
+      orientation: pz.side, clickable: !done, selected,
+      lastMove: (() => { const h = game.history({ verbose: true }); return h.length ? h[h.length - 1] : null; })(),
+      highlights: extraHl, onSquare: pick,
+    });
+    starEl.textContent = done ? (hinted ? '✔️ solved (hint used)' : '⭐') : '';
+    if (done && !fb.dataset.final) { fb.className = 's-fb good'; fb.textContent = pz.why; fb.dataset.final = '1'; }
+  }
+  function finish() {
+    for (const u of pz.follow) tryMove(game, u.slice(0, 2), u.slice(2, 4));
+    done = true;
+    if (!store.solved.includes(pz.id)) store.solved.push(pz.id);
+    saveStore();
+    fb.dataset.final = '';
+    paint();
+  }
+  function pick(sq) {
+    if (done) return;
+    if (!selected) {
+      const p = game.get(sq);
+      if (p && p.color === pz.side[0]) { selected = sq; paint(); }
+      return;
+    }
+    if (sq === selected) { selected = null; paint(); return; }
+    const targets = legalTargets(game, selected);
+    if (!targets.includes(sq)) {
+      const p = game.get(sq);
+      if (p && p.color === pz.side[0]) { selected = sq; paint(); return; }
+      fb.className = 's-fb try'; fb.textContent = 'That piece cannot go there — try another square.';
+      return;
+    }
+    const uci = selected + sq;
+    selected = null;
+    if (uci === pz.solution) {
+      tryMove(game, uci.slice(0, 2), uci.slice(2, 4));
+      fb.className = 's-fb good';
+      fb.textContent = hinted ? '✔️ You found it — with a hint, so the ⭐ sleeps this time. The queen still falls…' : '⭐ YOU SPRANG THE TRAP! Watch the queen fall…';
+      setTimeout(finish, 650);
+      paint();
+    } else {
+      tryMove(game, uci.slice(0, 2), uci.slice(2, 4)); game.undo();
+      fb.className = 's-fb try';
+      fb.textContent = pz.tryText || 'Not the trick 🤔 — look for a bishop that can DIVE next to his king!';
+      paint();
+    }
+  }
+  wrap.querySelector('[data-hint]').addEventListener('click', () => {
+    if (done) return;
+    if (!hinted) { hinted = true; if (!store.hinted.includes(pz.id)) store.hinted.push(pz.id); saveStore(); }
+    fb.className = 's-fb try';
+    fb.textContent = pz.hintText || '💡 See the red rings? The bishop dives onto the soft square beside his king!';
+    paint(pz.hintSquares);
+  });
+  wrap.querySelector('[data-reset]').addEventListener('click', () => {
+    game.load(pz.fen); selected = null;
+    if (!done) { fb.dataset.final = ''; fb.className = 's-fb'; fb.textContent = 'Find the trick: tap a piece, then its square!'; }
+    else {
+      tryMove(game, pz.solution.slice(0, 2), pz.solution.slice(2, 4));
+      for (const u of pz.follow) tryMove(game, u.slice(0, 2), u.slice(2, 4));
+    }
+    paint();
+  });
+  if (done) {
+    // show the solved line on the board
+    tryMove(game, pz.solution.slice(0, 2), pz.solution.slice(2, 4));
+    for (const u of pz.follow) tryMove(game, u.slice(0, 2), u.slice(2, 4));
+  }
+  paint();
+}
+</script>
+</body>
+</html>
