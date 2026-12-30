@@ -2465,3 +2465,7 @@ Watch filters now show watched/total instead of total alone. All counts the full
 ## TSK-20261230-0003 — Extra chess batch (Dec 30, 2026)
 
 Prepended King & Pawns, 3 Rules to Attack, Caro-Kann Defense and Double Attack in that order. Verified 30 distinct video IDs, with the original 26 entries unchanged and in order. Chess and Fix My Game now have six videos each. No categories, renderer or styles changed.
+
+## TSK-20261230-0005 — Slowing Down (Dec 30, 2026)
+
+Prepended GothamChess calculation and game analysis in that order. Both use Slowing Down per Nishant’s correction. The previous 30 entries remain in order. All shows 32 videos. The fixed CATS list in watch/index.html omits Slowing Down, so there is no dedicated filter. Renderer and styles remain unchanged.
