@@ -52,6 +52,16 @@
     .card,a.door{animation:pop .25s ease-out}
     @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
   }
+  #my-day h2{margin:0;font-size:clamp(1.2rem,5vw,1.55rem)}
+  #my-day .day-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  #day-total{background:#fff1cd;color:var(--accent2);border-radius:20px;padding:5px 12px;font-weight:800}
+  #my-day p{color:var(--muted);margin:6px 0 12px;font-size:.93rem}
+  #day-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:9px}
+  #day-rows div{display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center;
+    background:#fff8ec;border:2px solid var(--soft);border-radius:15px;padding:10px 12px}
+  #day-rows b{color:var(--accent2);font-variant-numeric:tabular-nums}
+  #day-rows small{grid-column:1/-1;color:var(--muted);font-size:.88rem}
+  #day-rows small:empty{display:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,6 +83,15 @@
       <div class="cell"><div class="num" id="totalAttempts">0</div><div class="lbl">🏁 rounds &amp; tests finished</div></div>
     </div>
   </div>
+
+  <section class="card" id="my-day" aria-labelledby="day-title">
+    <div class="day-head">
+      <h2 id="day-title">⏱️ My Day on the Site</h2>
+      <span id="day-total"></span>
+    </div>
+    <p id="day-note">Adding up today's time…</p>
+    <div id="day-rows"></div>
+  </section>
 
   <a class="door" href="../leaderboard/">
     <span class="dic">🏆</span>
@@ -114,7 +133,7 @@
     <span class="go">▶</span>
   </a>
 
-  <a class="door" href="http://AIs-Mac-Studio.local:8377/">
+  <a class="door" href="../?chat=open">
     <span class="dic">💬</span>
     <span>
       <h2>Chat with Harry Potter</h2>
@@ -324,5 +343,6 @@ if (window.VihaanActivity) { VihaanActivity.startSession('hub'); }
       .catch(function () { /* away from home: the door still works, counts just stay hidden */ });
   })();
 </script>
+<script defer src="../assets/my-day.js" data-section="hub"></script>
 </body>
 </html>
