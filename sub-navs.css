@@ -13,6 +13,8 @@
 .subnav-menu .is-current>.subnav-link{color:#ffd500;background:rgba(255,213,0,.08)}
 .subnav-groups :focus-visible{outline:2px solid #ffd500;outline-offset:2px}
 #topnav .center>.subnav-groups{justify-content:center}
+/* Make room for Calendar without changing the mobile drawer. */
+#topnav .center .subnav-trigger{padding-inline:6px}
 #topnav .subnav-trigger{color:rgba(232,232,230,.78);font-family:var(--sans,Arial,sans-serif);font-size:12px}
 #topnav .subnav-trigger:hover,#topnav .subnav-group.is-open>.subnav-trigger{color:#ffd500}
 #topnav .subnav-menu{font-family:var(--sans,Arial,sans-serif)}

@@ -1,0 +1,185 @@
+// Shared by /calendar/ and /hub/. Central dates, shared class rules and event details.
+(() => {
+  const root = document.getElementById('events-calendar');
+  function arena(date, title, when, url) {
+    return {
+      date, title, when, url,
+      where: 'Online on Lichess · Standard chess · Rated classical · 20+10',
+      badge: 'Open — can join',
+      kind: 'plan',
+      description: 'I can play! As vihaan_67, I’ve already played the 5 rated classical games I need. I can join, pause or leave anytime and play as many games as I like!',
+      action: url.endsWith('/tournament') ? 'Find it on Lichess ↗' : 'View arena ↗'
+    };
+  }
+
+  const events = [
+    {
+      weekdays: [1, 3],
+      title: "♟️ UpStep Chess Class",
+      when: "5:30–6:30 PM CT",
+      where: "Online with Coach WFM Jishitha D",
+      badge: "Weekly class",
+      kind: "weekly",
+      description: "My chess training every week — openings, tactics and tournament practice with my coach."
+    },
+    {
+      weekdays: [2],
+      title: "🇮🇳 Hindi Class (Upcademy)",
+      when: "6:30–7:00 PM CT",
+      where: "Zoom · Paid through Jan 16, 2027",
+      badge: "Weekly class",
+      kind: "weekly",
+      description: "Hindi class with Ms Ankita — 30 minutes of Hindi practice."
+    },
+    {
+      date: "2026-12-30",
+      title: "♟️ DMV Year-End Action Tournament",
+      when: "5:00–8:00 PM CT",
+      where: "Online chess on Lichess — play from home",
+      badge: "Registered",
+      kind: "reg",
+      description: "A big online chess tournament to finish the year. I'm already entered — time to play!"
+    },
+    arena("2027-01-01", "♟️ Monthly Classical Arena", "11:00 AM–5:00 PM CT (6 hours)", "https://lichess.org/tournament/5VKo2BtQ"),
+    arena("2027-01-08", "♟️ Classical Shield Arena", "10:00 AM–8:00 PM CT (10 hours)", "https://lichess.org/tournament/LzVIxteq"),
+    {
+      date: "2027-01-16", end: "2027-01-17",
+      title: "🌍 OKC Winter FIDE Open",
+      when: "Jan 16–17 · Time to come",
+      where: "In person · Oklahoma City, OK",
+      badge: "Not entered",
+      kind: "wait",
+      description: "A real international chess tournament — my first chance to earn a FIDE rating!"
+    },
+    {
+      date: "2027-01-23",
+      title: "♟️ Deer Creek K-12 Open",
+      when: "Time to come",
+      where: "In person · Edmond, OK",
+      badge: "Not entered",
+      kind: "wait",
+      description: "A chess tournament just for school kids in Oklahoma."
+    },
+    arena("2027-01-29", "♟️ Monthly Classical Arena", "11:00 AM–5:00 PM CT (6 hours)", "https://lichess.org/tournament"),
+    {
+      weekdays: [4], month: "2027-01",
+      title: "🧱 LEGO League Explore Team",
+      when: "5:00–7:00 PM CT",
+      where: "TechnoBotics",
+      badge: "Not confirmed yet",
+      kind: "wait",
+      description: "Build and code LEGO creations with a team. We are waiting for TechnoBotics to reply — fingers crossed!"
+    },
+    {
+      date: "2027-02-27",
+      title: "♟️ Jenks K-12 Open",
+      when: "Time to come",
+      where: "In person · Tulsa, OK",
+      badge: "Planned",
+      kind: "plan",
+      description: "Another school-kids chess tournament — more games, more trophies to chase!"
+    },
+    {
+      date: "2027-03-18",
+      title: "🦘 Math Kangaroo",
+      when: "5:00–6:15 PM CT",
+      where: "APLUS NWA, 106 SE Executive Dr, Bentonville",
+      badge: "Registered",
+      kind: "reg",
+      description: "A famous maths contest: 24 fun puzzle questions in 75 minutes. Train with my practice tests first!",
+      url: "../math-kangaroo/",
+      action: "🦘 Practice here"
+    },
+    arena("2027-05-14", "♟️ Yearly Classical Arena", "12:00 PM–10:00 PM CT (10 hours)", "https://lichess.org/tournament/lOMMi3oc"),
+  ];
+
+  function add(parent, tag, className, text) {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (text) node.textContent = text;
+    parent.appendChild(node);
+    return node;
+  }
+
+  // Use CT to choose today, then UTC arithmetic for date-only values across DST.
+  const central = new Intl.DateTimeFormat('sv-SE', {timeZone: 'America/Chicago'});
+  const today = () => central.format(new Date());
+  const label = (date, options) => date.toLocaleDateString('en-US', {timeZone: 'UTC', ...options});
+  const dateKey = date => date.toISOString().slice(0, 10);
+  function itemsFor(date) {
+    const key = dateKey(date);
+    return events.filter(event => event.weekdays
+      ? event.weekdays.includes(date.getUTCDay()) && (!event.month || key.startsWith(event.month))
+      : event.date <= key && key <= (event.end || event.date));
+  }
+
+  const board = add(root, 'div', 'card calendar-board');
+  const bar = add(board, 'div', 'calendar-bar');
+  const previous = add(bar, 'button', 'step', '‹');
+  previous.setAttribute('aria-label', 'Previous month');
+  const heading = add(bar, 'h2', 'month');
+  const next = add(bar, 'button', 'step', '›');
+  next.setAttribute('aria-label', 'Next month');
+  const grid = add(board, 'div', 'dates');
+  const keyRow = add(board, 'div', 'calendar-key');
+  add(keyRow, 'span', 'class-key', 'Class');
+  add(keyRow, 'span', 'event-key', 'Event');
+  const home = add(keyRow, 'button', 'today', 'Today');
+  const details = add(root, 'div', 'day-details');
+  details.setAttribute('aria-live', 'polite');
+
+  function select(day, date, items) {
+    grid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+    day.setAttribute('aria-pressed', 'true');
+    details.replaceChildren();
+    add(details, 'h3', 'day-title', label(date, {weekday:'long', month:'long', day:'numeric'}));
+    if (!items.length) add(details, 'p', 'ev-where', 'Nothing planned for this day.');
+    for (const event of items) {
+      const card = add(details, 'div', 'card ev');
+      card.dataset.date = dateKey(date);
+      const header = add(card, 'div', 'ev-head');
+      const info = add(header, 'div', '');
+      add(info, 'p', 'ev-title', event.title);
+      add(info, 'div', 'ev-when', event.when);
+      add(info, 'div', 'ev-where', event.where);
+      add(header, 'span', 'badge ' + event.kind, event.badge);
+      add(card, 'p', 'ev-line', event.description);
+      if (event.url) add(card, 'a', 'btn-practice', event.action).href = event.url;
+    }
+  }
+
+  let month;
+  function render(target) {
+    const year = target.getUTCFullYear(), index = target.getUTCMonth();
+    month = new Date(Date.UTC(year, index, 1));
+    heading.textContent = label(month, {month:'long', year:'numeric'});
+    grid.replaceChildren();
+    for (const name of ['Su','Mo','Tu','We','Th','Fr','Sa']) add(grid, 'span', 'weekday', name);
+    const current = today();
+    const count = new Date(Date.UTC(year, index + 1, 0)).getUTCDate();
+    for (let n = 1; n <= count; n++) {
+      const date = new Date(Date.UTC(year, index, n));
+      const items = itemsFor(date);
+      const day = add(grid, 'button', 'day', String(n));
+      day.dataset.date = dateKey(date);
+      if (n === 1) day.style.gridColumnStart = month.getUTCDay() + 1;
+      day.setAttribute('aria-pressed', 'false');
+      if (day.dataset.date === current) day.setAttribute('aria-current', 'date');
+      day.setAttribute('aria-label', [label(date, {dateStyle:'full'}), ...items.map(i => i.title)].join(', '));
+      const dots = add(day, 'span', 'dots');
+      for (const item of items) add(dots, 'i', item.weekdays ? 'class-dot' : 'event-dot');
+      day.onclick = () => select(day, date, items);
+      if (n === target.getUTCDate()) select(day, date, items);
+    }
+  }
+  function move(delta) {
+    const first = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + delta, 1));
+    const prefix = dateKey(first).slice(0, 7);
+    const event = events.find(e => e.date?.startsWith(prefix));
+    render(new Date(today().startsWith(prefix) ? today() : event?.date || dateKey(first)));
+  }
+  previous.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  home.onclick = () => render(new Date(today()));
+  home.onclick();
+})();

@@ -52,6 +52,10 @@
     .card,a.door{animation:pop .25s ease-out}
     @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
   }
+  #daily-classical h2{margin-bottom:6px}
+  #daily-classical p{margin:6px 0}
+  #classical-status{font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+  #classical-status.done{color:var(--good)}
   #my-day h2{margin:0;font-size:clamp(1.2rem,5vw,1.55rem)}
   #my-day .day-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   #day-total{background:#fff1cd;color:var(--accent2);border-radius:20px;padding:5px 12px;font-weight:800}
@@ -67,6 +71,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/practice-modern.css">
+<link rel="stylesheet" href="../assets/events-calendar.css">
+<script defer src="../assets/events-calendar.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -83,6 +89,13 @@
       <div class="cell"><div class="num" id="totalAttempts">0</div><div class="lbl">🏁 rounds &amp; tests finished</div></div>
     </div>
   </div>
+
+  <section class="card" id="daily-classical" aria-labelledby="classical-title">
+    <h2 id="classical-title">♟️ Daily Classical</h2>
+    <p>Today I play one rated classical game on Lichess (15+10 or longer).</p>
+    <p id="classical-status" role="status">I need to sync to check today’s game.</p>
+    <a class="backlink" href="../chess.html">Open Chess Journey and tap Sync →</a>
+  </section>
 
   <section class="card" id="my-day" aria-labelledby="day-title">
     <div class="day-head">
@@ -186,7 +199,7 @@
   <div class="card">
     <h2>🚀 My Next Challenge</h2>
     <div class="nextbox" id="nextBox">Finish a round or a test and your next challenge will appear here!</div>
-    <p style="text-align:center;margin-bottom:0"><a class="backlink" href="../calendar/">📅 See all my events &amp; classes →</a></p>
+    <p style="text-align:center;margin-bottom:0"><a class="backlink" href="#calendar">📅 See all my events &amp; classes →</a></p>
   </div>
 
   <div class="card">
@@ -207,8 +220,43 @@
     </table>
     <p style="color:var(--muted);margin-bottom:0">Only time on this website counts — and it all adds up to my Wrapped at the end of the year! 🎁</p>
   </div>
+
+  <section id="calendar" aria-labelledby="calendar-title">
+    <h2 id="calendar-title">📅 My Events &amp; Activities</h2>
+    <div id="events-calendar"></div>
+    <a class="backlink" href="../calendar/">Open full calendar →</a>
+  </section>
 </div>
 
+<script>
+(() => {
+  const status = document.getElementById('classical-status');
+  const unknown = status.textContent;
+  const central = new Intl.DateTimeFormat('sv-SE', {timeZone: 'America/Chicago'});
+  function showDailyClassical() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem('vihaan-chess-sync-v1')); } catch {}
+    const goal = saved?.dailyClassical;
+    const today = central.format(new Date());
+    status.classList.remove('done');
+    status.textContent = unknown;
+    if (goal?.date !== today || !Number.isFinite(Date.parse(saved.at)) ||
+        central.format(new Date(saved.at)) !== today) return;
+    if (goal.done === false) {
+      status.textContent = 'I hadn’t played yet at my last sync.';
+    } else if (goal.done === true) {
+      const outcome = {W: 'I won', D: 'I drew', L: 'I lost'}[goal.result];
+      const opponent = goal.opponent && goal.opponent !== '?' ? ' against ' + goal.opponent : '';
+      status.textContent = '✅ Done! ' + (outcome || 'I played') + opponent + '.';
+      status.classList.add('done');
+    }
+  }
+  showDailyClassical();
+  window.addEventListener('storage', showDailyClassical);
+  window.addEventListener('pageshow', showDailyClassical);
+  document.addEventListener('visibilitychange', showDailyClassical);
+})();
+</script>
 <script src="../assets/activity-log.js"></script>
 <script>
 function J(key, fb) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fb : v; } catch (e) { return fb; } }
