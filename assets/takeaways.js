@@ -55,7 +55,7 @@
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
     } catch {
-      byId('prep-source').textContent = 'I couldn't save this tick. Browser storage is unavailable.';
+      byId('prep-source').textContent = "I couldn't save this tick. Browser storage is unavailable.";
     }
     refresh();
   }
