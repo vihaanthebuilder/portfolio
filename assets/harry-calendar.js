@@ -121,6 +121,8 @@ function takeawayAdvice() {
     : '🪄 Vihaan, ' + count + ' of ' + cards.length + ' takeaways marked done!';
   const next = cards.find(c => c.done !== true);
   if (!next) return progress + ' Brilliant work! Pick your trickiest theme for a calm review.';
+  if (next.puzzles?.length === 0)
+    return progress + '\nNext up — ' + next.title + '. Finish the lesson in the Practice Hub and tick Lesson done to unlock your puzzles!';
   const url = next.puzzles?.[0]?.url;
   const link = /^https:\/\/lichess\.org\/training\/[a-zA-Z0-9_-]+$/.test(url) ? url : 'Find the puzzles in your Practice Hub.';
   const cue = next.done === null ? 'First card without a tick' : 'Next up';
