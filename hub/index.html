@@ -73,14 +73,54 @@
 <link rel="stylesheet" href="../assets/practice-modern.css">
 <link rel="stylesheet" href="../assets/events-calendar.css">
 <script defer src="../assets/events-calendar.js"></script>
+<link rel="stylesheet" href="../assets/takeaways.css">
+<script defer src="../assets/takeaways.js"></script>
 </head>
 <body>
 <div class="wrap">
   <a class="backlink" href="../">← Back to Vihaan's World</a>
   <header class="top">
     <h1>🎯 Practice Hub</h1>
-    <p>Three missions. Pick one, beat your best, climb the ladder!</p>
+    <p>Pick a mission, beat your best, climb the ladder!</p>
   </header>
+
+  <section id="takeaways" aria-labelledby="takeaway-title">
+    <div class="card prep-header">
+      <h2 id="takeaway-title">🏆 Tournament Takeaways</h2>
+      <div class="prep-target">
+        <div><strong id="prep-name"></strong><div id="prep-date"></div></div>
+        <b id="prep-days"></b>
+      </div>
+      <progress id="prep-meter" aria-labelledby="prep-count"></progress>
+      <strong id="prep-count" role="status"></strong>
+      <p>One takeaway a day — 10 puzzles from its theme.</p>
+      <small id="prep-source">Lichess Practice isn’t synced. I can tick my own work on this browser.</small>
+    </div>
+    <div id="takeaway-list"></div>
+    <details class="card prep-map">
+      <summary>📚 All 32 Lichess Practice exercises</summary>
+      <div id="prep-chapters"></div>
+      <a class="backlink" href="https://lichess.org/training/themes">All puzzle themes ↗</a>
+    </details>
+  </section>
+
+  <section class="card" id="daily-classical" aria-labelledby="classical-title">
+    <h2 id="classical-title">♟️ Daily Classical</h2>
+    <p>Today I play one rated classical game on Lichess (15+10 or longer).</p>
+    <p id="classical-status" role="status">I need to sync to check today’s game.</p>
+    <a class="backlink" href="../chess.html">Open Chess Journey and tap Sync →</a>
+  </section>
+
+  <section id="calendar" aria-labelledby="calendar-title">
+    <h2 id="calendar-title">📅 My Events &amp; Activities</h2>
+    <div id="events-calendar"></div>
+    <a class="backlink" href="../calendar/">Open full calendar →</a>
+  </section>
+
+  <section class="card" id="mastered" aria-labelledby="mastered-title">
+    <h2 id="mastered-title">🏅 Mastered</h2>
+    <div id="mastered-history"></div>
+  </section>
 
   <div class="card">
     <div class="streak">
@@ -89,13 +129,6 @@
       <div class="cell"><div class="num" id="totalAttempts">0</div><div class="lbl">🏁 rounds &amp; tests finished</div></div>
     </div>
   </div>
-
-  <section class="card" id="daily-classical" aria-labelledby="classical-title">
-    <h2 id="classical-title">♟️ Daily Classical</h2>
-    <p>Today I play one rated classical game on Lichess (15+10 or longer).</p>
-    <p id="classical-status" role="status">I need to sync to check today’s game.</p>
-    <a class="backlink" href="../chess.html">Open Chess Journey and tap Sync →</a>
-  </section>
 
   <section class="card" id="my-day" aria-labelledby="day-title">
     <div class="day-head">
@@ -220,12 +253,6 @@
     </table>
     <p style="color:var(--muted);margin-bottom:0">Only time on this website counts — and it all adds up to my Wrapped at the end of the year! 🎁</p>
   </div>
-
-  <section id="calendar" aria-labelledby="calendar-title">
-    <h2 id="calendar-title">📅 My Events &amp; Activities</h2>
-    <div id="events-calendar"></div>
-    <a class="backlink" href="../calendar/">Open full calendar →</a>
-  </section>
 </div>
 
 <script>
