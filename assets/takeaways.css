@@ -19,9 +19,9 @@
 .prep-links a,.prep-checks label{display:inline-flex;align-items:center;min-height:44px;padding:8px 11px;
   border-radius:12px;font-size:.93rem;font-weight:700;overflow-wrap:anywhere}
 .prep-links a{background:#edf5ff;color:#164f84;text-decoration:none}
-.takeaway .prep-links:first-of-type a{background:#216845;color:#fff}
-.prep-links a:hover{text-decoration:underline}
-.prep-checks{margin-top:auto;padding-top:16px;align-items:stretch}
+#takeaway-list .prep-links a[href*="/training/"]{background:#216845;color:#fff}
+.prep-links a[href]:hover{text-decoration:underline}
+.prep-checks{padding-top:6px;align-items:stretch}
 .prep-checks label{flex:1 1 120px;gap:6px;cursor:pointer;background:#faf6ed;padding:7px 8px}
 .prep-checks input{margin:0;flex:0 0 20px;width:20px;height:20px;accent-color:var(--good)}
 .prep-checks small{display:block;color:var(--good)}
@@ -31,3 +31,11 @@
 .prep-record{flex:0 0 min(100%,290px);padding:12px;background:#fff7e4;border-radius:14px;color:var(--ink)}
 .prep-record small,.prep-record span{display:block;margin-top:4px}
 .prep-record span{color:var(--good);font-weight:700}
+
+#takeaway-list .current{border-color:#ef9b37}
+#takeaway-list .locked{background:#f7f4ed}
+.prep-status{margin-top:10px;color:var(--good);font-size:.93rem}
+.locked .prep-status{color:var(--muted)}
+.prep-links a[href]::after{content:" ↗";margin-left:4px}
+#takeaways a[aria-disabled=true],.prep-checks label:has(:disabled){background:#ece8df;color:#665f54;cursor:not-allowed;text-decoration:none}
+#takeaways a[aria-disabled=true]::before{content:"🔒";font-size:.8em;margin-right:5px}

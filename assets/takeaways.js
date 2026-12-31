@@ -1,7 +1,7 @@
 // The calendar owns the events, lessons and shared completion rules used by Harry.
 (() => {
   const {events, today, label, practice} = window.vihaanCalendar;
-  const {takeaways, chapters, storageKey, readProgress, requirements, done} = practice;
+  const {takeaways, chapters, storageKey, readProgress, requirements, ladder} = practice;
   const byId = id => document.getElementById(id);
   const tournaments = events.filter(e => e.date && !e.contest).sort((a,b) => a.date.localeCompare(b.date));
   const hourCT = new Intl.DateTimeFormat('en-US', {
@@ -25,20 +25,32 @@
     return el;
   }
   function link(parent, item) {
-    add(parent, 'a', item.title + ' ↗').href = item.url;
+    const anchor = add(parent, 'a', item.title);
+    return enabled => {
+      if (enabled) {
+        anchor.href = item.url;
+        anchor.removeAttribute('aria-disabled');
+      } else {
+        anchor.removeAttribute('href');
+        anchor.setAttribute('aria-disabled', 'true');
+      }
+    };
   }
 
   // Save only explicit changes. Following a link or loading a game never earns a tick.
   function change(card, key, checked) {
     const state = readProgress();
+    const step = ladder(state).find(row => row.card === card);
+    if (step.locked || (key === 'puzzles' && !step.puzzlesOpen)) return refresh();
     const event = target();
     const marks = state.ticks[card.id] ||= {};
     marks[key] = checked;
     if (event) {
       // Only the active cycle is editable. Past achievements survive later unchecks.
       const cycle = state.history[event.date] ||= {title:event.title, date:event.date, items:{}};
-      if (done(card, state)) cycle.items[card.id] = card.title;
-      else delete cycle.items[card.id];
+      if (ladder(state).some(row => row.card === card && row.complete === true)) {
+        cycle.items[card.id] = card.title;
+      } else delete cycle.items[card.id];
     }
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
@@ -54,14 +66,13 @@
     add(title, 'span', String(index + 1));
     title.append(card.title);
     add(box, 'p', card.lesson);
-    for (const [caption, links] of [['Practice it', card.puzzles], ['Learn it once', card.chapters]]) {
-      if (!links.length) continue;
-      add(box, 'h4', caption);
-      const row = add(box, 'div', '', 'prep-links');
-      links.forEach(item => link(row, item));
-    }
-    const checks = add(box, 'div', '', 'prep-checks');
+    const message = add(box, 'strong', '', 'prep-status');
     const controls = requirements(card).map(key => {
+      const lesson = key === 'lesson';
+      add(box, 'h4', lesson ? 'Learn it once' : 'Practice it');
+      const row = add(box, 'div', '', 'prep-links');
+      const links = (lesson ? card.chapters : card.puzzles).map(item => link(row, item));
+      const checks = add(box, 'div', '', 'prep-checks');
       const wrap = add(checks, 'label');
       const input = add(wrap, 'input');
       input.type = 'checkbox';
@@ -70,19 +81,22 @@
       const caption = add(wrap, 'span', text);
       const source = add(caption, 'small');
       input.addEventListener('change', () => change(card, key, input.checked));
-      return {key, input, source};
+      return {key, input, source, links};
     });
-    return {card, box, controls};
+    return {box, message, controls};
   });
 
   const map = byId('prep-chapters');
   const sections = new Map();
+  const mapLinks = new Map();
+  const themes = byId('all-themes');
+  const themesUrl = 'https://lichess.org/training/themes';
   for (const chapter of chapters) {
     if (!sections.has(chapter.section)) {
       add(map, 'h3', chapter.section.replaceAll('-', ' '));
       sections.set(chapter.section, add(map, 'div', '', 'prep-links'));
     }
-    link(sections.get(chapter.section), chapter);
+    mapLinks.set(chapter, link(sections.get(chapter.section), chapter));
   }
 
   function refresh() {
@@ -92,16 +106,32 @@
     byId('prep-name').textContent = event ? event.title : 'More tournaments to come';
     byId('prep-date').textContent = event ? dateLabel(event) : '';
     byId('prep-days').textContent = !event ? '' : days <= 0 ? 'Today' : days === 1 ? '1 day left' : days + ' days left';
-    let count = 0;
-    for (const {card, box, controls} of views) {
-      const ready = done(card, state) === true;
-      if (ready) count++;
+    const steps = ladder(state);
+    const count = steps.filter(step => step.complete === true).length;
+    const openChapters = new Set();
+    steps.forEach(({card, locked, complete, puzzlesOpen}, index) => {
+      const {box, message, controls} = views[index];
+      const ready = complete === true;
       box.classList.toggle('ready', ready);
-      for (const {key, input, source} of controls) {
-        input.checked = state.ticks[card.id]?.[key] === true;
+      box.classList.toggle('locked', locked);
+      box.classList.toggle('current', !locked && !ready);
+      message.textContent = locked ? '🔒 Finish the one above first.' : ready ? '✓ Ready' :
+        puzzlesOpen ? 'My turn · Try 10 puzzles' : 'My turn · Finish the lesson first.';
+      if (!locked) card.chapters.forEach(chapter => openChapters.add(chapter));
+      for (const {key, input, source, links} of controls) {
+        const enabled = key === 'lesson' ? !locked : puzzlesOpen;
+        links.forEach(setEnabled => setEnabled(enabled));
+        input.disabled = !enabled;
+        input.checked = enabled && state.ticks[card.id]?.[key] === true;
         source.textContent = input.checked ? 'my tick' : '';
       }
-    }
+    });
+    // The full map must not offer a second path to a locked lesson.
+    const finished = count === steps.length;
+    for (const [chapter, enable] of mapLinks) enable(finished || openChapters.has(chapter));
+    if (finished) themes.href = themesUrl;
+    else themes.removeAttribute('href');
+    themes.setAttribute('aria-disabled', String(!finished));
     byId('prep-meter').max = views.length;
     byId('prep-meter').value = count;
     byId('prep-count').textContent = count + ' of ' + views.length + ' takeaways ready';

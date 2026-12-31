@@ -213,7 +213,7 @@
     pawnEndgame: 'Pawn endgame',
     endgame: 'Endgame',
   };
-  // Prepend post-tournament cards here. Keep IDs stable across edits and reordering.
+  // Append post-tournament cards at the END of this array. Keep IDs stable across edits and reordering.
   const takeaways = [
     {
       id: 'mate', title: "See the mate coming",
@@ -297,19 +297,31 @@
     if (!ticks) return null;
     return requirements(card).every(key => ticks[key] === true);
   }
+  // Only a contiguous completed prefix counts. Keep prior work saved when
+  // an earlier tick is corrected, but gate it until the gap is closed.
+  function ladder(state) {
+    let blocked = false;
+    return takeaways.map(card => {
+      const locked = blocked;
+      const complete = locked ? null : done(card, state);
+      const puzzlesOpen = !locked && (!card.chapters.length || state.ticks[card.id]?.lesson === true);
+      if (complete !== true) blocked = true;
+      return {card, locked, complete, puzzlesOpen};
+    });
+  }
   // Harry loads this file without the calendar or Hub DOM. Read fresh on every query.
   window.vihaanTakeaways = {
     read() {
       const state = readProgress();
-      return takeaways.map(card => ({
-        title: card.title, done: done(card, state),
-        puzzles: card.puzzles.map(({url}) => ({url}))
+      return ladder(state).map(({card, complete, puzzlesOpen}) => ({
+        title: card.title, done: complete,
+        puzzles: puzzlesOpen ? card.puzzles.map(({url}) => ({url})) : []
       }));
     }
   };
 
   if (document.getElementById('takeaway-list')) {
-    window.vihaanCalendar.practice = {takeaways, chapters, storageKey, readProgress, requirements, done};
+    window.vihaanCalendar.practice = {takeaways, chapters, storageKey, readProgress, requirements, ladder};
   }
   if (!root) return;
 
