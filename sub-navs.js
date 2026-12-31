@@ -42,6 +42,9 @@
       hubTab.classList.add('is-current');
     }
     host.append(hubTab);
+    const calendarTab = make('a', 'subnav-trigger subnav-direct', '📅 Calendar');
+    calendarTab.href = 'calendar/index.html';
+    host.append(calendarTab);
     groups.forEach((group, index) => {
       const id = `subnav-menu-${setId}-${index}`;
       const section = make('div', 'subnav-group');

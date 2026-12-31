@@ -271,9 +271,29 @@ function parseGames(pgn){
     const clocks=[...block.matchAll(/\[%clk (\d+):(\d+):([0-9.]+)\]/g)].map(m=>Number(m[1])*3600+Number(m[2])*60+Number(m[3]));
     const his=clocks.filter((_,i)=>(i%2===0)===meWhite);
     const times=[]; for(let i=1;i<his.length;i++){ const t=his[i-1]-his[i]+inc; if(t>=0)times.push(t); }
-    games.push({date, res:result==='1/2-1/2'?'D':((result==='1-0')===meWhite?'W':'L'), times});
+    const event=tag('Event');
+    // The existing export is classical only. Compare different clocks using
+    // the estimated duration of a 40-move game, including the increment.
+    const clock=/^(\d+)\+(\d+)$/.exec(tc);
+    const duration=clock ? Number(clock[1])+40*Number(clock[2]) : null;
+    // Tournament PGNs can use the tournament name instead of “Rated classical game”.
+    const rated=/^Rated\b/i.test(event) || /^[+-]?\d+$/.test(tag(meWhite?'WhiteRatingDiff':'BlackRatingDiff'));
+    const qualifies=/^Casual\b/i.test(event) ? false :
+      !rated || duration===null ? null : duration>=900+40*10;
+    const opponent=tag(meWhite?'Black':'White');
+    games.push({date, qualifies, opponent, res:result==='1/2-1/2'?'D':((result==='1-0')===meWhite?'W':'L'), times});
   }
   return games;
+}
+
+// Keep this separate from daily grades, which include casual games.
+function dailyClassical(games, at){
+  const date=ctDate(at);
+  const today=games.filter(game=>game.date===date);
+  const game=today.find(game=>game.qualifies);
+  if(game) return {date, done:true, result:game.res, opponent:game.opponent};
+  if(today.some(game=>game.qualifies==null)) return {date, done:null};
+  return {date, done:false};
 }
 
 function rowsFromGames(games){
@@ -372,7 +392,8 @@ async function doSync(){
     refreshWeek(games);
     const rating=prof.perfs&&prof.perfs.classical?prof.perfs.classical.rating:null;
     applyRating(rating);
-    const saved={at:new Date().toISOString(),days:dailyGrades,week:weekStats[0],lichess:rating};
+    const at=new Date().toISOString();
+    const saved={at,days:dailyGrades,week:weekStats[0],lichess:rating,dailyClassical:dailyClassical(games,at)};
     try{ localStorage.setItem(SYNC_KEY,JSON.stringify(saved)); }catch{}
     rerenderDays();
     setNotes(stampText(saved.at));
