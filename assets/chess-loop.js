@@ -88,13 +88,16 @@ const dailyGrades = [
   { date:'2026-12-25', games:4, W:1, D:2, L:1, moves:147, avg_s:22.9, median_s:17.0, grab_pct:4, grade:'B' },
   { date:'2026-12-27', games:3, W:3, D:0, L:0, moves:94, avg_s:24.6, median_s:19.5, grab_pct:0, grade:'B' },
   { date:'2026-12-28', games:5, W:3, D:0, L:2, moves:166, avg_s:25.6, median_s:21.0, grab_pct:1, grade:'B' },
-  { date:'2026-12-29', games:2, W:1, D:0, L:1, moves:74, avg_s:22.3, median_s:15.0, grab_pct:8, grade:'B' }
+  { date:'2026-12-29', games:2, W:1, D:0, L:1, moves:74, avg_s:22.3, median_s:15.0, grab_pct:8, grade:'B' },
+  { date:'2026-12-30', games:3, W:1, D:0, L:2, moves:155, avg_s:15.2, median_s:7, grab_pct:37, grade:'B-' }
 ];
 
 // Pooled median and grab rate: A needs ≥25s and ≤10%, C means <15s or >25%.
 // Two or more C days pull a B week down to B−.
 const weekStats=[
- { id:'w-dec22', label:'This Week', range:'Dec 22–29', games:30, W:13, D:3, L:14, moves:911, avg_s:23.0, median_s:17.0, grab_pct:8, grade:'B−',
+ { id:'w-dec30', label:'This Week', range:'Dec 30', ...dailyGrades.find(row=>row.date==='2026-12-30'),
+   note:'My model game was Game 3. I used my clock and fought all the way to mate!', days:['2026-12-30'] },
+ { id:'w-dec22', label:'Dec 22–29', range:'Dec 22–29', games:30, W:13, D:3, L:14, moves:911, avg_s:23.0, median_s:17.0, grab_pct:8, grade:'B−',
    note:'Two too-fast days (Dec 22 & 23) pulled my grade down a notch. I finished the week strong — Dec 29 brought a win AND a brave fight! 💪',
    days:['2026-12-22','2026-12-23','2026-12-24','2026-12-25','2026-12-26','2026-12-27','2026-12-28','2026-12-29'] },
  { id:'w-dec15', label:'Dec 15–21', range:'Dec 15–21', games:31, W:21, D:2, L:8, moves:1061, avg_s:22.4, median_s:16.0, grab_pct:12, grade:'B',
@@ -135,7 +138,7 @@ function dayCard(date){
     <span class="tl-dot">💤</span><article class="tl-card"><strong>${label}</strong>
     <p>💤 Rest day — no games. Recharging! 🔋</p></article></div>`;
   const {grade,games,W,D,L,avg_s,median_s,grab_pct}=dailyGrades.find(row=>row.date===date);
-  return `<div class="tl-row" style="--grade:var(--grade-${grade})">
+  return `<div class="tl-row" style="--grade:var(--grade-${grade[0]})">
     <span class="tl-dot">${grade}</span>
     <article class="tl-card">
       <header><strong>${label}</strong><span class="grade-chip">Grade ${grade}</span></header>
@@ -143,7 +146,7 @@ function dayCard(date){
       <p>⏱️ Thinking time: about <b>${Math.round(avg_s)} seconds</b> a move · my usual move: <b>${median_s} seconds</b></p>
       ${thinkingBar(median_s)}
       <small>⚡ Grab moves (under 5 sec): ${grab_pct}%</small>
-      ${date==='2026-12-29'?'<p style="margin-top:10px"><a href="#last-game-review">📖 Read the full story of my last game ↓</a></p>':''}
+      ${date==='2026-12-29'?'<p style="margin-top:10px"><a href="#last-game-review">📖 Read the full story of this game ↓</a></p>':''}
     </article>
   </div>`;
 }
@@ -168,7 +171,7 @@ function renderDayTimeline(){
     button.addEventListener('click',()=>selectWeek(id));
     filter.append(button);
   }
-  selectWeek('w-dec22');
+  selectWeek(weekStats[0].id);
 }
 
 renderDayTimeline();
@@ -207,7 +210,7 @@ function renderGradeGraph(){
     const {date,grade,games,W,D,L,median_s,grab_pct}=row;
     const label=new Date(date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
     const stats=[`Games: ${games} · W${W} D${D} L${L}`,`Thinking time (median): ${median_s.toFixed(1)}s per move`,`Grab moves: ${grab_pct}%`];
-    const color=colors[grade];
+    const color=colors[grade[0]];
     const attrs=`data-day="${day}" aria-label="${label}, grade ${grade}, ${stats.join(', ')}"`;
     cards[day]=`<strong>${label} <span class="grade-chip" style="--grade:${color}">${grade}</span></strong>`+stats.map(s=>`<span>${s}</span>`).join('');
     chips+=`<button type="button" class="grade-chip" style="--grade:${color}" ${attrs}><span class="chip-day">${day}</span><span class="chip-dot">${grade}</span></button>`;
@@ -296,6 +299,8 @@ function mergeDayRows(newRows){
     const old=map.get(row.date);
     // An unchanged day keeps its baked row — a grade earned by a repeated
     // lesson (Dec 22's C) is not in the clocks and must not be recomputed away.
+    // The tournament report includes first moves that the clock sync omits.
+    if(old && row.date==='2026-12-30' && row.games<=3) continue;
     if(old&&old.games===row.games&&old.W===row.W&&old.D===row.D&&old.L===row.L&&old.moves===row.moves) continue;
     const clean={...row}; delete clean._times; map.set(row.date,clean);
   }
@@ -305,13 +310,13 @@ function mergeDayRows(newRows){
 
 function refreshWeek(games){
   const week=weekStats[0];
-  const extra=[...new Set(games.map(g=>g.date))].filter(d=>d>'2026-12-28'&&!week.days.includes(d)).sort();
+  const extra=[...new Set(games.map(g=>g.date))].filter(d=>d>week.days[0]&&!week.days.includes(d)).sort();
   if(extra.length){
     week.days=[...week.days,...extra].sort();
-    week.range='Dec 22–'+new Date(extra[extra.length-1]+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+    week.range='Dec 30–'+new Date(extra[extra.length-1]+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
   }
   const inWeek=games.filter(g=>week.days.includes(g.date));
-  if(!inWeek.length) return;
+  if(!inWeek.length || (week.days.length===1 && inWeek.length<=3)) return;
   const times=inWeek.flatMap(g=>g.times);
   week.games=inWeek.length;
   week.W=inWeek.filter(g=>g.res==='W').length;
@@ -346,7 +351,7 @@ function applyStoredSync(){
   try{ saved=JSON.parse(localStorage.getItem(SYNC_KEY)||'null'); }catch{}
   if(!saved) return;
   if(Array.isArray(saved.days)) mergeDayRows(saved.days.map(d=>({...d,_times:[]})));
-  if(saved.week) Object.assign(weekStats[0],saved.week);
+  if(saved.week?.id===weekStats[0].id) Object.assign(weekStats[0],saved.week);
   applyRating(saved.lichess);
   rerenderDays();
   if(saved.at) setNotes(stampText(saved.at));
