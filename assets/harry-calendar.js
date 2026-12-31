@@ -7,12 +7,16 @@ window.harryCalendarReply = function (text) {
     return 'Ask Papa. Never share passwords or personal information here. I can’t access Papa’s chats or accounts.';
   if (/\b(pay(?! attention)|paying|payment|buy|money|credit card|fee|fees|purchase)\b|\$/.test(q))
     return /deer creek|okc|otb|in.person|jenks/.test(q) ? paid : 'Ask Papa. Only Papa can register and pay for paid events.';
+  const practice = /\btakeaways?\b/.test(q) ||
+    /\bwhat (?:should|can|do) i (?:practice|practise|train)(?: today| next)?[?!. ]*$/.test(q) ||
+    /\bready for (?:my |the |a |next |upcoming |chess )*tournament\b/.test(q);
   const cal = window.vihaanCalendar;
+  if (practice && !cal) return 'My calendar isn’t available right now. Let’s check the Practice Hub together, Vihaan!';
   if (!cal) return /join|register|tournament|arena|swiss|class\b|calendar/.test(q) ? papa : null;
   const {events, teams, today, label} = cal;
   if (/lone\s?wolf|4545|slow chess league|30\s*\+\s*30 club/.test(q)) return papa;
   const team = teams.find(t => [t.name, ...(t.aliases || [])].some(n => q.includes(n.toLowerCase())));
-  if (!team && !/\b(team|teams|join|sign up|signup|registration|dmv|rapid|open action|register\w*|enter|swiss\w*|arenas?|tournaments?|events?|calendar|classes|class|upstep|deer creek|okc|otb|jenks|scholastic|january action|play next|next game|math kangaroo)\b/.test(q)) return null;
+  if (!practice && !team && !/\b(team|teams|join|sign up|signup|registration|dmv|rapid|open action|register\w*|enter|swiss\w*|arenas?|tournaments?|events?|calendar|classes|class|upstep|deer creek|okc|otb|jenks|scholastic|january action|play next|next game|math kangaroo)\b/.test(q)) return null;
   if (/join (?:me|for me)|sign me up|register me|for me\b|random team|https?:|www\./.test(q))
     return /deer creek|okc|jenks|otb/.test(q) ? paid : papa;
   const day = today();
@@ -36,6 +40,17 @@ window.harryCalendarReply = function (text) {
   dated.sort((a,b) => a.date.localeCompare(b.date));
   const date = d => label(new Date(d), {month:'short',day:'numeric',year:'numeric'});
   const summary = e => date(e.date) + (e.end ? ' – ' + date(e.end) : '') + ' · ' + e.title + ' · ' + e.badge;
+  const next = dated.find(e => e.title.includes('♟') && (e.kind === 'reg' || e.badge.startsWith('Open')));
+  if (practice && !/deer creek|okc|otb|jenks|in.person/.test(q)) {
+    let countdown = 'I don’t see an open or registered chess tournament yet.';
+    if (next) {
+      // Both are Central calendar dates. UTC midnight arithmetic avoids DST offsets.
+      const days = Math.max(0, (Date.parse(next.date) - Date.parse(day)) / 86400000);
+      const left = days === 0 ? 'Today' : days === 1 ? '1 day left' : days + ' days left';
+      countdown = left + ' · ' + summary(next);
+    }
+    return takeawayAdvice() + '\n' + countdown;
+  }
   const title = e => e.title.replace(/^[^a-z]+/i,'').toLowerCase();
   const requestedDate = q.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (\d{1,2})\b/);
   const matchesDate = e => !requestedDate || date(e.date).toLowerCase().startsWith(requestedDate[1] + ' ' + Number(requestedDate[2]) + ',');
@@ -84,7 +99,6 @@ window.harryCalendarReply = function (text) {
       '3. Finish your game first. Tap Pause to stop getting games. Tap Join to play again, or leave while paused.'].join('\n');
   }
   if (/play next|next (game|tournament)/.test(q)) {
-    const next = dated.find(e => e.title.includes('♟') && (e.kind === 'reg' || e.badge.startsWith('Open')));
     return next ? summary(next) + '\n' + next.when + ' · ' + next.where : 'Ask Papa what to play next.';
   }
   if (/tournaments|events|calendar|coming up/.test(q) && !/join|enter|sign up/.test(q))
@@ -93,3 +107,22 @@ window.harryCalendarReply = function (text) {
   if (named && named.kind === 'reg') return summary(named);
   return papa;
 };
+
+// Read the Practice Hub's ordered cards on every question. Never infer a
+// completed takeaway from a rating, an opened link or a missing record.
+function takeawayAdvice() {
+  const unknown = '🪄 Vihaan, I can’t see your Takeaways progress yet. While we wait, try spotting checks, captures and threats before each move!';
+  let cards;
+  try { cards = window.vihaanTakeaways?.read(); } catch { return unknown; }
+  if (!Array.isArray(cards) || !cards.length || cards.some(c => !c?.title || ![true, false, null].includes(c.done))) return unknown;
+  const count = cards.filter(c => c.done === true).length;
+  const progress = cards.every(c => c.done === null)
+    ? '🪄 Vihaan, I can see the practice list, but no progress is recorded yet.'
+    : '🪄 Vihaan, ' + count + ' of ' + cards.length + ' takeaways marked done!';
+  const next = cards.find(c => c.done !== true);
+  if (!next) return progress + ' Brilliant work! Pick your trickiest theme for a calm review.';
+  const url = next.puzzles?.[0]?.url;
+  const link = /^https:\/\/lichess\.org\/training\/[a-zA-Z0-9_-]+$/.test(url) ? url : 'Find the puzzles in your Practice Hub.';
+  const cue = next.done === null ? 'First card without a tick' : 'Next up';
+  return progress + '\n' + cue + ' — ' + next.title + '. Try 10 puzzles, one careful move at a time!\n' + link;
+}
