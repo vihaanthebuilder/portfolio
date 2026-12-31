@@ -45,13 +45,24 @@
       description: "Hindi class with Ms Ankita — 30 minutes of Hindi practice."
     },
     {
+      date: "2026-12-23",
+      title: "♟️ December Action Showdown",
+      when: "5:00–8:00 PM CT",
+      where: "Online chess on Lichess — play from home",
+      badge: "Result",
+      kind: "past",
+      description: "A big online tournament to finish the year. I played 3 games.",
+      performance: 1459, score: "1/3"
+    },
+    {
       date: "2026-12-30", finishCT: 20,
       title: "♟️ DMV Year-End Action Tournament",
       when: "5:00–8:00 PM CT",
       where: "Online chess on Lichess — play from home",
       badge: "Registered",
       kind: "reg", registration: "DMV",
-      description: "A big online chess tournament to finish the year. I'm already entered — time to play!"
+      description: "A big online chess tournament to finish the year. I'm already entered — time to play!",
+      performance: 1463, score: "1/3"
     },
     arena("2027-01-01", "♟️ Monthly Classical Arena", "11:00 AM–5:00 PM CT (6 hours)", "https://lichess.org/tournament/5VKo2BtQ", 17),
     {

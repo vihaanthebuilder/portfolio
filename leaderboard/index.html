@@ -31,13 +31,6 @@
   .bar.blue .fill{background:linear-gradient(90deg,#64b5f6,#1565c0)}
   .empty{font-size:1.08rem;font-weight:700;background:#fff8ec;border:3px dashed var(--soft);
          border-radius:16px;padding:14px 16px;text-align:center;margin-top:10px}
-  .race{margin-top:14px}
-  .race-row{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:800}
-  .race-row .who{flex:0 0 152px}
-  .race-row .bar{flex:1;margin-top:0}
-  .race-row .gain{flex:0 0 52px;text-align:right;color:var(--accent)}
-  .race-row.me{background:#ffe9c9;border:2px solid var(--accent);border-radius:12px;padding:4px 8px}
-  .race-row.me .who::after{content:" ⭐ YOU";color:var(--accent);font-size:.8rem;white-space:nowrap}
   .statrow{display:flex;gap:14px;flex-wrap:wrap;text-align:center;margin-top:6px}
   .statrow .cell{flex:1;min-width:130px;background:#fff8ec;border:3px solid var(--soft);border-radius:16px;padding:12px}
   .statrow .num{font-size:1.9rem;font-weight:900;color:var(--accent)}
@@ -50,7 +43,23 @@
   a.door h2{margin:0 0 2px;font-size:1.6rem}
   a.door .hook{font-size:1.08rem}
   a.door .go{margin-left:auto;font-size:1.8rem;color:var(--accent);flex:0 0 auto}
-  .momnote{color:var(--muted);font-size:.92rem;text-align:center;margin-top:22px}
+
+  /* ---- Tab styles ---- */
+  .tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:3px solid var(--line);padding-bottom:0}
+  .tab-btn{font:inherit;font-weight:800;font-size:.95rem;border:none;background:var(--chip);
+           color:var(--muted);border-radius:12px;padding:8px 16px;cursor:pointer}
+  .tab-btn.on{background:var(--accent);color:#fff}
+  .tab-panel{display:none}.tab-panel.on{display:block}
+
+  /* ---- Tournament rows ---- */
+  .tourney-row{display:flex;align-items:center;gap:10px;padding:12px;border:2px solid var(--line);border-radius:14px;margin-bottom:8px;background:#fff;font-weight:700}
+  .tourney-row .rank{font-size:1.4rem;font-weight:900;color:var(--accent);flex:0 0 36px;text-align:center}
+  .tourney-row .info{flex:1}.tourney-row .info .name{font-size:1rem;font-weight:800}
+  .tourney-row .info .date{font-size:.82rem;color:var(--muted)}
+  .tourney-row .perf{font-size:1.3rem;font-weight:900;color:var(--accent);white-space:nowrap;text-align:right}
+  .tourney-row .perf small{display:block;font-size:.65rem;font-weight:700;color:var(--muted)}
+  .tourney-row:first-child{border-color:var(--accent);background:#fff8ec}
+
   @media (prefers-reduced-motion: no-preference){
     .card,a.door{animation:pop .25s ease-out}
     @keyframes pop{from{transform:scale(.985);opacity:.4}to{transform:scale(1);opacity:1}}
@@ -66,68 +75,34 @@
     <p>Your only rival: yesterday's Vihaan.</p>
   </header>
 
-  <!-- ♟ CHESS -->
+  <!-- 3 Tabs: Tournaments | Maths | Spelling Bee -->
   <div class="card">
-    <h2>♟️ Chess Records</h2>
-    <p class="why">My ratings and my biggest chess day ever. The bars show how close I am to each target!</p>
+    <div class="tabs" id="tabBar">
+      <button class="tab-btn on" data-tab="tournaments">🏆 Tournaments</button>
+      <button class="tab-btn" data-tab="maths">🦘 Maths</button>
+      <button class="tab-btn" data-tab="spelling">🐝 Spelling Bee</button>
+    </div>
 
-    <div class="rec"><span class="rname">US Chess · Regular</span><span class="rbest">810</span><span class="rtarget">🎯 target 900</span></div>
-    <div class="bar"><div class="fill" style="width:90%"></div></div>
+    <!-- Tab 1: Tournaments -->
+    <div class="tab-panel on" id="panel-tournaments">
+      <p class="why">My tournament performances — sorted best first. Each row shows the date, event name, score, and performance rating.</p>
+      <div id="tournamentList"></div>
+    </div>
 
-    <div class="rec"><span class="rname">US Chess · Quick</span><span class="rbest">817</span><span class="rtarget">🎯 target 900</span></div>
-    <div class="bar"><div class="fill" style="width:91%"></div></div>
+    <!-- Tab 2: Maths -->
+    <div class="tab-panel" id="panel-maths">
+      <p class="why">My best Kangaroo scores — sorted best first. Future attempts append as data.</p>
+      <div id="mathList"></div>
+    </div>
 
-    <div class="rec"><span class="rname">US Chess · Online-Regular</span><span class="rbest">782</span><span class="rtarget">🎯 target 900</span></div>
-    <div class="bar"><div class="fill" style="width:87%"></div></div>
-
-    <div class="rec"><span class="rname">Lichess · Classical</span><span class="rbest" id="liClassical">1611</span><span class="rtarget">🎯 next stop 1700</span></div>
-    <div class="bar blue"><div class="fill" id="liClassicalBar" style="width:95%"></div></div>
-
-    <div class="rec"><span class="rname">⭐ Best Tournament Performance</span><span class="rbest">1759</span><span class="rtarget">🎯 next stop 1800</span></div>
-    <div class="bar green"><div class="fill" style="width:98%"></div></div>
-    <p class="why" style="margin-top:6px">DMV Ice-Cold Scholastic · Dec 19, 2026 · 3 wins out of 4!</p>
-
-    <div class="race">
-      <h3 style="margin-bottom:2px">🏁 The Great Race — who climbed most in 2026?</h3>
-      <div class="race-row"><span class="who">🏁 Sanjay</span><div class="bar"><div class="fill" style="width:100%"></div></div><span class="gain">+469</span></div>
-      <div class="race-row me"><span class="who">♟️ Vihaan</span><div class="bar"><div class="fill" style="width:56%"></div></div><span class="gain">+264</span></div>
-      <div class="race-row"><span class="who">Kanishk</span><div class="bar"><div class="fill" style="width:28%"></div></div><span class="gain">+131</span></div>
-      <div class="race-row"><span class="who">Ishaan</span><div class="bar"><div class="fill" style="width:22%"></div></div><span class="gain">+101</span></div>
+    <!-- Tab 3: Spelling Bee -->
+    <div class="tab-panel" id="panel-spelling">
+      <p class="why">My spelling rounds — honest, never invented.</p>
+      <div id="spellingList"></div>
     </div>
   </div>
 
-  <!-- 🦘 MATH -->
-  <div class="card">
-    <h2>🦘 Math Records</h2>
-    <p class="why">My best Kangaroo scores. First place needs a giant score — that's the fun part!</p>
-    <div id="mathBody"></div>
-  </div>
-
-  <!-- 🐝 SPELLING -->
-  <div class="card">
-    <h2>🐝 Spelling Records</h2>
-    <p class="why">My best spelling rounds. A perfect round is 10 out of 10!</p>
-    <div id="spellBody"></div>
-  </div>
-
-  <!-- 🧩 MISTAKE PUZZLES (only shows when the Studio answers) -->
-  <div class="card" id="puzzleCard" style="display:none">
-    <h2>🧩 Mistake Puzzles</h2>
-    <p class="why">Puzzles made from my own chess mistakes — find the better move!</p>
-    <div class="rec"><span class="rname">Puzzles solved</span><span class="rbest" id="pzSolved">0</span><span class="rtarget" id="pzTarget"></span></div>
-    <div class="bar green"><div class="fill" id="pzBar" style="width:0%"></div></div>
-    <a class="door" href="http://AIs-Mac-Studio.local:8378/puzzles" style="margin-bottom:0">
-      <span class="dic">🧩</span>
-      <span>
-        <h2>Play Mistake Puzzles</h2>
-        <span class="hook" id="pzHook">Solve the positions where I went wrong!</span>
-      </span>
-      <span class="go">▶</span>
-    </a>
-    <p class="why" style="margin-top:8px">🏠 Works at home, on our own network.</p>
-  </div>
-
-  <!-- 🔥 PRACTICE -->
+  <!-- Practice Power (read from activity log) -->
   <div class="card">
     <h2>🔥 Practice Power</h2>
     <p class="why">Showing up is the superpower. These numbers grow every time I practise!</p>
@@ -136,173 +111,167 @@
       <div class="cell"><div class="num" id="weekMins">0</div><div class="lbl">⏱️ practice minutes this week<br>🎯 target: 150</div></div>
       <div class="cell"><div class="num" id="totalAttempts">0</div><div class="lbl">🏁 rounds &amp; tests finished<br>🎯 every finish counts!</div></div>
     </div>
-    <div class="rec"><span class="rname">🔥 Streak bar</span><span class="rbest" id="streakBest">0 / 7</span><span class="rtarget">days in a row</span></div>
-    <div class="bar"><div class="fill" id="streakBar" style="width:0%"></div></div>
-    <div class="rec"><span class="rname">⏱️ Week minutes bar</span><span class="rbest" id="weekBest">0 / 150</span><span class="rtarget">minutes</span></div>
-    <div class="bar blue"><div class="fill" id="weekBar" style="width:0%"></div></div>
   </div>
+
+  <!-- ── Chess Records (from synced data) -- -->
+  <div class="card" id="chessCard">
+    <h2>♟️ Chess Records</h2>
+    <p class="why">My ratings and my biggest chess day ever. The bars show how close I am to each target!</p>
+    <div id="chessBody"></div>
+  </div>
+
+  <!-- ── door cards -->
+  <a class="door" href="../watch/">
+    <span class="dic">📺</span>
+    <span><h2>Watch Cool Stuff</h2><span class="hook">Videos Papa and Goku picked just for you!</span><span class="go">▶</span></span>
+  </a>
+  <a class="door" href="../wrapped/">
+    <span class="dic">🎁</span>
+    <span><h2>My Wrapped 2026</h2><span class="hook">My whole year in one big story — chess, books and adventures!</span><span class="go">▶</span></span>
+  </a>
 
   <p class="momnote">For Papa &amp; Mama: records are saved on this device/browser.</p>
 </div>
 
 <script src="../assets/activity-log.js"></script>
+<script src="../assets/leaderboard-data.js"></script>
 <script>
-function J(key, fb) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fb : v; } catch (e) { return fb; } }
-function pct(best, target) { if (!target) return 0; var p = Math.round(100 * best / target); return Math.max(0, Math.min(100, p)); }
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function recRow(name, best, bestLabel, targetLabel, percent, barCls) {
-  return '<div class="rec"><span class="rname">' + esc(name) + '</span><span class="rbest">' + esc(bestLabel) +
-    '</span><span class="rtarget">🎯 target ' + esc(targetLabel) + '</span></div>' +
-    '<div class="bar ' + (barCls || '') + '"><div class="fill" style="width:' + percent + '%"></div></div>';
-}
-
-// ---- ♟ chess: Lichess Classical from the chess page's sync storage, else the baked 1611 ----
 (function () {
-  var sync = J('vihaan-chess-sync-v1', null);
-  var rating = (sync && typeof sync.lichess === 'number' && isFinite(sync.lichess)) ? sync.lichess : 1611;
-  document.getElementById('liClassical').textContent = rating;
-  document.getElementById('liClassicalBar').style.width = pct(rating, 1700) + '%';
-})();
+  function J(key, fb) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fb : v; } catch (e) { return fb; } }
+  function pct(best, target) { if (!target) return 0; var p = Math.round(100 * best / target); return Math.max(0, Math.min(100, p)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var data = window.LEADERBOARD_DATA || { tournaments: [], maths: [], spelling: [] };
 
-// ---- 🦘 math ----
-(function () {
-  var body = document.getElementById('mathBody');
-  var attempts = J('mkAttemptsV1', []);
-  if (!Array.isArray(attempts)) attempts = [];
-  if (!attempts.length) {
-    body.innerHTML = '<div class="empty">No scores yet — your first test is waiting! 🦘</div>';
-    return;
-  }
-  var bestByPaper = {};
-  attempts.forEach(function (a) {
-    if (!a || typeof a.score !== 'number') return;
-    var key = a.paper || 'Math test';
-    if (!bestByPaper[key] || a.score > bestByPaper[key].score) bestByPaper[key] = a;
+  // ---- Tab system ----
+  var tabBar = document.getElementById('tabBar');
+  var panels = {};
+  ['tournaments', 'maths', 'spelling'].forEach(function (name) { panels[name] = document.getElementById('panel-' + name); });
+  tabBar.addEventListener('click', function (e) {
+    var btn = e.target.closest('.tab-btn'); if (!btn) return;
+    var tab = btn.getAttribute('data-tab');
+    tabBar.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('on'); });
+    btn.classList.add('on');
+    Object.keys(panels).forEach(function (k) { panels[k].classList.remove('on'); });
+    panels[tab].classList.add('on');
   });
-  var order = ['Test 1 · 2025 Paper', 'Test 2 · Ecolier Grade 3'];
-  var names = Object.keys(bestByPaper).sort(function (x, y) {
-    var ix = order.indexOf(x), iy = order.indexOf(y);
-    if (ix < 0) ix = 99; if (iy < 0) iy = 99;
-    return ix - iy || (x < y ? -1 : 1);
-  });
-  var html = '';
-  var overall = null;
-  names.forEach(function (name) {
-    var a = bestByPaper[name];
-    var max = (typeof a.max === 'number' && a.max > 0) ? a.max : 96;
-    var target = (name.indexOf('Test 1') === 0) ? 90 : Math.round(0.9 * max);
-    html += recRow(name, a.score, a.score + ' / ' + max, target + ' / ' + max, pct(a.score, target), 'green');
-    if (!overall || a.score / max > overall.score / overall.max) overall = { score: a.score, max: max };
-  });
-  if (overall) {
-    html += '<div class="rec"><span class="rname">⭐ Best score ever</span><span class="rbest">' +
-      overall.score + ' / ' + overall.max + '</span><span class="rtarget">🏁 tests finished: ' + attempts.length + '</span></div>';
-  }
-  body.innerHTML = html || '<div class="empty">No scores yet — your first test is waiting! 🦘</div>';
-})();
 
-// ---- 🐝 spelling ----
-(function () {
-  var body = document.getElementById('spellBody');
-  var attempts = J('sbAttemptsV1', []);
-  if (!Array.isArray(attempts)) attempts = [];
-  if (!attempts.length) {
-    body.innerHTML = '<div class="empty">Not started yet — your first round is waiting! 🐝</div>';
-    return;
+  // ---- Tab 1: Tournaments (perf-sorted best first) --
+  function renderTournaments() {
+    var el = document.getElementById('tournamentList');
+    if (!el || !data.tournaments.length) { el.innerHTML = '<div class="empty">No tournaments yet — my first game starts soon!</div>'; return; }
+    // Sort by performance rating, best first (already seeded sorted, but enforce it)
+    var sorted = data.tournaments.slice().sort(function (a, b) { return (b.performance || 0) - (a.performance || 0); });
+    var html = '';
+    sorted.forEach(function (t, i) {
+      var dateStr = t.date ? new Date(t.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'TBD';
+      html += '<div class="tourney-row">' +
+        '<span class="rank">' + (i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : (i + 1)))) + '</span>' +
+        '<div class="info"><div class="name">' + esc(t.name) + '</div><div class="date">' + esc(dateStr) + (t.score ? ' · ' + esc(t.score) : '') + '</div></div>' +
+        '<div class="perf">' + (t.performance || '—') + '<small>performance</small></div>' +
+        '</div>';
+    });
+    el.innerHTML = html;
   }
-  var prog = J('sbProgressV1', { unlocked: 1, best: {} });
-  var unlocked = (prog && typeof prog.unlocked === 'number') ? prog.unlocked : 1;
-  var best = null;
-  attempts.forEach(function (a) {
-    if (!a || typeof a.score !== 'number') return;
-    if (!best || a.score > best.score) best = a;
-    if (a.level && a.score >= 8) unlocked = Math.max(unlocked, a.level + 1);
-  });
-  if (!best) {
-    body.innerHTML = '<div class="empty">Not started yet — your first round is waiting! 🐝</div>';
-    return;
-  }
-  var total = (typeof best.total === 'number' && best.total > 0) ? best.total : 10;
-  var html = recRow('⭐ Best round', best.score, best.score + ' / ' + total, '10 / 10 — a perfect round!', pct(best.score, 10), '');
-  html += '<div class="rec"><span class="rname">🧗 Highest level unlocked</span><span class="rbest">Level ' + unlocked +
-    '</span><span class="rtarget">🏁 rounds played: ' + attempts.length + '</span></div>';
-  // sbStatsV1 arrives with the Gap Hunter update — read it only if it is already here.
-  var stats = J('sbStatsV1', null);
-  if (stats && stats.words) {
-    var winBack = 0;
-    for (var w in stats.words) {
-      if (Object.prototype.hasOwnProperty.call(stats.words, w)) {
-        var s = stats.words[w];
-        if (s && (s.m || 0) > (s.h || 0)) winBack++;
-      }
+
+  // ---- Tab 2: Maths (best score first) --
+  function renderMaths() {
+    var el = document.getElementById('mathList');
+    if (!el || !data.maths.length) { el.innerHTML = '<div class="empty">No scores yet — your first test is waiting! 🦘</div>'; return; }
+    // Sort by best score (percentage), highest first
+    var sorted = data.maths.slice().sort(function (a, b) {
+      var pa = a.max > 0 ? a.score / a.max : 0;
+      var pb = b.max > 0 ? b.score / b.max : 0;
+      return pb - pa;
+    });
+    var html = '';
+    sorted.forEach(function (m, i) {
+      var pctVal = m.max > 0 ? Math.round(100 * m.score / m.max) : 0;
+      html += '<div class="tourney-row">' +
+        '<span class="rank">' + (i === 0 ? '⭐' : '') + '</span>' +
+        '<div class="info"><div class="name">' + esc(m.label || 'Math test') + '</div><div class="date">' + esc(new Date(m.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + '</div></div>' +
+        '<div class="perf">' + m.score + '/' + m.max + '<small>' + pctVal + '%</small></div>' +
+        '</div>';
+    });
+    // Add the best score summary row
+    var best = sorted[0];
+    if (best) {
+      html += '<div class="rec"><span class="rname">⭐ Best score ever</span><span class="rbest">' + best.score + ' / ' + best.max + '</span></div>';
     }
-    if (winBack > 0) {
-      html += '<div class="rec"><span class="rname">🎯 Tricky words to win back</span><span class="rbest">' + winBack +
-        '</span><span class="rtarget">the Gap Hunter is on it!</span></div>';
-    }
+    el.innerHTML = html;
   }
-  body.innerHTML = html;
-})();
 
-// ---- 🔥 practice (same numbers the Practice Hub shows) ----
-(function () {
-  var log = window.VihaanActivity ? VihaanActivity.read() : [];
-  var sbAttempts = J('sbAttemptsV1', []);
-  var mkAttempts = J('mkAttemptsV1', []);
-  if (!Array.isArray(sbAttempts)) sbAttempts = [];
-  if (!Array.isArray(mkAttempts)) mkAttempts = [];
-  function dayStr(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
-  var daySet = {};
-  function noteDay(iso) { if (iso) { var d = new Date(iso); if (!isNaN(d)) { daySet[dayStr(d)] = true; } } }
-  log.forEach(function (e) { noteDay(e.date); });
-  sbAttempts.forEach(function (a) { noteDay(new Date(a.date).toString()); });
-  mkAttempts.forEach(function (a) { noteDay(new Date(a.date).toString()); });
-  var streak = 0;
-  var cursor = new Date();
-  if (!daySet[dayStr(cursor)]) { cursor.setDate(cursor.getDate() - 1); }
-  while (daySet[dayStr(cursor)]) { streak++; cursor.setDate(cursor.getDate() - 1); }
-  var weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
-  var weekSecs = 0;
-  log.forEach(function (e) { if (e.kind === 'session' && new Date(e.date).getTime() >= weekAgo) { weekSecs += e.secs || 0; } });
-  var weekMins = Math.round(weekSecs / 60);
-  document.getElementById('streakNum').textContent = streak;
-  document.getElementById('weekMins').textContent = weekMins;
-  document.getElementById('totalAttempts').textContent = sbAttempts.length + mkAttempts.length;
-  document.getElementById('streakBest').textContent = streak + ' / 7';
-  document.getElementById('streakBar').style.width = pct(streak, 7) + '%';
-  document.getElementById('weekBest').textContent = weekMins + ' / 150';
-  document.getElementById('weekBar').style.width = pct(weekMins, 150) + '%';
-})();
-
-// ---- 🧩 mistake puzzles: only if the Studio answers; otherwise the card stays hidden ----
-(function () {
-  var card = document.getElementById('puzzleCard');
-  function show(data) {
-    if (!data || typeof data.solved !== 'number' || typeof data.waiting !== 'number') return;
-    var total = (typeof data.total === 'number') ? data.total : data.solved + data.waiting;
-    document.getElementById('pzSolved').textContent = data.solved;
-    document.getElementById('pzTarget').textContent = '🧩 ' + data.waiting + ' waiting · ' + total + ' puzzles in my bank';
-    document.getElementById('pzBar').style.width = (total > 0 ? pct(data.solved, total) : 0) + '%';
-    document.getElementById('pzHook').textContent = data.waiting > 0
-      ? data.waiting + ' puzzles are waiting for you — solve them all!'
-      : 'All caught up — new puzzles come from new games!';
-    card.style.display = '';
-  }
-  try {
-    if (window.AbortController) {
-      var ctl = new AbortController();
-      var timer = setTimeout(function () { ctl.abort(); }, 2500);
-      fetch('http://AIs-Mac-Studio.local:8378/api/puzzles/counts', { signal: ctl.signal })
-        .then(function (r) { clearTimeout(timer); return r.ok ? r.json() : null; })
-        .then(show)
-        .catch(function () { clearTimeout(timer); });
-    } else {
-      fetch('http://AIs-Mac-Studio.local:8378/api/puzzles/counts')
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(show)
-        .catch(function () {});
+  // ---- Tab 3: Spelling Bee (honest empty state) --
+  function renderSpelling() {
+    var el = document.getElementById('spellingList');
+    if (!el || !data.spelling.length) {
+      el.innerHTML = '<div class="empty">No attempts yet — your first spelling test will appear here! 🐝</div>';
+      return;
     }
-  } catch (e) { /* not at home — card stays hidden */ }
+    var sorted = data.spelling.slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
+    var html = '';
+    sorted.forEach(function (s, i) {
+      html += '<div class="tourney-row">' +
+        '<span class="rank">🐝</span>' +
+        '<div class="info"><div class="name">' + esc(s.label || 'Spelling round') + '</div><div class="date">' + esc(new Date(s.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) + '</div></div>' +
+        '<div class="perf">' + s.score + '/' + (s.total || 10) + '<small>' + Math.round(100 * s.score / (s.total || 10)) + '%</small></div>' +
+        '</div>';
+    });
+    el.innerHTML = html;
+  }
+
+  // ---- Chess Records (from synced data) --
+  function renderChess() {
+    var body = document.getElementById('chessBody'); if (!body) return;
+    var sync = J('vihaan-chess-sync-v1', null);
+    var usRegular = (sync && typeof sync.us === 'number' && isFinite(sync.us)) ? sync.us : 810;
+    var usQuick = (sync && typeof sync.quick === 'number' && isFinite(sync.quick)) ? sync.quick : 817;
+    var usOnline = (sync && typeof sync.online === 'number' && isFinite(sync.online)) ? sync.online : 782;
+    var liClassical = (sync && typeof sync.lichess === 'number' && isFinite(sync.lichess)) ? sync.lichess : 1611;
+    var html = '';
+    function rec(name, best, target, cls) {
+      var pctV = pct(best, target);
+      return '<div class="rec"><span class="rname">' + esc(name) + '</span><span class="rbest">' + esc(best) + '</span><span class="rtarget">🎯 ' + esc(target) + '</span></div>' +
+        '<div class="bar' + (cls ? ' ' + cls : '') + '"><div class="fill" style="width:' + pctV + '%"></div></div>';
+    }
+    html += rec('US Chess · Regular', usRegular, 900);
+    html += rec('US Chess · Quick', usQuick, 900);
+    html += rec('US Chess · Online-Regular', usOnline, 900);
+    html += rec('Lichess · Classical', liClassical, 1700, 'blue');
+    html += rec('⭐ Best Tournament Performance', 1759, 1800, 'green');
+    body.innerHTML = html;
+  }
+
+  // ---- Practice Power (same numbers the Practice Hub shows) --
+  function renderPractice() {
+    var log = window.VihaanActivity ? VihaanActivity.read() : [];
+    var sbAttempts = J('sbAttemptsV1', []);
+    var mkAttempts = J('mkAttemptsV1', []);
+    if (!Array.isArray(sbAttempts)) sbAttempts = [];
+    if (!Array.isArray(mkAttempts)) mkAttempts = [];
+    function dayStr(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+    var daySet = {};
+    function noteDay(iso) { if (iso) { var d = new Date(iso); if (!isNaN(d)) { daySet[dayStr(d)] = true; } } }
+    log.forEach(function (e) { noteDay(e.date); });
+    sbAttempts.forEach(function (a) { noteDay(new Date(a.date).toString()); });
+    mkAttempts.forEach(function (a) { noteDay(new Date(a.date).toString()); });
+    var streak = 0;
+    var cursor = new Date();
+    if (!daySet[dayStr(cursor)]) { cursor.setDate(cursor.getDate() - 1); }
+    while (daySet[dayStr(cursor)]) { streak++; cursor.setDate(cursor.getDate() - 1); }
+    var weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+    var weekSecs = 0;
+    log.forEach(function (e) { if (e.kind === 'session' && new Date(e.date).getTime() >= weekAgo) { weekSecs += e.secs || 0; } });
+    document.getElementById('streakNum').textContent = streak;
+    document.getElementById('weekMins').textContent = Math.round(weekSecs / 60);
+    document.getElementById('totalAttempts').textContent = sbAttempts.length + mkAttempts.length;
+  }
+
+  // ---- Render all --
+  renderTournaments();
+  renderMaths();
+  renderSpelling();
+  renderChess();
+  renderPractice();
 })();
 
 if (window.VihaanActivity) { VihaanActivity.startSession('hub'); }

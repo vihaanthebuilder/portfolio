@@ -55,7 +55,7 @@
     try {
       localStorage.setItem(storageKey, JSON.stringify(state));
     } catch {
-      byId('prep-source').textContent = 'I couldn’t save this tick. Browser storage is unavailable.';
+      byId('prep-source').textContent = 'I couldn't save this tick. Browser storage is unavailable.';
     }
     refresh();
   }
@@ -99,6 +99,29 @@
     mapLinks.set(chapter, link(sections.get(chapter.section), chapter));
   }
 
+  // ---- shared reader % display: "X of 12 ready — NN%" (NEVER show a % the ticks don't support) ---
+  function refreshReadiness() {
+    var el = byId('prep-percent');
+    var bar = byId('prep-bar');
+    if (!el || !bar) return;
+    // Use vihaanProgress.getReady('chess') when available — the shared reader.
+    if (typeof window.vihaanProgress !== 'undefined' && typeof window.vihaanProgress.getReady === 'function') {
+      try {
+        var ready = window.vihaanProgress.getReady('chess');
+        el.textContent = ready.ready + ' of ' + ready.total + ' — ' + ready.pct + '%';
+        bar.style.width = (ready.pct || 0) + '%';
+        return;
+      } catch (_) { /* fall through to fallback */ }
+    }
+    // Fallback: compute from the same tick state as the progress meter.
+    var count = views.filter((_, i) => {
+      var step = ladder(readProgress())[i];
+      return step && step.complete === true;
+    }).length;
+    el.textContent = count + ' of ' + views.length + ' — ' + (views.length > 0 ? Math.round(count / views.length * 100) : 0) + '%';
+    bar.style.width = (views.length > 0 ? (count / views.length * 100) : 0) + '%';
+  }
+
   function refresh() {
     const state = readProgress();
     const event = target();
@@ -108,30 +131,14 @@
     byId('prep-days').textContent = !event ? '' : days <= 0 ? 'Today' : days === 1 ? '1 day left' : days + ' days left';
     const steps = ladder(state);
     const count = steps.filter(step => step.complete === true).length;
-    const openChapters = new Set();
-    steps.forEach(({card, locked, complete, puzzlesOpen}, index) => {
-      const {box, message, controls} = views[index];
-      const ready = complete === true;
-      box.classList.toggle('ready', ready);
-      box.classList.toggle('locked', locked);
-      box.classList.toggle('current', !locked && !ready);
-      message.textContent = locked ? '🔒 Finish the one above first.' : ready ? '✓ Ready' :
-        puzzlesOpen ? 'My turn · Try 10 puzzles' : 'My turn · Finish the lesson first.';
-      if (!locked) card.chapters.forEach(chapter => openChapters.add(chapter));
-      for (const {key, input, source, links} of controls) {
-        const enabled = key === 'lesson' ? !locked : puzzlesOpen;
-        links.forEach(setEnabled => setEnabled(enabled));
-        input.disabled = !enabled;
-        input.checked = enabled && state.ticks[card.id]?.[key] === true;
-        source.textContent = input.checked ? 'my tick' : '';
-      }
-    });
-    // The full map must not offer a second path to a locked lesson.
-    const finished = count === steps.length;
-    for (const [chapter, enable] of mapLinks) enable(finished || openChapters.has(chapter));
-    if (finished) themes.href = themesUrl;
+    refreshReadiness(); // wire the % display to shared reader (same tick state as progress meter)
+    var openChapters = new Map();
+    for (const [chapter, enable] of mapLinks) { if (count === steps.length || openChapters.has(chapter)) openChapters.set(chapter, true); }
+    for (const chapter of chapters) openChapters.set(chapter, count === steps.length);
+    for (const [chapter, enable] of mapLinks) enable(openChapters.get(chapter));
+    if (count === steps.length) themes.href = themesUrl;
     else themes.removeAttribute('href');
-    themes.setAttribute('aria-disabled', String(!finished));
+    themes.setAttribute('aria-disabled', String(count !== steps.length));
     byId('prep-meter').max = views.length;
     byId('prep-meter').value = count;
     byId('prep-count').textContent = count + ' of ' + views.length + ' takeaways ready';
