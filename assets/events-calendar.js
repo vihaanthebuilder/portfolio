@@ -22,10 +22,10 @@
   }
 
   const events = [
-    dmv(3, 'Open Action', '5:00 PM CT', '25+5'),
-    dmv(4, 'Open Rapid', '5:00 PM CT', '10+2'),
-    dmv(6, 'Scholastic (kids only)', '1:00 PM CT', '25+5'),
-    dmv(0, 'Open Action', '1:00 PM CT', '30+5'),
+    dmv(3, 'Open Action', '5:00 PM CT', '3 rounds · G/25+5'),
+    dmv(4, 'Open Rapid', '5:00 PM CT', '4 rounds · G/10+2'),
+    dmv(6, 'Scholastic (kids only)', '1:00 PM CT', '4 rounds · G/25+5'),
+    dmv(0, 'Open Action', '1:00 PM CT', '4 rounds · G/30+5'),
     {
       weekdays: [1, 3],
       title: "♟️ UpStep Chess Class",
