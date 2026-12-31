@@ -43,6 +43,9 @@
        border-radius:18px;padding:0 0 14px;overflow:hidden;cursor:pointer;box-shadow:0 4px 0 var(--line);width:100%}
   .vid{display:flex;flex-direction:column}
   .play-card{background:none;border:0;padding:0;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+  a.play-card{text-decoration:none}
+  a.play-card .thumb{background:conic-gradient(#557a60 25%,#90ad81 0 50%,#557a60 0 75%,#90ad81 0) center / 25% 44.444%}
+  a.play-card .play{font-size:4rem}
   .play-card:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
   #watchCount{display:inline-block;margin-top:10px;color:var(--good);font-weight:800}
   .watched-toggle{margin:auto 14px 0;min-height:44px;border:2px solid var(--good);border-radius:999px;
@@ -126,9 +129,11 @@ function esc(s) {
   });
 }
 
+function watchKey(v) { return v.youtubeId || v.url; }
+
 function updateWatched() {
   renderChips();
-  var count = list.filter(function (v) { return watchProgress.has(v.youtubeId); }).length;
+  var count = list.filter(function (v) { return watchProgress.has(watchKey(v)); }).length;
   document.getElementById('watchCount').textContent = 'Watched ' + count + ' of ' + list.length;
 }
 
@@ -143,7 +148,7 @@ function renderChips() {
   CATS.forEach(function (cat) {
     var videos = cat === "All" ? list : list.filter(function (v) { return v.category === cat; });
     if (!videos.length) return;
-    var watched = videos.filter(function (v) { return watchProgress.has(v.youtubeId); }).length;
+    var watched = videos.filter(function (v) { return watchProgress.has(watchKey(v)); }).length;
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip' + (cat === activeCat ? ' on' : '');
@@ -160,33 +165,40 @@ function renderGrid() {
   emptyNote.hidden = shown.length > 0;
   shown.forEach(function (v) {
     var card = document.createElement('article');
-    var playButton = document.createElement('button');
-    playButton.type = 'button';
+    var id = watchKey(v);
+    var playButton = document.createElement(v.url ? 'a' : 'button');
+    if (v.url) {
+      playButton.href = v.url;
+      playButton.target = '_blank';
+      playButton.rel = 'noopener noreferrer';
+    } else {
+      playButton.type = 'button';
+      playButton.addEventListener('click', function () { play(v); });
+    }
     playButton.className = 'play-card';
     card.className = 'vid' + (v.youtubeId === playingId ? ' playing' : '');
-    playButton.setAttribute('aria-label', 'Play: ' + v.title);
+    playButton.setAttribute('aria-label', (v.url ? 'Open analysis board: ' : 'Play: ') + v.title);
     playButton.innerHTML =
       '<span class="thumb">' +
-        '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + v.youtubeId + '/hqdefault.jpg">' +
+        (v.url ? '' : '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + v.youtubeId + '/hqdefault.jpg">') +
         '<span class="cat">' + esc(v.category) + '</span>' +
-        '<span class="play">▶️</span>' +
-        '<span class="dur">' + esc(v.duration) + '</span>' +
+        '<span class="play">' + (v.url ? '♞' : '▶️') + '</span>' +
+        '<span class="dur">' + (v.url ? 'Analyze ↗' : esc(v.duration)) + '</span>' +
       '</span>' +
       '<span class="body">' +
         '<h3>' + esc(v.title) + '</h3>' +
         '<span class="chan">' + esc(v.channel) + '</span>' +
         '<span class="why">' + esc(v.whyCool) + '</span>' +
       '</span>';
-    playButton.addEventListener('click', function () { play(v); });
     var toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'watched-toggle';
     toggle.textContent = '✓ Watched';
     toggle.setAttribute('aria-label', 'Watched: ' + v.title);
-    card.dataset.id = v.youtubeId;
-    toggle.addEventListener('click', function () { toggleWatched(v.youtubeId); });
+    card.dataset.id = id;
+    toggle.addEventListener('click', function () { toggleWatched(id); });
     card.append(playButton, toggle);
-    var checked = watchProgress.has(v.youtubeId);
+    var checked = watchProgress.has(id);
     card.classList.toggle('watched', checked);
     toggle.setAttribute('aria-pressed', String(checked));
     (checked ? watchedGrid : gridEl).appendChild(card);
