@@ -41,6 +41,18 @@
       description: "A big online chess tournament to finish the year. I'm already entered — time to play!"
     },
     arena("2027-01-01", "♟️ Monthly Classical Arena", "11:00 AM–5:00 PM CT (6 hours)", "https://lichess.org/tournament/5VKo2BtQ"),
+    {
+      date: "2027-01-02", title: "♟️ New Year's Scholastic", when: "1:00 PM CT",
+      where: "DMV Chess · Online · 25+5 Swiss · K-5 and K-12",
+      badge: "Not entered", kind: "wait", registration: "DMV",
+      description: "K-5 fits my grade. Papa registers me through DMV Chess."
+    },
+    {
+      date: "2027-01-03", title: "♟️ January Action Swiss", when: "1:00 PM CT",
+      where: "DMV Chess · Online · 30+5 Swiss · U1300 and OPEN",
+      badge: "Not entered", kind: "wait", registration: "DMV",
+      description: "U1300 and OPEN are rating sections. Papa checks which fits and registers me through DMV Chess."
+    },
     arena("2027-01-08", "♟️ Classical Shield Arena", "10:00 AM–8:00 PM CT (10 hours)", "https://lichess.org/tournament/LzVIxteq"),
     {
       date: "2027-01-16", end: "2027-01-17",
@@ -125,6 +137,8 @@
   add(keyRow, 'span', 'class-key', 'Class');
   add(keyRow, 'span', 'event-key', 'Event');
   const home = add(keyRow, 'button', 'today', 'Today');
+  const swiss = add(board, 'p', 'ev-where', 'Lichess Swiss runs classical Swiss tournaments with no fixed weekly time. ');
+  add(swiss, 'a', 'backlink', 'Check the Swiss page ↗').href = 'https://lichess.org/swiss';
   const details = add(root, 'div', 'day-details');
   details.setAttribute('aria-live', 'polite');
 
