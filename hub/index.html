@@ -52,6 +52,8 @@
   /* ---- podcast section ---- */
   .podcast-card{background:linear-gradient(135deg,#fffdf7,#fff8ec);border-color:#d4a348;box-shadow:0 6px 0 #c9983a;margin-top:24px}
   .podcast-card h2::before{content:""}
+  .podcast-tags{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+  .podcast-tag{display:inline-block;border-radius:999px;padding:3px 9px;background:var(--chip);color:var(--muted);border:1px solid var(--line);font-size:.75rem;font-weight:800}
   .spotify-embed{width:100%;height:80px;border-radius:12px;border:none;background:#000}
   .podcast-audio{width:100%;margin-top:10px;border-radius:10px;height:48px}
   table.time{width:100%;border-collapse:collapse;font-size:1rem}
@@ -81,6 +83,9 @@
 <link rel="stylesheet" href="../assets/practice-modern.css">
 <link rel="stylesheet" href="../assets/events-calendar.css">
 <script defer src="../assets/events-calendar.js"></script>
+<!-- Shared progress reader: MUST load BEFORE takeaways.js so vihaanProgress is defined -->
+<script defer src="../assets/progress-plugins.js"></script>
+<script defer src="../assets/progress-reader.js"></script>
 <link rel="stylesheet" href="../assets/takeaways.css">
 <script defer src="../assets/takeaways.js"></script>
 </head>
@@ -473,10 +478,10 @@ if (window.VihaanActivity) { VihaanActivity.startSession('hub'); }
         : '') +
       '<p style="margin-top:10px;font-size:.95rem;line-height:1.4;color:var(--ink);">' + esc(ep.description || '') + '</p>' +
       '<audio class="podcast-audio" controls src="' + esc(ep.audioUrl || '') + '" preload="metadata"></audio>';
-    // Render optional tags as chips (driver note: parallel task adds tags field)
+    // Render optional tags as chips (same styling as Watch section) — driver note: parallel task adds tags field
     if (ep.tags && ep.tags.length > 0) {
-      html += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">';
-      ep.tags.forEach(function (tag) { html += '<span style="background:#f1e8d8;border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:700;color:var(--muted);">#' + esc(tag) + '</span>'; });
+      html += '<div class="podcast-tags">';
+      ep.tags.forEach(function (tag) { html += '<span class="podcast-tag">' + esc(tag) + '</span>'; });
       html += '</div>';
     }
     if (ep.spotifyEpisodeId) {
