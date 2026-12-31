@@ -202,9 +202,28 @@
     text = (text || '').trim(); if (!text) return;
     if (!connected) { const ok = await connect(); if (!ok) return; }
     addMsg('Vihaan', text, true);
-    history.push({ role: 'user', content: text });
     const wait = addMsg('Harry Potter', 'Harry is thinking… 🪄', false);
     try {
+      const guide = window.harryCalendarReply(text);
+      if (guide) {
+        // A tab may have moved off the home network since it first connected.
+        const home = await api('/api/history', { cache: 'no-store' });
+        if (!home.ok) throw new Error('Home bridge unavailable');
+        const out = wait.querySelector('.scp-txt');
+        out.replaceChildren();
+        for (const part of guide.split(/(https:\/\/lichess\.org\/[\w/-]+)/)) {
+          if (!part.startsWith('https://lichess.org/')) { out.append(part); continue; }
+          const link = document.createElement('a');
+          link.href = part;
+          link.textContent = part;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          out.append(link);
+        }
+        wait.scrollIntoView({block:'nearest'});
+        return;
+      }
+      history.push({ role: 'user', content: text });
       const r = await api('/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: text, history: history.slice(-8),
