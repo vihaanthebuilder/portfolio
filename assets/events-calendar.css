@@ -5,7 +5,7 @@
 #events-calendar .ev-when{font-weight:700;color:var(--accent);margin-top:2px}
 #events-calendar .ev-where{color:var(--muted);margin-top:2px}
 #events-calendar .ev-line{margin:10px 0 0;font-size:1.05rem;line-height:1.5}
-#events-calendar .badge{display:inline-block;border-radius:999px;padding:5px 13px;font-size:.88rem;font-weight:800;white-space:nowrap}
+#events-calendar .badge{display:inline-block;border-radius:999px;padding:5px 13px;font-size:.88rem;font-weight:800;white-space:normal}
 #events-calendar .badge.reg{background:#e8f5e9;color:var(--good);border:2px solid #a5d6a7}
 #events-calendar .badge.plan{background:#fff3e0;color:#bf5700;border:2px solid var(--soft)}
 #events-calendar .badge.weekly{background:#e3f2fd;color:#1565c0;border:2px solid #90caf9}

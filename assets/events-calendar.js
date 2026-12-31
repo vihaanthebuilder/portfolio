@@ -12,7 +12,20 @@
     };
   }
 
+  function dmv(weekday, title, when, control) {
+    return {
+      weekdays: [weekday], title: '♟️ DMV ' + title, when,
+      where: 'DMV Chess · Online on Lichess · ' + control,
+      badge: 'Not entered — Papa registers via DMV', kind: 'wait', registration: 'DMV',
+      description: 'Paid event. Papa registers and pays through DMV Chess.'
+    };
+  }
+
   const events = [
+    dmv(3, 'Open Action', '5:00 PM CT', '25+5'),
+    dmv(4, 'Open Rapid', '5:00 PM CT', '10+2'),
+    dmv(6, 'Scholastic (kids only)', '1:00 PM CT', '25+5'),
+    dmv(0, 'Open Action', '1:00 PM CT', '30+5'),
     {
       weekdays: [1, 3],
       title: "♟️ UpStep Chess Class",
@@ -37,21 +50,21 @@
       when: "5:00–8:00 PM CT",
       where: "Online chess on Lichess — play from home",
       badge: "Registered",
-      kind: "reg",
+      kind: "reg", registration: "DMV",
       description: "A big online chess tournament to finish the year. I'm already entered — time to play!"
     },
     arena("2027-01-01", "♟️ Monthly Classical Arena", "11:00 AM–5:00 PM CT (6 hours)", "https://lichess.org/tournament/5VKo2BtQ"),
     {
       date: "2027-01-02", title: "♟️ New Year's Scholastic", when: "1:00 PM CT",
-      where: "DMV Chess · Online · 25+5 Swiss · K-5 and K-12",
-      badge: "Not entered", kind: "wait", registration: "DMV",
-      description: "K-5 fits my grade. Papa registers me through DMV Chess."
+      where: "DMV Chess · Online on Lichess · 25+5 Swiss · K-5 and K-12",
+      badge: "Not entered — Papa registers via DMV", kind: "wait", registration: "DMV",
+      description: "K-5 fits my grade. Papa registers and pays through DMV Chess."
     },
     {
       date: "2027-01-03", title: "♟️ January Action Swiss", when: "1:00 PM CT",
-      where: "DMV Chess · Online · 30+5 Swiss · U1300 and OPEN",
-      badge: "Not entered", kind: "wait", registration: "DMV",
-      description: "U1300 and OPEN are rating sections. Papa checks which fits and registers me through DMV Chess."
+      where: "DMV Chess · Online on Lichess · 30+5 Swiss · U1300 and OPEN",
+      badge: "Not entered — Papa registers via DMV", kind: "wait", registration: "DMV",
+      description: "U1300 and OPEN are rating sections. Papa checks which fits and registers and pays through DMV Chess."
     },
     arena("2027-01-08", "♟️ Classical Shield Arena", "10:00 AM–8:00 PM CT (10 hours)", "https://lichess.org/tournament/LzVIxteq"),
     {
@@ -120,8 +133,11 @@
   const dateKey = date => date.toISOString().slice(0, 10);
   function itemsFor(date) {
     const key = dateKey(date);
+    // A named DMV tournament replaces its weekly slot on that date.
+    const namedDMV = events.some(e => e.date === key && e.registration === 'DMV');
     return events.filter(event => event.weekdays
-      ? event.weekdays.includes(date.getUTCDay()) && (!event.month || key.startsWith(event.month))
+      ? !(namedDMV && event.registration === 'DMV') &&
+        event.weekdays.includes(date.getUTCDay()) && (!event.month || key.startsWith(event.month))
       : event.date <= key && key <= (event.end || event.date));
   }
 
@@ -181,7 +197,7 @@
       if (day.dataset.date === current) day.setAttribute('aria-current', 'date');
       day.setAttribute('aria-label', [label(date, {dateStyle:'full'}), ...items.map(i => i.title)].join(', '));
       const dots = add(day, 'span', 'dots');
-      for (const item of items) add(dots, 'i', item.weekdays ? 'class-dot' : 'event-dot');
+      for (const item of items) add(dots, 'i', item.weekdays && !item.registration ? 'class-dot' : 'event-dot');
       day.onclick = () => select(day, date, items);
       if (n === target.getUTCDate()) select(day, date, items);
     }
