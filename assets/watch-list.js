@@ -2,6 +2,7 @@
 // To add a video, add ONE line to this list. That's it!
 // Fields: youtubeId, title, channel, category, duration, whyCool, addedDate
 window.WATCH_LIST = [
+  { url: "https://lichess.org/broadcast/fide-world-rapid-blitz-championships-2026-blitz-stage-2-open/finals/dYHvKHhl/aLYgJjyH", title: "Carlsen vs Gürel — World Blitz Final 2026", channel: "Lichess", category: "Chess", whyCool: "The World Champion could not beat young GM Gürel! Go through the draw move by move and find where each side could have pushed harder.", addedDate: "2026-12-30" },
   { youtubeId: "YrZlAGQ-xAg", title: "Chess Opening Tricks to WIN Fast | Greco Gambit Traps, Moves, Strategies & Ideas", channel: "Chess Talk", category: "Fix My Game", duration: "7:20", whyCool: "Play Black in the Italian. After ...Nxe4, when should you stop grabbing? In Game 1, try 11...d5 instead of taking the rook!", addedDate: "2026-12-30" },
   { youtubeId: "F2ZJFCgyHoU", title: "How to play Chess : Chess Rules : Learn how to control the center squares?", channel: "Mr.Animate", category: "Fix My Game", duration: "5:02", whyCool: "Find the four center squares. Can your knight and bishop guard them together?", addedDate: "2026-12-30" },
   { youtubeId: "f_xEUSQCa_4", title: "How to Limit the Damage | Chess Strategy | ChessKid", channel: "ChessKid", category: "Fix My Game", duration: "10:44", whyCool: "Down a piece? Keep fighting! Before trading everything away, find a piece you can keep to make a threat.", addedDate: "2026-12-30" },
