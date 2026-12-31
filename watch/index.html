@@ -75,6 +75,8 @@
   .podcast-card h2{color:var(--accent)}
   .podcast-card h2::before{content:"🎙️ "}
   .spotify-embed{width:100%;height:80px;border-radius:12px;border:none;background:#000}
+  .podcast-tags{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+  .podcast-tag{display:inline-block;border-radius:999px;padding:3px 9px;background:var(--chip);color:var(--muted);border:1px solid var(--line);font-size:.75rem;font-weight:800}
   .podcast-meta{text-align:center;margin-top:10px;font-weight:700;color:var(--muted)}
   .podcast-audio{width:100%;margin-top:10px;border-radius:10px;height:48px}
   @media (prefers-reduced-motion: no-preference){
@@ -252,8 +254,13 @@ function renderPodcasts() {
     var embedUrl = ep.spotifyEpisodeId
       ? 'https://open.spotify.com/embed/episode/' + ep.spotifyEpisodeId + '?utm_source=generator&theme=0'
       : '';
+    var tags = Array.isArray(ep.tags) && ep.tags.length
+      ? '<div class="podcast-tags">' + ep.tags.map(function (tag) {
+          return '<span class="podcast-tag">' + esc(tag) + '</span>';
+        }).join('') + '</div>'
+      : '';
     card.innerHTML =
-      '<h3 style="margin:0 0 6px;font-size:1.2rem;">' + esc(ep.title) + '</h3>' +
+      '<h3 style="margin:0 0 6px;font-size:1.2rem;">' + esc(ep.title) + '</h3>' + tags +
       (ep.duration ? '<p style="color:var(--muted);font-weight:700;margin:0 0 10px;">🎧 ' + esc(ep.duration) + '</p>' : '') +
       (embedUrl
         ? '<iframe class="spotify-embed" src="' + embedUrl + '" allowfullscreen allow="autoplay; encrypted-media" loading="lazy" title="' + esc(ep.title) + '"></iframe>'
