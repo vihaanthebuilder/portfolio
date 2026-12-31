@@ -141,6 +141,14 @@
       : event.date <= key && key <= (event.end || event.date));
   }
 
+  // Harry uses the same entries even on pages without a month grid.
+  const teams = [
+    { name: 'DMV Chess', aliases: ['DMV'], note: 'Ask Papa to register and pay for DMV events.' },
+    { name: 'Lichess Swiss', url: 'https://lichess.org/team/lichess-swiss', note: 'It’s open. No approval needed.' }
+  ];
+  window.vihaanCalendar = { events, teams, today, label, itemsFor, dateKey };
+  if (!root) return;
+
   const board = add(root, 'div', 'card calendar-board');
   const bar = add(board, 'div', 'calendar-bar');
   const previous = add(bar, 'button', 'step', '‹');
