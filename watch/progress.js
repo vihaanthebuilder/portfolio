@@ -42,7 +42,10 @@ var watchProgress = (function () {
         var result = await request(url, {});
         // Merge from bridge: read the top-level watchProgressV1 key.
         var remoteVal = null;
-        if (result && typeof result === 'object' && result.watchProgressV1) {
+        if (result && typeof result === 'object' && typeof result.watchData === 'string') {
+          // No-app /api/results response: bridge exposes the blob as watchData.
+          remoteVal = result.watchData;
+        } else if (result && typeof result === 'object' && result.watchProgressV1) {
           remoteVal = result.watchProgressV1.blob || null;
         } else if (result && result.data && typeof result.data === 'object') {
           remoteVal = result.data[key] || null;
