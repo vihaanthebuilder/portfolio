@@ -9,12 +9,10 @@ window.LEADERBOARD_DATA = {
     // { date: "YYYY-MM-DD", name: "...", performance: NNNN, score: "X/Y" }
   ],
 
-  // ── Maths (seeded from Gap Hunter / Math Kangaroo) ───────────────
-  maths: [
-    { date: "2026-12-30", label: "Test 1 · 2025 Paper", score: 61, max: 96 }
-    // Append future attempts as data entries:
-    // { date: "YYYY-MM-DD", label: "Test N", score: NN, max: 96 }
-  ],
+  // ── Maths: sourced from maths-takeaways-data.js ───────────────
+  maths: (window.MATHS_TAKEAWAYS_DATA?.attempts || []).map(function (a) {
+    return { date: a.date, label: a.paper, score: a.score, max: a.max };
+  }),
 
   // ── Spelling Bee (no attempts yet — honest empty state) ──────────
   spelling: []

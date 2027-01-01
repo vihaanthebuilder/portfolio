@@ -7,41 +7,22 @@
   if (!pr) return; // Will load after progress-reader.js
 
   // ─── Maths Data ────────────────────────────────────────────
-  // In a real implementation, this comes from math-kangaroo/index.html
-  // merging RECORDED_ATTEMPTS with mkAttemptsV1. For now, seeded to prove the reader.
-  const mathsTakeaways = [
-    {
-      id: 'shapes-patterns',
-      title: 'Shapes and patterns',
-      lesson: "I'll turn the shape in my head, then check the corners.",
-      chapters: [
-        { title: 'Worked Rotation Example', url: '../math-shapes/rotation-example/' },
-      ],
-      puzzles: [
-        { title: 'Rotation #1', url: '../math-shapes/rotation-1/' },
-        { title: 'Rotation #2', url: '../math-shapes/rotation-2/' },
-        { title: 'Rotation #3', url: '../math-shapes/rotation-3/' },
-      ],
-    },
-    {
-      id: 'multi-step',
-      title: 'More than one step',
-      lesson: "I'll write what I know, then find the missing step.",
-      chapters: [
-        { title: 'Worked Number Wall Example', url: '../math-numbers/number-wall-example/' },
-      ],
-      puzzles: [
-        { title: 'Number Wall #1', url: '../math-numbers/number-wall-1/' },
-        { title: 'Number Wall #2', url: '../math-numbers/number-wall-2/' },
-        { title: 'Number Wall #3', url: '../math-numbers/number-wall-3/' },
-      ],
-    },
-  ];
+  const source = window.MATHS_TAKEAWAYS_DATA;
+  const byId = new Map((source?.attempts || []).map(a => [a.id, a]));
+  const mathsTakeaways = (source?.groups || []).filter(card =>
+    card.questions.some(q => (source.attempts || []).some(a => a.wrongQuestions.includes(q)))
+  ).map(card => ({
+    id: card.id,
+    title: card.title,
+    lesson: card.lesson,
+    chapters: [{ title: 'I tried my lesson', url: card.practice[0].url }],
+    puzzles: card.practice,
+    sourceAttempts: (source.attempts || []).filter(a => card.questions.some(q => a.wrongQuestions.includes(q))).map(a => a.id)
+  }));
 
-  // Register maths subject. Note: same API, different data.
   pr.registerSubject('maths', {
     storageKey: 'vihaan-progress-maths',
-    requirementsTemplate: ['example', 'set'], // different from chess's ["lesson","puzzles"]
+    requirementsTemplate: ['lesson', 'puzzles'],
     takeaways: mathsTakeaways,
   });
 
