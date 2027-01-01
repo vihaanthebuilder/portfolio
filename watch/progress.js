@@ -13,7 +13,7 @@ var watchProgress = (function () {
     if (!incoming || typeof incoming !== 'object') return;
     Object.keys(incoming).forEach(function (id) {
       var entry = incoming[id];
-      if (!entry || typeof entry.watched !== 'boolean' || !Number.isSafeInteger(entry.at)) return;
+      if (!entry || typeof entry !== 'object' || typeof entry.watched !== 'boolean' || !Number.isSafeInteger(entry.at)) return;
       if (!marks[id] || entry.at > marks[id].at) marks[id] = entry;
     });
   }
@@ -39,13 +39,19 @@ var watchProgress = (function () {
     for (var base of bases) {
       try {
         var url = base + '/api/results';
-        var result = await request(url + '?app=watch', {});
-        var remote = result.data && result.data[key];
-        merge(remote);
+        var result = await request(url, {});
+        // Merge from bridge: read the top-level watchProgressV1 key.
+        var remoteVal = null;
+        if (result && typeof result === 'object' && result.watchProgressV1) {
+          remoteVal = result.watchProgressV1.blob || null;
+        } else if (result && result.data && typeof result.data === 'object') {
+          remoteVal = result.data[key] || null;
+        }
+        merge(remoteVal);
         save();
         refresh();
         var value = JSON.stringify(marks);
-        if (value !== remote && value !== '{}') {
+        if (value !== '{}' && value !== (remoteVal || '{}')) {
           await request(url, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ app: 'watch', data: { [key]: value } })

@@ -73,13 +73,19 @@
     if (pending) return;
     pending = true;
     try {
-      const remote = await home('/api/results?app=myDay');
+      const remote = await home('/api/results?app=myDayV1');
       synced = false;
       if (remote) {
-        merge(parse(remote.data?.[key], null));
+        const blob = typeof remote.blob === 'string' ? JSON.parse(remote.blob) : null;
+        merge(blob);
         merge(local(key, null));
         save();
         synced = await push();
+        // After sync, fetch archived history for "all time" display.
+        fetchAllTime();
+      } else {
+        // No bridge data — load existing history if available.
+        fetchAllTime();
       }
     } finally {
       pending = false;
@@ -103,6 +109,48 @@
   function minutes(ms) {
     return ms > 0 && ms < 60000 ? '<1 min' : Math.floor(ms / 60000) + ' min';
   }
+  function allTimeHuman(totalMs) {
+    if (totalMs < 60000) return minutes(totalMs);
+    const h = Math.floor(totalMs / 3600000);
+    const m = Math.floor((totalMs % 3600000) / 60000);
+    return h + 'h ' + (m > 0 ? m + 'm' : '') + ' all time';
+  }
+
+  // Fetch archived daily history and compute "all time" totals.
+  let allTimeMs = 0;
+  async function fetchAllTime() {
+    const result = await home('/api/results?app=myDayV1');
+    if (!result || !Array.isArray(result.history)) return;
+    allTimeMs = 0;
+    for (const entry of result.history) {
+      if (entry && typeof entry === 'object') {
+        try {
+          const blob = typeof entry.blob === 'string' ? JSON.parse(entry.blob) : null;
+          if (blob && blob.counters && typeof blob.counters === 'object') {
+            for (const values of Object.values(blob.counters)) {
+              for (const v of Object.values(values || {})) {
+                if (Number.isFinite(v)) allTimeMs += v;
+              }
+            }
+          }
+        } catch { /* skip corrupt entries */ }
+      }
+    }
+    renderAllTime();
+  }
+
+  function renderAllTime() {
+    if (!board || allTimeMs === 0) return;
+    let el = board.querySelector('#all-time-line');
+    if (!el) {
+      el = document.createElement('p');
+      el.id = 'all-time-line';
+      el.style.cssText = 'text-align:center;color:#6d5c43;font-size:.82rem;margin-top:-4px;';
+      board.querySelector('#day-note').after(el);
+    }
+    el.textContent = 'All time: ' + allTimeHuman(allTimeMs);
+  }
+
   function render() {
     if (!board) return;
     let total = 0;
@@ -192,6 +240,7 @@
       day = readDay();
       save();
       activity();
+      fetchAllTime();
     }
     if (last !== null) {
       merge(local(key, null));
@@ -209,9 +258,11 @@
     if (!document.hidden) { sync(); activity(); }
     else if (synced && !pending) push();
   });
-  window.addEventListener('pagehide', () => tick(false));
+  window.addEventListener('pagehide', () => { tick(false); });
   window.addEventListener('pageshow', e => {
     if (e.persisted) { tick(); sync(); activity(); }
+    // On fresh page load, also fetch all-time.
+    fetchAllTime();
   });
   setInterval(() => {
     if (!document.hidden) { tick(); sync(); }
