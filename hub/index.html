@@ -84,6 +84,7 @@
 <link rel="stylesheet" href="../assets/events-calendar.css">
 <script defer src="../assets/events-calendar.js"></script>
 <!-- Shared progress reader: MUST load BEFORE takeaways.js so vihaanProgress is defined -->
+<script defer src="../assets/maths-takeaways-data.js"></script>
 <script defer src="../assets/progress-plugins.js"></script>
 <script defer src="../assets/progress-reader.js"></script>
 <link rel="stylesheet" href="../assets/takeaways.css">
@@ -136,6 +137,16 @@
     <p>Today I play one rated classical game on Lichess (15+10 or longer).</p>
     <p id="classical-status" role="status">I need to sync to check today’s game.</p>
     <a class="backlink" href="../chess.html">Open Chess Journey and tap Sync →</a>
+  </section>
+
+  <section id="maths-takeaways" aria-labelledby="maths-title">
+    <div class="card prep-header">
+      <h2 id="maths-title">🦘 My Maths Takeaways</h2>
+      <div class="prep-target"><div><strong>Math Kangaroo</strong><div>Thu, Mar 18, 2027 · 5:00–6:15 PM CT · Bentonville · Registered</div></div></div>
+      <p id="maths-readiness" role="status"></p>
+      <progress id="maths-meter" aria-labelledby="maths-readiness"></progress>
+    </div>
+    <div id="maths-takeaway-list"></div>
   </section>
 
   <section id="calendar" aria-labelledby="calendar-title">
@@ -305,6 +316,50 @@
       status.classList.add('done');
     }
   }
+  function renderMathsTakeaways() {
+    var host = document.getElementById('maths-takeaway-list');
+    var status = document.getElementById('maths-readiness');
+    if (!host || !window.vihaanProgress) return;
+    var subject = window.vihaanProgress.getSubjects().maths;
+    if (!subject || !subject.takeaways.length) {
+      status.textContent = 'No maths takeaways yet.';
+      return;
+    }
+    var rows = window.vihaanProgress.ladder('maths');
+    var ready = window.vihaanProgress.getReady('maths');
+    status.textContent = 'I’m ready for ' + ready.ready + ' of ' + ready.total + ' · ' + ready.pct + '%';
+    document.getElementById('maths-meter').value = ready.ready;
+    document.getElementById('maths-meter').max = ready.total;
+    host.replaceChildren();
+    rows.forEach(function(row, index) {
+      var box = document.createElement('article'); box.className = 'card takeaway';
+      var title = document.createElement('h3'); title.textContent = (index + 1) + ' · ' + row.title; box.append(title);
+      var lesson = document.createElement('p'); lesson.textContent = row.lesson; box.append(lesson);
+      var locked = row.locked;
+      var links = document.createElement('div'); links.className = 'prep-links';
+      row.chapters.concat(row.puzzles).forEach(function(item) {
+        var a = document.createElement('a'); a.textContent = item.title;
+        if (!locked) a.href = item.url; else a.setAttribute('aria-disabled', 'true');
+        links.append(a);
+      });
+      box.append(links);
+      [['lesson','Lesson done'],['puzzles','Practice done']].forEach(function([key,label]) {
+        var wrap = document.createElement('label'); wrap.className='prep-checks';
+        var input = document.createElement('input'); input.type='checkbox'; input.checked = row.evidence.includes(key);
+        input.disabled = locked || (key === 'puzzles' && row.chapters.length && !input.checked && !row.evidence.includes('lesson'));
+        var text = document.createElement('span'); text.textContent = label;
+        var source = document.createElement('small'); source.textContent = input.checked ? 'my tick' : '';
+        input.addEventListener('change', function() {
+          var progress = window.vihaanProgress.readProgress('maths');
+          progress.ticks[row.id] ||= {}; progress.ticks[row.id][key] = input.checked;
+          window.vihaanProgress.writeProgress('maths', progress); renderMathsTakeaways();
+        });
+        wrap.append(input,text,source); box.append(wrap);
+      });
+      host.append(box);
+    });
+  }
+  renderMathsTakeaways();
   showDailyClassical();
   window.addEventListener('storage', showDailyClassical);
   window.addEventListener('pageshow', showDailyClassical);
