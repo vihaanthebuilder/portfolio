@@ -83,10 +83,10 @@
 <link rel="stylesheet" href="../assets/practice-modern.css">
 <link rel="stylesheet" href="../assets/events-calendar.css">
 <script defer src="../assets/events-calendar.js"></script>
-<!-- Shared progress reader: MUST load BEFORE takeaways.js so vihaanProgress is defined -->
+<!-- Register subject plugins after the shared reader is available. -->
 <script defer src="../assets/maths-takeaways-data.js"></script>
-<script defer src="../assets/progress-plugins.js"></script>
 <script defer src="../assets/progress-reader.js"></script>
+<script defer src="../assets/progress-plugins.js"></script>
 <link rel="stylesheet" href="../assets/takeaways.css">
 <script defer src="../assets/takeaways.js"></script>
 </head>
@@ -359,7 +359,7 @@
       host.append(box);
     });
   }
-  renderMathsTakeaways();
+  document.addEventListener('DOMContentLoaded', renderMathsTakeaways, { once: true });
   showDailyClassical();
   window.addEventListener('storage', showDailyClassical);
   window.addEventListener('pageshow', showDailyClassical);
