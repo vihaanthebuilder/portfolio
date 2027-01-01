@@ -447,53 +447,13 @@ if (window.VihaanActivity) { VihaanActivity.startSession('hub'); }
 </script>
 <script defer src="../assets/my-day.js" data-section="hub"></script>
 
-<!-- 🎙️ Podcast rendering (same data as Watch — reads assets/podcasts.js) -->
-<script src="../assets/podcasts.js"></script>
+
+<script src="../assets/podcasts-render.js"></script>
 <script>
-(function () {
-  var listEl = document.getElementById('podcastList');
-  if (!listEl) return;
-  var episodes = window.PODCAST_EPISODES || [];
-  function esc (s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-    });
-  }
-  if (!episodes.length) {
-    listEl.innerHTML = '<p class="podcast-meta">Coming soon — more episodes are on the way!</p>';
-    return;
-  }
-  listEl.innerHTML = '';
-  episodes.forEach(function (ep) {
-    var card = document.createElement('div');
-    card.className = 'card';
-    var embedUrl = ep.spotifyEpisodeId
-      ? 'https://open.spotify.com/embed/episode/' + ep.spotifyEpisodeId + '?utm_source=generator&theme=0'
-      : '';
-    var html =
-      '<h3 style="margin:0 0 6px;font-size:1.2rem;">' + esc(ep.title) + '</h3>' +
-      (ep.duration ? '<p style="color:var(--muted);font-weight:700;margin:0 0 10px;">🎧 ' + esc(ep.duration) + '</p>' : '') +
-      (embedUrl
-        ? '<iframe class="spotify-embed" src="' + embedUrl + '" allowfullscreen allow="autoplay; encrypted-media" loading="lazy" title="' + esc(ep.title) + '"></iframe>'
-        : '') +
-      '<p style="margin-top:10px;font-size:.95rem;line-height:1.4;color:var(--ink);">' + esc(ep.description || '') + '</p>' +
-      '<audio class="podcast-audio" controls src="' + esc(ep.audioUrl || '') + '" preload="metadata"></audio>';
-    // Render optional tags as chips (same styling as Watch section) — driver note: parallel task adds tags field
-    if (ep.tags && ep.tags.length > 0) {
-      html += '<div class="podcast-tags">';
-      ep.tags.forEach(function (tag) { html += '<span class="podcast-tag">' + esc(tag) + '</span>'; });
-      html += '</div>';
-    }
-    if (ep.spotifyEpisodeId) {
-      html += '<p style="margin-top:8px;font-size:.9rem;"><a href="https://open.spotify.com/episode/' + ep.spotifyEpisodeId + '" target="_blank" rel="noopener">🎵 Listen on Spotify</a></p>';
-    }
-    if (ep.rssFeed) {
-      html += '<p style="margin-top:6px;font-size:.8rem;color:var(--muted);"><a href="' + esc(ep.rssFeed) + '" target="_blank" rel="noopener">📡 Podcast RSS Feed</a></p>';
-    }
-    card.innerHTML = html;
-    listEl.appendChild(card);
-  });
-})();
+fetch('../assets/podcasts.json')
+  .then(function (response) { if (!response.ok) throw new Error('Podcast data unavailable'); return response.json(); })
+  .then(function (data) { renderPodcastEpisodes('podcastList', data); })
+  .catch(function () { renderPodcastEpisodes('podcastList', null); });
 </script>
 </body>
 </html>

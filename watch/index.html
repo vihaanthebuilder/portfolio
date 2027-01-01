@@ -123,7 +123,7 @@
 
 <script src="../assets/watch-list.js"></script>
 <script src="progress.js"></script>
-<script src="../assets/podcasts.js"></script>
+
 <script>
 var CATS = ["All", "Young Champions", "Chess", "Fix My Game", "Mental Prep", "Slowing Down", "Maths", "Talks", "LEGO", "Space & Science", "Animals & Nature", "Tournament"];
 var CAT_ICONS = { "Young Champions": "🏆", "Chess": "♟️", "Fix My Game": "🛠️", "Mental Prep": "🧠", "Maths": "🦘", "Talks": "🧩", "LEGO": "🧱", "Space & Science": "🚀", "Animals & Nature": "🦁", "Tournament": "⚔️" };
@@ -280,7 +280,14 @@ function renderPodcasts() {
   });
 }
 
-renderPodcasts();
+<script src="../assets/podcasts-render.js"></script>
+<script>
+fetch('../assets/podcasts.json')
+  .then(function (response) { if (!response.ok) throw new Error('Podcast data unavailable'); return response.json(); })
+  .then(function (data) { renderPodcastEpisodes('podcastList', data); })
+  .catch(function () { renderPodcastEpisodes('podcastList', null); });
+</script>
+
 renderGrid();
 watchProgress.sync(renderGrid);
 </script>
