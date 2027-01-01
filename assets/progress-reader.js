@@ -28,7 +28,7 @@
       const raw = localStorage.getItem(storageKey(subject));
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.ticks)) return parsed;
+        if (parsed && parsed.ticks && typeof parsed.ticks === 'object' && !Array.isArray(parsed.ticks)) return parsed;
       }
     } catch { /* Corrupt or empty — fall through to fresh state. */ }
     // Honest unknown: nothing saved means we don't know yet.

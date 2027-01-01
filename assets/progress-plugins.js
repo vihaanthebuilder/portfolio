@@ -26,29 +26,23 @@
     takeaways: mathsTakeaways,
   });
 
-  // ─── Spelling Data ────────────────────────────────────────
-  // In a real implementation, this extends assets/spelling-words.js.
-  // With no word list, the reader says "I'm waiting for my word list."
-  const spellingTakeaways = [
-    {
-      id: 'word-a1',
-      title: 'Word A1',
-      lesson: "I'll hear it again, then type it.",
-      clues: ['A _ _ _ _ — a big animal with horns'],
-      // No chapters or puzzles — just the word.
-    },
-    {
-      id: 'word-a2',
-      title: 'Word A2',
-      lesson: "I'll hear it again, then type it.",
-      clues: ['A _ _ _ — a place where you live'],
-    },
-  ];
-
+  // ─── Spelling words from editable data ───────────────────
+  const words = window.SPELLING_WORDS || [];
+  const spellingTakeaways = words.map(item => ({
+    id: 'word-' + item.word.toLowerCase(),
+    sourceId: 'starter-spelling-list',
+    title: item.word,
+    lesson: item.definition,
+    definition: item.definition,
+    sentence: item.sentence,
+    requirements: ['correct1', 'correct2'],
+    chapters: [],
+    puzzles: []
+  }));
   pr.registerSubject('spelling', {
     storageKey: 'vihaan-progress-spelling',
-    requirementsTemplate: ['correct1', 'correct2'], // two correct recalls
-    takeaways: spellingTakeaways,
+    requirementsTemplate: ['correct1', 'correct2'],
+    takeaways: spellingTakeaways
   });
 
   // ─── Verification: both subjects registered ────────────────
