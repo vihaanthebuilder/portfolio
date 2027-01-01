@@ -536,15 +536,20 @@ fetch('../assets/podcasts.json')
 </script>
 <script>
 (() => {
+  function startSpellingPractice() {
   const reader = window.vihaanProgress;
   const words = window.SPELLING_WORDS || [];
   const card = document.getElementById('spelling-card');
   const form = document.getElementById('spelling-form');
   const input = document.getElementById('spelling-answer');
   const feedback = document.getElementById('spelling-feedback');
-  const data = reader.getSubjects().spelling;
+  const data = reader?.getSubjects?.().spelling;
+  if (!reader || !data || !words.length) {
+    document.getElementById('spelling-progress').textContent = 'I need to sync my spelling list. Please ask Papa.';
+    card.hidden = true;
+    return;
+  }
   const order = data.takeaways;
-  const key = data.storageKey;
   function state() { return reader.readProgress('spelling'); }
   function current() {
     const raw = state();
@@ -605,6 +610,10 @@ fetch('../assets/podcasts.json')
   document.getElementById('spelling-next').addEventListener('click', () => { input.focus(); });
   window.addEventListener('storage', render);
   render();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startSpellingPractice, {once:true});
+  } else startSpellingPractice();
 })();
 </script>
 </body>
